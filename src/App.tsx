@@ -504,18 +504,15 @@ export default function App() {
         </div>
 
         {/* Scrollable content */}
-        <div className="px-4 md:px-8 pt-4 pb-24 md:pb-12">
+        <div className="px-4 md:px-8 pt-4 pb-4">
           {scheduleContent}
         </div>
 
-        {/* Mobile bottom bar with copyright */}
-        <div
-          className="mobile-only fixed bottom-0 left-0 right-0 flex justify-center items-center py-3"
-          style={{ background: "rgba(245,245,247,0.92)", backdropFilter: "blur(20px)", borderTop: "1px solid rgba(0,0,0,0.08)" }}
-        >
+        {/* Copyright footer — inline, not fixed */}
+        <div className="flex justify-center items-center py-6 px-4 md:px-8">
           <button
             onClick={handleCopyrightClick}
-            className="text-[11px] select-none transition-colors"
+            className="text-[11px] select-none transition-colors text-center"
             style={{ color: "#aeaeb2" }}
           >
             © 2026 AZTU M416a1 · Samir Jumshudzada · Bütün hüquqlar qorunur
