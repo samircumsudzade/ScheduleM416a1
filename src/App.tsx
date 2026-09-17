@@ -515,7 +515,7 @@ export default function App() {
             className="text-[11px] select-none transition-colors text-center"
             style={{ color: "#aeaeb2" }}
           >
-            © 2026 AZTU M416a1 · Samir Jumshudzada · Bütün hüquqlar qorunur
+            © 2026 AZTU M416a1 · Samir Jumshudzada
           </button>
         </div>
       </div>
