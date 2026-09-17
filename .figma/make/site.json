@@ -1,1 +1,10 @@
-{}
+{
+  "description": "Manage and edit weekly schedules with a sleek, mobile-friendly interface featuring secure access to a hidden admin panel and dual week tabs for easy organization.",
+  "robots": {
+    "index": false
+  },
+  "accessibility": {
+    "addBypassLinks": false,
+    "ignoreReducedMotion": false
+  }
+}
