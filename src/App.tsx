@@ -371,14 +371,6 @@ function Sidebar({ activeTab, setActiveTab }: { activeTab: WeekFilter; setActive
         </div>
       </div>
 
-      {/* Footer */}
-      <div className="px-3 pb-6 pt-4" style={{ borderTop: "1px solid rgba(0,0,0,0.07)" }}>
-        <p className="text-[11px] leading-relaxed px-3" style={{ color: "#aeaeb2" }}>
-          © 2026 AZTU M416a1<br />
-          Samir Jumshudzada<br />
-          Bütün hüquqlar qorunur
-        </p>
-      </div>
     </aside>
   );
 }
