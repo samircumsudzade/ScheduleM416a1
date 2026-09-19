@@ -50,6 +50,18 @@ function groupByDay(lessons: Lesson[]): Record<string, Lesson[]> {
   return map;
 }
 
+// ── Current-week detection ─────────────────────────────────────────
+// Reference: Monday 14 Sep 2026 = start of üst həftə (index 0).
+// Each subsequent Monday flips the parity.
+const UST_REF = new Date("2026-09-14T00:00:00");
+
+function getCurrentWeek(): "ust" | "alt" {
+  const now = new Date();
+  const msPerWeek = 7 * 24 * 60 * 60 * 1000;
+  const weekIndex = Math.floor((now.getTime() - UST_REF.getTime()) / msPerWeek);
+  return weekIndex % 2 === 0 ? "ust" : "alt";
+}
+
 // ── Badges ────────────────────────────────────────────────────────
 function TypeBadge({ type }: { type: ClassType }) {
   return (
@@ -77,6 +89,40 @@ function WeekPill({ week }: { week: LessonWeek }) {
     >
       {week === "ust" ? "Üst" : "Alt"}
     </span>
+  );
+}
+
+// ── Current Week Banner ───────────────────────────────────────────
+function CurrentWeekBanner({ compact = false }: { compact?: boolean }) {
+  const week = getCurrentWeek();
+  const isUst = week === "ust";
+  const label = isUst ? "Üst həftə" : "Alt həftə";
+  const bg = isUst ? "rgba(255,159,10,0.10)" : "rgba(88,86,214,0.09)";
+  const color = isUst ? "#b25000" : "#5856d6";
+  const dot = isUst ? "#f0a500" : "#5856d6";
+
+  if (compact) {
+    return (
+      <div
+        className="flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-semibold"
+        style={{ background: bg, color }}
+      >
+        <span className="w-1.5 h-1.5 rounded-full flex-shrink-0" style={{ background: dot }} />
+        Bu həftə: {label}
+      </div>
+    );
+  }
+
+  return (
+    <div
+      className="flex items-center gap-2 px-3 py-2 rounded-xl text-[13px] font-medium"
+      style={{ background: bg, color }}
+    >
+      <span className="w-2 h-2 rounded-full flex-shrink-0" style={{ background: dot }} />
+      <span>
+        <span className="font-semibold">Bu həftə:</span> {label}
+      </span>
+    </div>
   );
 }
 
@@ -168,6 +214,11 @@ function Sidebar({ activeTab, setActiveTab }: { activeTab: WeekFilter; setActive
             </button>
           ))}
         </div>
+
+        {/* Current week indicator */}
+        <div className="px-3 pb-5">
+          <CurrentWeekBanner />
+        </div>
       </div>
 
     </aside>
@@ -246,9 +297,14 @@ export default function App() {
           className="mobile-only sticky top-0 z-30 px-4 pt-12 pb-3"
           style={{ background: "rgba(245,245,247,0.92)", backdropFilter: "blur(20px)", borderBottom: "1px solid rgba(0,0,0,0.08)" }}
         >
-          <div className="mb-3">
-            <h1 className="text-[24px] font-bold" style={{ color: "#1d1d1f" }}>Dərs Cədvəli</h1>
-            <p className="text-[13px]" style={{ color: "#6e6e73" }}>M416a1 · AZTU</p>
+          <div className="flex items-start justify-between mb-3">
+            <div>
+              <h1 className="text-[24px] font-bold" style={{ color: "#1d1d1f" }}>Dərs Cədvəli</h1>
+              <p className="text-[13px]" style={{ color: "#6e6e73" }}>M416a1 · AZTU</p>
+            </div>
+            <div className="mt-1">
+              <CurrentWeekBanner compact />
+            </div>
           </div>
           {/* Segmented control */}
           <div className="seg-wrap w-full">
@@ -274,7 +330,10 @@ export default function App() {
               {activeTab === "butun" ? "Tam Cədvəl" : activeTab === "ust" ? "Üst Həftə" : "Alt Həftə"}
             </h1>
           </div>
-          <span className="text-[14px] mb-2" style={{ color: "#aeaeb2" }}>{filtered.length} dərs</span>
+          <div className="flex flex-col items-end gap-2 mb-2">
+            <CurrentWeekBanner compact />
+            <span className="text-[14px]" style={{ color: "#aeaeb2" }}>{filtered.length} dərs</span>
+          </div>
         </div>
 
         {/* Scrollable content */}
