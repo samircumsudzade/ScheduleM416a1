@@ -215,12 +215,12 @@ function Sidebar({ activeTab, setActiveTab }: { activeTab: WeekFilter; setActive
           ))}
         </div>
 
-        {/* Current week indicator */}
-        <div className="px-3 pb-5">
-          <CurrentWeekBanner />
-        </div>
       </div>
 
+      {/* Current week indicator — pinned to sidebar bottom */}
+      <div className="px-4 py-4" style={{ borderTop: "1px solid rgba(0,0,0,0.07)" }}>
+        <CurrentWeekBanner />
+      </div>
     </aside>
   );
 }
