@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useLayoutEffect, useRef, useState } from "react";
 
 // ── Types ──────────────────────────────────────────────────────────
 type WeekFilter = "butun" | "ust" | "alt";
@@ -40,16 +40,16 @@ type ViewMode = "list" | "calendar";
 
 // Day metadata for the calendar grid (offset from Monday)
 const DAY_META: { name: string; short: string; offset: number }[] = [
-  { name: "Çərşənbə axşamı", short: "Çər.a", offset: 1 },
-  { name: "Çərşənbə", short: "Çərş", offset: 2 },
-  { name: "Cümə axşamı", short: "Cüm.a", offset: 3 },
-  { name: "Cümə", short: "Cümə", offset: 4 },
+  { name: "Bazar ertəsi", short: "B.e", offset: 0 },
+  { name: "Çərşənbə axşamı", short: "Ç.a", offset: 1 },
+  { name: "Çərşənbə", short: "Çər", offset: 2 },
+  { name: "Cümə axşamı", short: "C.a", offset: 3 },
+  { name: "Cümə", short: "Cüm", offset: 4 },
 ];
 
 // Calendar time-grid bounds
 const CAL_START = 18 * 60 + 30; // 18:30
 const CAL_END = 22 * 60; // 22:00
-const PX_PER_MIN = 1.55;
 
 function toMin(t: string): number {
   const [h, m] = t.trim().split(":").map(Number);
@@ -133,6 +133,7 @@ function getDisplayWeek(tab: WeekFilter): { monday: Date; week: "ust" | "alt"; i
 }
 
 const AZ_DAY_BY_JS: Record<number, string> = {
+  1: "Bazar ertəsi",
   2: "Çərşənbə axşamı",
   3: "Çərşənbə",
   4: "Cümə axşamı",
@@ -271,14 +272,14 @@ function LessonCard({ lesson, delay = 0 }: { lesson: Lesson; delay?: number }) {
   );
 }
 
-// ── View Toggle (List / Calendar) ─────────────────────────────────
-function ViewToggle({ view, setView, size = "md" }: { view: ViewMode; setView: (v: ViewMode) => void; size?: "sm" | "md" }) {
+// ── View Toggle (icon-only List / Calendar) ───────────────────────
+function ViewToggle({ view, setView }: { view: ViewMode; setView: (v: ViewMode) => void }) {
   const items: { key: ViewMode; label: string; icon: React.ReactNode }[] = [
     {
       key: "list",
       label: "Siyahı",
       icon: (
-        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
           <line x1="8" y1="6" x2="21" y2="6" /><line x1="8" y1="12" x2="21" y2="12" /><line x1="8" y1="18" x2="21" y2="18" />
           <line x1="3" y1="6" x2="3.01" y2="6" /><line x1="3" y1="12" x2="3.01" y2="12" /><line x1="3" y1="18" x2="3.01" y2="18" />
         </svg>
@@ -288,7 +289,7 @@ function ViewToggle({ view, setView, size = "md" }: { view: ViewMode; setView: (
       key: "calendar",
       label: "Təqvim",
       icon: (
-        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
           <rect x="3" y="4" width="18" height="18" rx="2" /><line x1="16" y1="2" x2="16" y2="6" /><line x1="8" y1="2" x2="8" y2="6" /><line x1="3" y1="10" x2="21" y2="10" /><line x1="9" y1="14" x2="9" y2="18" /><line x1="15" y1="14" x2="15" y2="18" />
         </svg>
       ),
@@ -300,76 +301,87 @@ function ViewToggle({ view, setView, size = "md" }: { view: ViewMode; setView: (
         <button
           key={it.key}
           onClick={() => setView(it.key)}
-          className={`seg-btn flex items-center gap-1.5 ${view === it.key ? "active" : ""}`}
-          style={size === "sm" ? { padding: "5px 12px", fontSize: 12 } : undefined}
+          className={`seg-btn seg-icon ${view === it.key ? "active" : ""}`}
+          aria-label={it.label}
           aria-pressed={view === it.key}
+          title={it.label}
         >
           {it.icon}
-          {it.label}
         </button>
       ))}
     </div>
   );
 }
 
-// ── Calendar (Google-style time-grid week view) ───────────────────
+// ── Calendar (full-bleed, Google-style time-grid week view) ───────
 function CalendarView({ lessons, tab }: { lessons: Lesson[]; tab: WeekFilter }) {
   const { monday, isCurrent } = getDisplayWeek(tab);
-  const gridHeight = (CAL_END - CAL_START) * PX_PER_MIN;
+  const span = CAL_END - CAL_START;
 
-  // hour lines from CAL_START..CAL_END
+  const scrollRef = useRef<HTMLDivElement>(null);
+  const [gridHeight, setGridHeight] = useState(560);
+
+  // Fill the available viewport height, but never collapse below a legible density.
+  useLayoutEffect(() => {
+    const el = scrollRef.current;
+    if (!el) return;
+    const measure = () => setGridHeight(Math.max(el.clientHeight, span * 1.9));
+    measure();
+    const ro = new ResizeObserver(measure);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, [span]);
+
+  const pxPerMin = gridHeight / span;
+  const gridCols = `44px repeat(${DAY_META.length}, minmax(0, 1fr))`;
+
   const hourMarks: number[] = [];
   for (let m = Math.ceil(CAL_START / 60) * 60; m <= CAL_END; m += 60) hourMarks.push(m);
 
-  // "now" line (only meaningful when viewing the current week)
   const now = new Date();
   const nowMin = now.getHours() * 60 + now.getMinutes();
   const todayName = AZ_DAY_BY_JS[now.getDay()];
   const showNow = isCurrent && nowMin >= CAL_START && nowMin <= CAL_END;
 
   return (
-    <div className="apple-card overflow-hidden" style={{ padding: 0 }}>
-      <div className="overflow-x-auto">
-        <div
-          className="grid"
-          style={{ gridTemplateColumns: `48px repeat(${DAY_META.length}, minmax(122px, 1fr))`, minWidth: "min-content" }}
-        >
-          {/* Header row */}
-          <div style={{ borderBottom: "1px solid rgba(0,0,0,0.07)" }} />
-          {DAY_META.map((d) => {
-            const date = new Date(monday.getTime() + d.offset * 86400000);
-            const isToday = isCurrent && d.name === todayName;
-            return (
-              <div
-                key={d.name}
-                className="flex flex-col items-center justify-center py-2.5 px-1 text-center"
-                style={{ borderBottom: "1px solid rgba(0,0,0,0.07)", borderLeft: "1px solid rgba(0,0,0,0.05)" }}
+    <div className="flex flex-col h-full" style={{ background: "#fff" }}>
+      {/* Sticky day header (aligned to the body grid) */}
+      <div
+        className="grid flex-none"
+        style={{
+          gridTemplateColumns: gridCols,
+          borderBottom: "1px solid rgba(0,0,0,0.09)",
+          background: "rgba(255,255,255,0.9)",
+          backdropFilter: "blur(20px)",
+        }}
+      >
+        <div />
+        {DAY_META.map((d) => {
+          const date = new Date(monday.getTime() + d.offset * 86400000);
+          const isToday = isCurrent && d.name === todayName;
+          return (
+            <div key={d.name} className="flex flex-col items-center justify-center py-2 px-0.5" style={{ borderLeft: "1px solid rgba(0,0,0,0.05)" }}>
+              <span className="text-[10px] md:text-[11px] font-semibold uppercase tracking-wide" style={{ color: isToday ? "#0071e3" : "#aeaeb2" }}>
+                {d.short}
+              </span>
+              <span
+                className="mt-0.5 inline-flex items-center justify-center text-[14px] md:text-[15px] font-bold"
+                style={isToday ? { width: 26, height: 26, borderRadius: 999, background: "#0071e3", color: "#fff" } : { color: "#1d1d1f" }}
               >
-                <span className="text-[11px] font-semibold uppercase tracking-wide" style={{ color: isToday ? "#0071e3" : "#aeaeb2" }}>
-                  {d.short}
-                </span>
-                <span
-                  className="mt-0.5 inline-flex items-center justify-center text-[15px] font-bold"
-                  style={
-                    isToday
-                      ? { width: 28, height: 28, borderRadius: 999, background: "#0071e3", color: "#fff" }
-                      : { color: "#1d1d1f" }
-                  }
-                >
-                  {date.getDate()}
-                </span>
-              </div>
-            );
-          })}
+                {date.getDate()}
+              </span>
+            </div>
+          );
+        })}
+      </div>
 
-          {/* Time axis */}
-          <div className="relative" style={{ height: gridHeight }}>
+      {/* Scrollable time grid */}
+      <div ref={scrollRef} className="flex-1 min-h-0 overflow-y-auto">
+        <div className="grid" style={{ gridTemplateColumns: gridCols, height: gridHeight }}>
+          {/* Time gutter */}
+          <div className="relative">
             {hourMarks.map((m) => (
-              <div
-                key={m}
-                className="absolute right-1.5 text-[10px] font-medium"
-                style={{ top: (m - CAL_START) * PX_PER_MIN - 6, color: "#aeaeb2" }}
-              >
+              <div key={m} className="absolute right-1.5 text-[10px] font-medium" style={{ top: (m - CAL_START) * pxPerMin - 6, color: "#aeaeb2" }}>
                 {fmtMin(m)}
               </div>
             ))}
@@ -377,71 +389,62 @@ function CalendarView({ lessons, tab }: { lessons: Lesson[]; tab: WeekFilter }) 
 
           {/* Day columns */}
           {DAY_META.map((d) => {
-            const dayLessons = lessons.filter((l) => l.day === d.name);
-            const placed = layoutDay(dayLessons);
+            const placed = layoutDay(lessons.filter((l) => l.day === d.name));
             const isToday = isCurrent && d.name === todayName;
             return (
-              <div
-                key={d.name}
-                className="relative"
-                style={{ height: gridHeight, borderLeft: "1px solid rgba(0,0,0,0.05)", background: isToday ? "rgba(0,113,227,0.025)" : undefined }}
-              >
-                {/* hour gridlines */}
+              <div key={d.name} className="relative" style={{ borderLeft: "1px solid rgba(0,0,0,0.05)", background: isToday ? "rgba(0,113,227,0.03)" : undefined }}>
                 {hourMarks.map((m) => (
-                  <div
-                    key={m}
-                    className="absolute left-0 right-0"
-                    style={{ top: (m - CAL_START) * PX_PER_MIN, borderTop: "1px solid rgba(0,0,0,0.05)" }}
-                  />
+                  <div key={m} className="absolute left-0 right-0" style={{ top: (m - CAL_START) * pxPerMin, borderTop: "1px solid rgba(0,0,0,0.05)" }} />
                 ))}
 
-                {/* now indicator */}
                 {showNow && isToday && (
-                  <div className="absolute left-0 right-0 z-20" style={{ top: (nowMin - CAL_START) * PX_PER_MIN }}>
+                  <div className="absolute left-0 right-0 z-20" style={{ top: (nowMin - CAL_START) * pxPerMin }}>
                     <div className="absolute" style={{ left: -3, top: -3.5, width: 7, height: 7, borderRadius: 999, background: "#ff3b30" }} />
                     <div style={{ borderTop: "1.5px solid #ff3b30" }} />
                   </div>
                 )}
 
-                {/* events */}
                 {placed.map((ev) => {
                   const isLecture = ev.type === "Mühazirə";
                   const accent = isLecture ? "#0071e3" : "#248a3d";
                   const bg = isLecture ? "rgba(0,113,227,0.10)" : "rgba(52,199,89,0.12)";
-                  const gapPct = 3;
+                  const gapPct = 2;
                   const widthPct = (100 - gapPct * (ev.cols + 1)) / ev.cols;
                   const leftPct = gapPct + ev.col * (widthPct + gapPct);
+                  const h = (ev.end - ev.start) * pxPerMin - 3;
                   return (
                     <div
                       key={ev.id}
-                      className="absolute rounded-[10px] overflow-hidden fade-up"
+                      className="absolute rounded-[7px] overflow-hidden fade-up"
                       style={{
-                        top: (ev.start - CAL_START) * PX_PER_MIN + 1.5,
-                        height: (ev.end - ev.start) * PX_PER_MIN - 3,
+                        top: (ev.start - CAL_START) * pxPerMin + 1.5,
+                        height: h,
                         left: `${leftPct}%`,
                         width: `${widthPct}%`,
                         background: bg,
                         borderLeft: `3px solid ${accent}`,
-                        padding: "5px 7px",
+                        padding: "4px 5px",
                       }}
                       title={`${ev.subject} · ${ev.teacher} · ${ev.room}`}
                     >
-                      <div className="flex items-center gap-1 mb-0.5">
-                        <span className="text-[10px] font-semibold" style={{ color: accent }}>
+                      <div className="flex items-center gap-1">
+                        <span className="text-[9px] md:text-[10px] font-semibold truncate" style={{ color: accent }}>
                           {ev.time}
                         </span>
                         {ev.week !== "her" && (
-                          <span className="text-[9px] font-bold" style={{ color: ev.week === "ust" ? "#b25000" : "#5856d6" }}>
+                          <span className="text-[9px] font-bold flex-none" style={{ color: ev.week === "ust" ? "#b25000" : "#5856d6" }}>
                             {ev.week === "ust" ? "Ü" : "A"}
                           </span>
                         )}
                       </div>
-                      <p className="text-[11px] font-semibold leading-tight line-clamp-2" style={{ color: "#1d1d1f" }}>
+                      <p className="text-[10px] md:text-[11px] font-semibold leading-tight line-clamp-3 mt-0.5" style={{ color: "#1d1d1f" }}>
                         {ev.subject}
                       </p>
-                      <p className="text-[10px] mt-0.5 leading-tight" style={{ color: "#6e6e73" }}>
-                        {ev.room}
-                      </p>
+                      {h > 64 && (
+                        <p className="text-[10px] mt-0.5 leading-tight truncate" style={{ color: "#6e6e73" }}>
+                          {ev.room}
+                        </p>
+                      )}
                     </div>
                   );
                 })}
@@ -572,7 +575,7 @@ export default function App() {
     </div>
   );
 
-  const scheduleContent = view === "calendar" ? <CalendarView lessons={filtered} tab={activeTab} /> : listContent;
+  const isCal = view === "calendar";
 
   return (
     <div style={{ minHeight: "100dvh", background: "#f5f5f7" }}>
@@ -580,10 +583,13 @@ export default function App() {
       <Sidebar activeTab={activeTab} setActiveTab={setActiveTab} />
 
       {/* Main area */}
-      <div className="main-area">
+      <div
+        className="main-area"
+        style={isCal ? { height: "100dvh", display: "flex", flexDirection: "column", overflow: "hidden" } : undefined}
+      >
         {/* Mobile sticky header */}
         <header
-          className="mobile-only sticky top-0 z-30 px-4 pt-12 pb-3"
+          className="mobile-only flex-none sticky top-0 z-30 px-4 pt-12 pb-3"
           style={{ background: "rgba(245,245,247,0.92)", backdropFilter: "blur(20px)", borderBottom: "1px solid rgba(0,0,0,0.08)" }}
         >
           <div className="flex items-start justify-between mb-3">
@@ -591,30 +597,29 @@ export default function App() {
               <h1 className="text-[24px] font-bold" style={{ color: "#1d1d1f" }}>Dərs Cədvəli</h1>
               <p className="text-[13px]" style={{ color: "#6e6e73" }}>M416a1 · AZTU</p>
             </div>
-            <div className="mt-1">
-              <CurrentWeekBanner compact />
+            <ViewToggle view={view} setView={setView} />
+          </div>
+          {/* Week filter + current-week pill */}
+          <div className="flex items-center gap-2">
+            <div className="seg-wrap flex-1">
+              {TABS.map((t) => (
+                <button
+                  key={t.key}
+                  onClick={() => setActiveTab(t.key)}
+                  className={`seg-btn flex-1 ${activeTab === t.key ? "active" : ""}`}
+                >
+                  {t.label}
+                </button>
+              ))}
             </div>
           </div>
-          {/* Segmented control */}
-          <div className="seg-wrap w-full">
-            {TABS.map((t) => (
-              <button
-                key={t.key}
-                onClick={() => setActiveTab(t.key)}
-                className={`seg-btn flex-1 ${activeTab === t.key ? "active" : ""}`}
-              >
-                {t.label}
-              </button>
-            ))}
-          </div>
-          {/* View switch */}
-          <div className="mt-2 flex justify-center">
-            <ViewToggle view={view} setView={setView} size="sm" />
+          <div className="flex justify-center mt-2">
+            <CurrentWeekBanner compact />
           </div>
         </header>
 
         {/* Desktop page header */}
-        <div className="desktop-only px-8 pt-12 pb-2 flex items-end justify-between">
+        <div className="desktop-only flex-none px-8 pt-12 pb-3 flex items-end justify-between">
           <div>
             <p className="text-[12px] font-semibold uppercase tracking-widest mb-1" style={{ color: "#aeaeb2" }}>
               {activeTab === "butun" ? "Bütün dərslər" : activeTab === "ust" ? "Üst həftə" : "Alt həftə"}
@@ -632,17 +637,24 @@ export default function App() {
           </div>
         </div>
 
-        {/* Scrollable content */}
-        <div className="px-4 md:px-8 pt-4 pb-4">
-          {scheduleContent}
-        </div>
+        {isCal ? (
+          /* Full-bleed calendar fills the remaining height */
+          <div className="flex-1 min-h-0">
+            <CalendarView lessons={filtered} tab={activeTab} />
+          </div>
+        ) : (
+          <>
+            {/* Scrollable content */}
+            <div className="px-4 md:px-8 pt-4 pb-4">{listContent}</div>
 
-        {/* Copyright footer — inline, not fixed */}
-        <div className="flex justify-center items-center py-6 px-4 md:px-8">
-          <span className="text-[11px] select-none text-center" style={{ color: "#aeaeb2" }}>
-            © 2026 AZTU M416a1 · Samir Jumshudzada
-          </span>
-        </div>
+            {/* Copyright footer — inline, not fixed */}
+            <div className="flex justify-center items-center py-6 px-4 md:px-8">
+              <span className="text-[11px] select-none text-center" style={{ color: "#aeaeb2" }}>
+                © 2026 AZTU M416a1 · Samir Jumshudzada
+              </span>
+            </div>
+          </>
+        )}
       </div>
     </div>
   );
