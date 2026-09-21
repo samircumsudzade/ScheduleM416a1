@@ -36,6 +36,109 @@ const TABS: { key: WeekFilter; label: string }[] = [
   { key: "alt", label: "Alt həftə" },
 ];
 
+type ViewMode = "list" | "calendar";
+
+// Day metadata for the calendar grid (offset from Monday)
+const DAY_META: { name: string; short: string; offset: number }[] = [
+  { name: "Çərşənbə axşamı", short: "Çər.a", offset: 1 },
+  { name: "Çərşənbə", short: "Çərş", offset: 2 },
+  { name: "Cümə axşamı", short: "Cüm.a", offset: 3 },
+  { name: "Cümə", short: "Cümə", offset: 4 },
+];
+
+// Calendar time-grid bounds
+const CAL_START = 18 * 60 + 30; // 18:30
+const CAL_END = 22 * 60; // 22:00
+const PX_PER_MIN = 1.55;
+
+function toMin(t: string): number {
+  const [h, m] = t.trim().split(":").map(Number);
+  return h * 60 + m;
+}
+
+function parseRange(time: string): { start: number; end: number } {
+  const [a, b] = time.split("–").map((s) => s.trim());
+  return { start: toMin(a), end: b ? toMin(b) : toMin(a) + 80 };
+}
+
+function fmtMin(m: number): string {
+  const h = Math.floor(m / 60);
+  const mm = m % 60;
+  return `${h}:${mm.toString().padStart(2, "0")}`;
+}
+
+// Column-packing layout for overlapping events within a single day.
+interface Placed extends Lesson {
+  start: number;
+  end: number;
+  col: number;
+  cols: number;
+}
+
+function layoutDay(lessons: Lesson[]): Placed[] {
+  const events = lessons
+    .map((l) => ({ ...l, ...parseRange(l.time), col: 0, cols: 1 } as Placed))
+    .sort((a, b) => a.start - b.start || a.end - b.end);
+
+  const result: Placed[] = [];
+  let cluster: Placed[] = [];
+  let clusterEnd = -1;
+
+  const flush = () => {
+    const colEnds: number[] = [];
+    for (const ev of cluster) {
+      let placed = false;
+      for (let i = 0; i < colEnds.length; i++) {
+        if (colEnds[i] <= ev.start) {
+          ev.col = i;
+          colEnds[i] = ev.end;
+          placed = true;
+          break;
+        }
+      }
+      if (!placed) {
+        ev.col = colEnds.length;
+        colEnds.push(ev.end);
+      }
+    }
+    for (const ev of cluster) ev.cols = colEnds.length;
+    result.push(...cluster);
+    cluster = [];
+  };
+
+  for (const ev of events) {
+    if (cluster.length && ev.start >= clusterEnd) {
+      flush();
+      clusterEnd = -1;
+    }
+    cluster.push(ev);
+    clusterEnd = Math.max(clusterEnd, ev.end);
+  }
+  flush();
+  return result;
+}
+
+// Which Monday and which week is being displayed
+function getDisplayWeek(tab: WeekFilter): { monday: Date; week: "ust" | "alt"; isCurrent: boolean } {
+  const now = new Date();
+  const msWeek = 7 * 24 * 60 * 60 * 1000;
+  const idx = Math.floor((now.getTime() - UST_REF.getTime()) / msWeek);
+  const currentMonday = new Date(UST_REF.getTime() + idx * msWeek);
+  const currentWeek: "ust" | "alt" = idx % 2 === 0 ? "ust" : "alt";
+
+  if (tab === "butun" || tab === currentWeek) {
+    return { monday: currentMonday, week: currentWeek, isCurrent: true };
+  }
+  return { monday: new Date(currentMonday.getTime() + msWeek), week: tab, isCurrent: false };
+}
+
+const AZ_DAY_BY_JS: Record<number, string> = {
+  2: "Çərşənbə axşamı",
+  3: "Çərşənbə",
+  4: "Cümə axşamı",
+  5: "Cümə",
+};
+
 function filterLessons(lessons: Lesson[], tab: WeekFilter): Lesson[] {
   if (tab === "butun") return lessons; // show everything
   return lessons.filter((l) => l.week === tab || l.week === "her");
@@ -168,6 +271,189 @@ function LessonCard({ lesson, delay = 0 }: { lesson: Lesson; delay?: number }) {
   );
 }
 
+// ── View Toggle (List / Calendar) ─────────────────────────────────
+function ViewToggle({ view, setView, size = "md" }: { view: ViewMode; setView: (v: ViewMode) => void; size?: "sm" | "md" }) {
+  const items: { key: ViewMode; label: string; icon: React.ReactNode }[] = [
+    {
+      key: "list",
+      label: "Siyahı",
+      icon: (
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+          <line x1="8" y1="6" x2="21" y2="6" /><line x1="8" y1="12" x2="21" y2="12" /><line x1="8" y1="18" x2="21" y2="18" />
+          <line x1="3" y1="6" x2="3.01" y2="6" /><line x1="3" y1="12" x2="3.01" y2="12" /><line x1="3" y1="18" x2="3.01" y2="18" />
+        </svg>
+      ),
+    },
+    {
+      key: "calendar",
+      label: "Təqvim",
+      icon: (
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+          <rect x="3" y="4" width="18" height="18" rx="2" /><line x1="16" y1="2" x2="16" y2="6" /><line x1="8" y1="2" x2="8" y2="6" /><line x1="3" y1="10" x2="21" y2="10" /><line x1="9" y1="14" x2="9" y2="18" /><line x1="15" y1="14" x2="15" y2="18" />
+        </svg>
+      ),
+    },
+  ];
+  return (
+    <div className="seg-wrap">
+      {items.map((it) => (
+        <button
+          key={it.key}
+          onClick={() => setView(it.key)}
+          className={`seg-btn flex items-center gap-1.5 ${view === it.key ? "active" : ""}`}
+          style={size === "sm" ? { padding: "5px 12px", fontSize: 12 } : undefined}
+          aria-pressed={view === it.key}
+        >
+          {it.icon}
+          {it.label}
+        </button>
+      ))}
+    </div>
+  );
+}
+
+// ── Calendar (Google-style time-grid week view) ───────────────────
+function CalendarView({ lessons, tab }: { lessons: Lesson[]; tab: WeekFilter }) {
+  const { monday, isCurrent } = getDisplayWeek(tab);
+  const gridHeight = (CAL_END - CAL_START) * PX_PER_MIN;
+
+  // hour lines from CAL_START..CAL_END
+  const hourMarks: number[] = [];
+  for (let m = Math.ceil(CAL_START / 60) * 60; m <= CAL_END; m += 60) hourMarks.push(m);
+
+  // "now" line (only meaningful when viewing the current week)
+  const now = new Date();
+  const nowMin = now.getHours() * 60 + now.getMinutes();
+  const todayName = AZ_DAY_BY_JS[now.getDay()];
+  const showNow = isCurrent && nowMin >= CAL_START && nowMin <= CAL_END;
+
+  return (
+    <div className="apple-card overflow-hidden" style={{ padding: 0 }}>
+      <div className="overflow-x-auto">
+        <div
+          className="grid"
+          style={{ gridTemplateColumns: `48px repeat(${DAY_META.length}, minmax(122px, 1fr))`, minWidth: "min-content" }}
+        >
+          {/* Header row */}
+          <div style={{ borderBottom: "1px solid rgba(0,0,0,0.07)" }} />
+          {DAY_META.map((d) => {
+            const date = new Date(monday.getTime() + d.offset * 86400000);
+            const isToday = isCurrent && d.name === todayName;
+            return (
+              <div
+                key={d.name}
+                className="flex flex-col items-center justify-center py-2.5 px-1 text-center"
+                style={{ borderBottom: "1px solid rgba(0,0,0,0.07)", borderLeft: "1px solid rgba(0,0,0,0.05)" }}
+              >
+                <span className="text-[11px] font-semibold uppercase tracking-wide" style={{ color: isToday ? "#0071e3" : "#aeaeb2" }}>
+                  {d.short}
+                </span>
+                <span
+                  className="mt-0.5 inline-flex items-center justify-center text-[15px] font-bold"
+                  style={
+                    isToday
+                      ? { width: 28, height: 28, borderRadius: 999, background: "#0071e3", color: "#fff" }
+                      : { color: "#1d1d1f" }
+                  }
+                >
+                  {date.getDate()}
+                </span>
+              </div>
+            );
+          })}
+
+          {/* Time axis */}
+          <div className="relative" style={{ height: gridHeight }}>
+            {hourMarks.map((m) => (
+              <div
+                key={m}
+                className="absolute right-1.5 text-[10px] font-medium"
+                style={{ top: (m - CAL_START) * PX_PER_MIN - 6, color: "#aeaeb2" }}
+              >
+                {fmtMin(m)}
+              </div>
+            ))}
+          </div>
+
+          {/* Day columns */}
+          {DAY_META.map((d) => {
+            const dayLessons = lessons.filter((l) => l.day === d.name);
+            const placed = layoutDay(dayLessons);
+            const isToday = isCurrent && d.name === todayName;
+            return (
+              <div
+                key={d.name}
+                className="relative"
+                style={{ height: gridHeight, borderLeft: "1px solid rgba(0,0,0,0.05)", background: isToday ? "rgba(0,113,227,0.025)" : undefined }}
+              >
+                {/* hour gridlines */}
+                {hourMarks.map((m) => (
+                  <div
+                    key={m}
+                    className="absolute left-0 right-0"
+                    style={{ top: (m - CAL_START) * PX_PER_MIN, borderTop: "1px solid rgba(0,0,0,0.05)" }}
+                  />
+                ))}
+
+                {/* now indicator */}
+                {showNow && isToday && (
+                  <div className="absolute left-0 right-0 z-20" style={{ top: (nowMin - CAL_START) * PX_PER_MIN }}>
+                    <div className="absolute" style={{ left: -3, top: -3.5, width: 7, height: 7, borderRadius: 999, background: "#ff3b30" }} />
+                    <div style={{ borderTop: "1.5px solid #ff3b30" }} />
+                  </div>
+                )}
+
+                {/* events */}
+                {placed.map((ev) => {
+                  const isLecture = ev.type === "Mühazirə";
+                  const accent = isLecture ? "#0071e3" : "#248a3d";
+                  const bg = isLecture ? "rgba(0,113,227,0.10)" : "rgba(52,199,89,0.12)";
+                  const gapPct = 3;
+                  const widthPct = (100 - gapPct * (ev.cols + 1)) / ev.cols;
+                  const leftPct = gapPct + ev.col * (widthPct + gapPct);
+                  return (
+                    <div
+                      key={ev.id}
+                      className="absolute rounded-[10px] overflow-hidden fade-up"
+                      style={{
+                        top: (ev.start - CAL_START) * PX_PER_MIN + 1.5,
+                        height: (ev.end - ev.start) * PX_PER_MIN - 3,
+                        left: `${leftPct}%`,
+                        width: `${widthPct}%`,
+                        background: bg,
+                        borderLeft: `3px solid ${accent}`,
+                        padding: "5px 7px",
+                      }}
+                      title={`${ev.subject} · ${ev.teacher} · ${ev.room}`}
+                    >
+                      <div className="flex items-center gap-1 mb-0.5">
+                        <span className="text-[10px] font-semibold" style={{ color: accent }}>
+                          {ev.time}
+                        </span>
+                        {ev.week !== "her" && (
+                          <span className="text-[9px] font-bold" style={{ color: ev.week === "ust" ? "#b25000" : "#5856d6" }}>
+                            {ev.week === "ust" ? "Ü" : "A"}
+                          </span>
+                        )}
+                      </div>
+                      <p className="text-[11px] font-semibold leading-tight line-clamp-2" style={{ color: "#1d1d1f" }}>
+                        {ev.subject}
+                      </p>
+                      <p className="text-[10px] mt-0.5 leading-tight" style={{ color: "#6e6e73" }}>
+                        {ev.room}
+                      </p>
+                    </div>
+                  );
+                })}
+              </div>
+            );
+          })}
+        </div>
+      </div>
+    </div>
+  );
+}
+
 // ── Desktop Sidebar ───────────────────────────────────────────────
 function Sidebar({ activeTab, setActiveTab }: { activeTab: WeekFilter; setActiveTab: (t: WeekFilter) => void }) {
   const tabIcons: Record<WeekFilter, React.ReactNode> = {
@@ -251,13 +537,14 @@ function StatsRow({ lessons }: { lessons: Lesson[] }) {
 // ── Main App ──────────────────────────────────────────────────────
 export default function App() {
   const [activeTab, setActiveTab] = useState<WeekFilter>("butun");
+  const [view, setView] = useState<ViewMode>("list");
   const lessons = INITIAL_LESSONS;
 
   const filtered = filterLessons(lessons, activeTab);
   const grouped = groupByDay(filtered);
   let cardDelay = 0;
 
-  const scheduleContent = (
+  const listContent = (
     <div>
       <StatsRow lessons={filtered} />
       {DAY_ORDER.map((day) => {
@@ -284,6 +571,8 @@ export default function App() {
       })}
     </div>
   );
+
+  const scheduleContent = view === "calendar" ? <CalendarView lessons={filtered} tab={activeTab} /> : listContent;
 
   return (
     <div style={{ minHeight: "100dvh", background: "#f5f5f7" }}>
@@ -318,6 +607,10 @@ export default function App() {
               </button>
             ))}
           </div>
+          {/* View switch */}
+          <div className="mt-2 flex justify-center">
+            <ViewToggle view={view} setView={setView} size="sm" />
+          </div>
         </header>
 
         {/* Desktop page header */}
@@ -331,8 +624,11 @@ export default function App() {
             </h1>
           </div>
           <div className="flex flex-col items-end gap-2 mb-2">
-            <CurrentWeekBanner compact />
-            <span className="text-[14px]" style={{ color: "#aeaeb2" }}>{filtered.length} dərs</span>
+            <ViewToggle view={view} setView={setView} />
+            <div className="flex items-center gap-3">
+              <CurrentWeekBanner compact />
+              <span className="text-[14px]" style={{ color: "#aeaeb2" }}>{filtered.length} dərs</span>
+            </div>
           </div>
         </div>
 
