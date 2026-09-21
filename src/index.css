@@ -74,7 +74,7 @@ html, body {
 .cal-grid {
   display: grid;
   /* mobile: fixed-width day columns, grid scrolls horizontally */
-  grid-template-columns: 44px repeat(7, 88px);
+  grid-template-columns: 44px repeat(7, 128px);
 }
 @media (min-width: 768px) {
   .cal-grid {
