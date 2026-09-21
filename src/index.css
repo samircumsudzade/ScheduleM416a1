@@ -70,6 +70,51 @@ html, body {
   box-shadow: 0 1px 4px rgba(0,0,0,0.1), 0 0 0 0.5px rgba(0,0,0,0.06);
 }
 
+/* Calendar week grid — single grid so header + body lines align */
+.cal-grid {
+  display: grid;
+  /* mobile: fixed-width day columns, grid scrolls horizontally */
+  grid-template-columns: 44px repeat(7, 88px);
+}
+@media (min-width: 768px) {
+  .cal-grid {
+    /* desktop: columns flex to fill the screen */
+    grid-template-columns: 52px repeat(7, minmax(0, 1fr));
+  }
+}
+
+.cal-colhead {
+  position: sticky;
+  top: 0;
+  z-index: 30;
+  border-left: 1px solid rgba(0, 0, 0, 0.05);
+  border-bottom: 1px solid rgba(0, 0, 0, 0.09);
+  background: rgba(255, 255, 255, 0.9);
+  backdrop-filter: blur(20px);
+}
+.cal-corner {
+  position: sticky;
+  top: 0;
+  left: 0;
+  z-index: 40;
+  border-bottom: 1px solid rgba(0, 0, 0, 0.09);
+  background: rgba(255, 255, 255, 0.92);
+  backdrop-filter: blur(20px);
+}
+.cal-gutter {
+  position: sticky;
+  left: 0;
+  z-index: 25;
+  background: #fff;
+}
+.cal-col {
+  border-left: 1px solid rgba(0, 0, 0, 0.05);
+}
+
+/* Hide scrollbar while keeping scroll (mobile-app feel) */
+.no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+.no-scrollbar::-webkit-scrollbar { display: none; }
+
 /* Icon-only segmented button */
 .seg-icon {
   display: inline-flex;
