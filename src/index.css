@@ -213,6 +213,13 @@ html, body {
 }
 .fade-up { animation: fadeUp 0.3s ease both; }
 
+/* Pulse dot for next-class banner */
+@keyframes pulseDot {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: 0.5; transform: scale(0.75); }
+}
+.animate-pulse-dot { animation: pulseDot 2s ease-in-out infinite; }
+
 /* Layout */
 @media (min-width: 768px) {
   .mobile-only { display: none !important; }
