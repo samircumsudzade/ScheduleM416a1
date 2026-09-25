@@ -834,6 +834,7 @@ function ViewToggle({ view, setView }: { view: ViewMode; setView: (v: ViewMode) 
 
 // ── Sidebar ───────────────────────────────────────────────────────
 function Sidebar({ activeTab, setActiveTab }: { activeTab: WeekFilter; setActiveTab: (t: WeekFilter) => void }) {
+  const currentWeek = getCurrentWeek();
   const icons: Record<WeekFilter, React.ReactNode> = {
     ust: (
       <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
