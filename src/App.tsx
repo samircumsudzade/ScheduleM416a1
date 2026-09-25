@@ -507,12 +507,6 @@ function LessonCard({ lesson, delay = 0, onTap }: { lesson: Lesson; delay?: numb
         </div>
       </div>
 
-      {/* Tap hint chevron */}
-      <div className="absolute right-3.5 top-1/2 -translate-y-1/2" style={{ color: "var(--ink-4)" }}>
-        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-          <polyline points="9 18 15 12 9 6"/>
-        </svg>
-      </div>
     </div>
   );
 }
