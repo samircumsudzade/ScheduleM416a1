@@ -1,7 +1,7 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 
 // ── Types ──────────────────────────────────────────────────────────
-type WeekFilter = "butun" | "ust" | "alt";
+type WeekFilter = "ust" | "alt";
 type ClassType = "Mühazirə" | "Seminar";
 type LessonWeek = "her" | "ust" | "alt";
 
@@ -31,14 +31,13 @@ const LESSONS: Lesson[] = [
 ];
 
 const TABS: { key: WeekFilter; label: string }[] = [
-  { key: "butun", label: "Bütün" },
-  { key: "ust",   label: "Üst həftə" },
-  { key: "alt",   label: "Alt həftə" },
+  { key: "ust", label: "Üst həftə" },
+  { key: "alt", label: "Alt həftə" },
 ];
 
 type ViewMode = "list" | "calendar";
 
-// Mon-Fri for mobile calendar, all 7 for desktop
+// All 7 for desktop, Tue–Fri only for mobile (class days, no empty columns)
 const DAY_META_ALL = [
   { name: "Bazar ertəsi",    short: "B.e", offset: 0 },
   { name: "Çərşənbə axşamı", short: "Ç.a", offset: 1 },
@@ -48,7 +47,7 @@ const DAY_META_ALL = [
   { name: "Şənbə",           short: "Şən", offset: 5 },
   { name: "Bazar",           short: "Baz", offset: 6 },
 ];
-const DAY_META_MOBILE = DAY_META_ALL.slice(0, 5); // Mon–Fri only
+const DAY_META_MOBILE = DAY_META_ALL.slice(1, 5); // Tue–Fri only (4 class days)
 
 const CAL_START = 18 * 60 + 30;
 const CAL_END   = 22 * 60 + 10;
@@ -83,12 +82,11 @@ function getDisplayWeek(tab: WeekFilter): { monday: Date; week: "ust" | "alt"; i
   const idx     = Math.floor((Date.now() - UST_REF.getTime()) / (7 * 864e5));
   const monday  = new Date(UST_REF.getTime() + idx * 7 * 864e5);
   const week: "ust" | "alt" = idx % 2 === 0 ? "ust" : "alt";
-  if (tab === "butun" || tab === week) return { monday, week, isCurrent: true };
+  if (tab === week) return { monday, week, isCurrent: true };
   return { monday: new Date(monday.getTime() + 7 * 864e5), week: tab, isCurrent: false };
 }
 
 function filterLessons(lessons: Lesson[], tab: WeekFilter): Lesson[] {
-  if (tab === "butun") return lessons;
   return lessons.filter((l) => l.week === tab || l.week === "her");
 }
 
@@ -837,11 +835,6 @@ function ViewToggle({ view, setView }: { view: ViewMode; setView: (v: ViewMode) 
 // ── Sidebar ───────────────────────────────────────────────────────
 function Sidebar({ activeTab, setActiveTab }: { activeTab: WeekFilter; setActiveTab: (t: WeekFilter) => void }) {
   const icons: Record<WeekFilter, React.ReactNode> = {
-    butun: (
-      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-        <rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/>
-      </svg>
-    ),
     ust: (
       <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
         <polyline points="17 11 12 6 7 11"/><polyline points="17 18 12 13 7 18"/>
@@ -863,7 +856,7 @@ function Sidebar({ activeTab, setActiveTab }: { activeTab: WeekFilter; setActive
         <div className="px-3 mb-7">
           <h2
             className="text-[24px] leading-none"
-            style={{ fontFamily: "var(--font-serif)", color: "var(--ink)" }}
+            style={{ color: "var(--ink)" }}
           >
             M416a1
           </h2>
@@ -883,7 +876,13 @@ function Sidebar({ activeTab, setActiveTab }: { activeTab: WeekFilter; setActive
               className={`side-item ${activeTab === t.key ? "active" : ""}`}
             >
               {icons[t.key]}
-              {t.label}
+              <span className="flex-1">{t.label}</span>
+              {t.key === currentWeek && (
+                <span
+                  className="w-1.5 h-1.5 rounded-full flex-none"
+                  style={{ background: activeTab === t.key ? "var(--blue)" : "var(--ink-3)" }}
+                />
+              )}
             </button>
           ))}
         </div>
@@ -904,7 +903,7 @@ function DayHeader({ day, count }: { day: string; count: number }) {
     <div className="flex items-center gap-3 mb-2.5">
       <h2
         className="text-[15px] leading-none flex-none"
-        style={{ fontFamily: "var(--font-serif)", color: isToday ? "var(--blue)" : "var(--ink-2)" }}
+        style={{ color: isToday ? "var(--blue)" : "var(--ink-2)" }}
       >
         {day}
       </h2>
@@ -944,15 +943,15 @@ function EmptyState() {
 
 // ── App ───────────────────────────────────────────────────────────
 export default function App() {
-  const [activeTab, setActiveTab]     = useState<WeekFilter>("butun");
+  const currentWeek = getCurrentWeek();
+  const [activeTab, setActiveTab]     = useState<WeekFilter>(currentWeek);
   const [view, setView]               = useState<ViewMode>("list");
   const [selected, setSelected]       = useState<Lesson | null>(null);
 
   const filtered = filterLessons(LESSONS, activeTab);
   const grouped  = groupByDay(filtered);
 
-  const currentWeek  = getCurrentWeek();
-  const showNextBanner = activeTab === "butun" || activeTab === currentWeek;
+  const showNextBanner = activeTab === currentWeek;
 
   let delay = 0;
 
@@ -1013,7 +1012,7 @@ export default function App() {
             <div>
               <h1
                 className="text-[22px] leading-none"
-                style={{ fontFamily: "var(--font-serif)", color: "var(--ink)" }}
+                style={{ color: "var(--ink)" }}
               >
                 Dərs Cədvəli
               </h1>
@@ -1031,7 +1030,15 @@ export default function App() {
                   onClick={() => setActiveTab(t.key)}
                   className={`seg-btn flex-1 ${activeTab === t.key ? "active" : ""}`}
                 >
-                  {t.label}
+                  <span className="flex items-center justify-center gap-1.5">
+                    {t.key === currentWeek && (
+                      <span
+                        className="w-1.5 h-1.5 rounded-full flex-none"
+                        style={{ background: activeTab === t.key ? "var(--blue)" : "var(--ink-3)" }}
+                      />
+                    )}
+                    {t.label}
+                  </span>
                 </button>
               ))}
             </div>
@@ -1042,14 +1049,19 @@ export default function App() {
         {/* Desktop header */}
         <div className="desktop-only flex-none px-8 pt-12 pb-5 flex items-end justify-between">
           <div>
-            <p className="text-[11px] font-bold uppercase tracking-widest mb-1" style={{ color: "var(--ink-4)" }}>
-              {activeTab === "butun" ? "Bütün dərslər" : activeTab === "ust" ? "Üst həftə" : "Alt həftə"}
-            </p>
-            <h1
-              className="text-[34px] leading-none"
-              style={{ fontFamily: "var(--font-serif)", color: "var(--ink)" }}
-            >
-              {activeTab === "butun" ? "Tam Cədvəl" : activeTab === "ust" ? "Üst Həftə" : "Alt Həftə"}
+            <div className="flex items-center gap-2 mb-1">
+              <p className="text-[11px] font-bold uppercase tracking-widest" style={{ color: "var(--ink-4)" }}>
+                {activeTab === "ust" ? "Üst həftə" : "Alt həftə"}
+              </p>
+              {activeTab === currentWeek && (
+                <span className="text-[10px] font-semibold px-1.5 py-0.5 rounded"
+                  style={{ background: "var(--blue-dim)", color: "var(--blue)" }}>
+                  Bu həftə
+                </span>
+              )}
+            </div>
+            <h1 className="text-[32px] font-bold leading-none" style={{ color: "var(--ink)" }}>
+              {activeTab === "ust" ? "Üst Həftə" : "Alt Həftə"}
             </h1>
           </div>
           <div className="flex flex-col items-end gap-2 mb-0.5">
