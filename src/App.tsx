@@ -2,130 +2,98 @@ import { useEffect, useLayoutEffect, useRef, useState } from "react";
 
 // ── Types ──────────────────────────────────────────────────────────
 type WeekFilter = "ust" | "alt";
-type ClassType = "Mühazirə" | "Seminar";
+type ClassType  = "Mühazirə" | "Seminar";
 type LessonWeek = "her" | "ust" | "alt";
 
 interface Lesson {
-  id: string;
-  day: string;
-  time: string;
-  week: LessonWeek;
-  subject: string;
-  type: ClassType;
-  teacher: string;
-  room: string;
+  id: string; day: string; time: string; week: LessonWeek;
+  subject: string; type: ClassType; teacher: string; room: string;
 }
 
 // ── Data ───────────────────────────────────────────────────────────
 const DAY_ORDER = ["Çərşənbə axşamı", "Çərşənbə", "Cümə axşamı", "Cümə"];
 
 const LESSONS: Lesson[] = [
-  { id: "1", day: "Çərşənbə axşamı", time: "19:00 – 20:20", week: "her",  subject: "Tullantı sularının emalı və təkrar istifadəsi",             type: "Mühazirə", teacher: "Şirinova Nəcibə",  room: "4-512" },
-  { id: "2", day: "Çərşənbə axşamı", time: "20:30 – 21:50", week: "her",  subject: "Rektifikasiya və adsorbsiya prosesləri",                     type: "Mühazirə", teacher: "Eyvazova Şükufə", room: "3-508" },
-  { id: "3", day: "Çərşənbə",        time: "19:00 – 20:20", week: "her",  subject: "Bərk sənaye tullantıları",                                   type: "Mühazirə", teacher: "Mirzəyeva Gülnaz", room: "4-508" },
-  { id: "4", day: "Çərşənbə",        time: "20:30 – 21:50", week: "her",  subject: "Praktikum: Mühəndis hesablama və simulyasiya (MATLAB/Python)",type: "Seminar",  teacher: "Əbilova Ülviyyə",  room: "3-508" },
-  { id: "5", day: "Cümə axşamı",     time: "19:00 – 20:20", week: "ust",  subject: "Tullantı sularının emalı və təkrar istifadəsi",             type: "Seminar",  teacher: "Şirinova Nəcibə",  room: "3-508" },
-  { id: "6", day: "Cümə axşamı",     time: "19:00 – 20:20", week: "alt",  subject: "Bərk sənaye tullantıları",                                   type: "Seminar",  teacher: "Mirzəyeva Gülnaz", room: "3-512" },
-  { id: "7", day: "Cümə axşamı",     time: "20:30 – 21:50", week: "ust",  subject: "Rektifikasiya və adsorbsiya prosesləri",                     type: "Seminar",  teacher: "Eyvazova Şükufə", room: "4-120" },
-  { id: "8", day: "Cümə",            time: "19:00 – 20:20", week: "her",  subject: "RME1 – Tədqiqat metodları",                                  type: "Mühazirə", teacher: "Əliyeva Həcər",    room: "4-508" },
+  { id:"1", day:"Çərşənbə axşamı", time:"19:00 – 20:20", week:"her",  subject:"Tullantı sularının emalı və təkrar istifadəsi",              type:"Mühazirə", teacher:"Şirinova Nəcibə",  room:"4-512" },
+  { id:"2", day:"Çərşənbə axşamı", time:"20:30 – 21:50", week:"her",  subject:"Rektifikasiya və adsorbsiya prosesləri",                      type:"Mühazirə", teacher:"Eyvazova Şükufə",  room:"3-508" },
+  { id:"3", day:"Çərşənbə",        time:"19:00 – 20:20", week:"her",  subject:"Bərk sənaye tullantıları",                                    type:"Mühazirə", teacher:"Mirzəyeva Gülnaz", room:"4-508" },
+  { id:"4", day:"Çərşənbə",        time:"20:30 – 21:50", week:"her",  subject:"Praktikum: Mühəndis hesablama və simulyasiya (MATLAB/Python)", type:"Seminar",  teacher:"Əbilova Ülviyyə",  room:"3-508" },
+  { id:"5", day:"Cümə axşamı",     time:"19:00 – 20:20", week:"ust",  subject:"Tullantı sularının emalı və təkrar istifadəsi",              type:"Seminar",  teacher:"Şirinova Nəcibə",  room:"3-508" },
+  { id:"6", day:"Cümə axşamı",     time:"19:00 – 20:20", week:"alt",  subject:"Bərk sənaye tullantıları",                                    type:"Seminar",  teacher:"Mirzəyeva Gülnaz", room:"3-512" },
+  { id:"7", day:"Cümə axşamı",     time:"20:30 – 21:50", week:"ust",  subject:"Rektifikasiya və adsorbsiya prosesləri",                      type:"Seminar",  teacher:"Eyvazova Şükufə",  room:"4-120" },
+  { id:"8", day:"Cümə",            time:"19:00 – 20:20", week:"her",  subject:"RME1 – Tədqiqat metodları",                                   type:"Mühazirə", teacher:"Əliyeva Həcər",    room:"4-508" },
 ];
 
 const TABS: { key: WeekFilter; label: string }[] = [
-  { key: "ust", label: "Üst həftə" },
-  { key: "alt", label: "Alt həftə" },
+  { key:"ust", label:"Üst həftə" },
+  { key:"alt", label:"Alt həftə" },
 ];
 
 type ViewMode = "list" | "calendar";
 
-// All 7 for desktop, Tue–Fri only for mobile (class days, no empty columns)
 const DAY_META_ALL = [
-  { name: "Bazar ertəsi",    short: "B.e", offset: 0 },
-  { name: "Çərşənbə axşamı", short: "Ç.a", offset: 1 },
-  { name: "Çərşənbə",        short: "Çər", offset: 2 },
-  { name: "Cümə axşamı",     short: "C.a", offset: 3 },
-  { name: "Cümə",            short: "Cüm", offset: 4 },
-  { name: "Şənbə",           short: "Şən", offset: 5 },
-  { name: "Bazar",           short: "Baz", offset: 6 },
+  { name:"Bazar ertəsi",    short:"B.e", offset:0 },
+  { name:"Çərşənbə axşamı", short:"Ç.a", offset:1 },
+  { name:"Çərşənbə",        short:"Çər", offset:2 },
+  { name:"Cümə axşamı",     short:"C.a", offset:3 },
+  { name:"Cümə",            short:"Cüm", offset:4 },
+  { name:"Şənbə",           short:"Şən", offset:5 },
+  { name:"Bazar",           short:"Baz", offset:6 },
 ];
-const DAY_META_MOBILE = DAY_META_ALL.slice(1, 5); // Tue–Fri only (4 class days)
+const DAY_META_MOBILE = DAY_META_ALL.slice(1, 5);
 
 const CAL_START = 18 * 60 + 30;
 const CAL_END   = 22 * 60 + 10;
-
-const UST_REF = new Date("2026-09-14T00:00:00");
+const UST_REF   = new Date("2026-09-14T00:00:00");
 
 const AZ_DAY_BY_JS: Record<number, string> = {
-  0: "Bazar", 1: "Bazar ertəsi", 2: "Çərşənbə axşamı",
-  3: "Çərşənbə", 4: "Cümə axşamı", 5: "Cümə", 6: "Şənbə",
+  0:"Bazar", 1:"Bazar ertəsi", 2:"Çərşənbə axşamı",
+  3:"Çərşənbə", 4:"Cümə axşamı", 5:"Cümə", 6:"Şənbə",
 };
 
-// ── Time utilities ─────────────────────────────────────────────────
-function toMin(t: string): number {
-  const [h, m] = t.trim().split(":").map(Number);
-  return h * 60 + m;
+// ── Helpers ────────────────────────────────────────────────────────
+function toMin(t: string) { const [h,m]=t.trim().split(":").map(Number); return h*60+m; }
+function parseRange(time: string) {
+  const [a,b] = time.split("–").map(s=>s.trim());
+  return { start: toMin(a), end: b ? toMin(b) : toMin(a)+80 };
 }
-function parseRange(time: string): { start: number; end: number } {
-  const [a, b] = time.split("–").map((s) => s.trim());
-  return { start: toMin(a), end: b ? toMin(b) : toMin(a) + 80 };
-}
-function fmtMin(m: number): string {
-  return `${Math.floor(m / 60)}:${String(m % 60).padStart(2, "0")}`;
-}
+function fmtMin(m: number) { return `${Math.floor(m/60)}:${String(m%60).padStart(2,"0")}`; }
 
-// ── Week logic ─────────────────────────────────────────────────────
-function getCurrentWeek(): "ust" | "alt" {
-  const idx = Math.floor((Date.now() - UST_REF.getTime()) / (7 * 864e5));
-  return idx % 2 === 0 ? "ust" : "alt";
+function getCurrentWeek(): "ust"|"alt" {
+  const idx = Math.floor((Date.now()-UST_REF.getTime())/(7*864e5));
+  return idx%2===0 ? "ust" : "alt";
 }
-
-function getDisplayWeek(tab: WeekFilter): { monday: Date; week: "ust" | "alt"; isCurrent: boolean } {
-  const idx     = Math.floor((Date.now() - UST_REF.getTime()) / (7 * 864e5));
-  const monday  = new Date(UST_REF.getTime() + idx * 7 * 864e5);
-  const week: "ust" | "alt" = idx % 2 === 0 ? "ust" : "alt";
-  if (tab === week) return { monday, week, isCurrent: true };
-  return { monday: new Date(monday.getTime() + 7 * 864e5), week: tab, isCurrent: false };
+function getDisplayWeek(tab: WeekFilter) {
+  const idx    = Math.floor((Date.now()-UST_REF.getTime())/(7*864e5));
+  const monday = new Date(UST_REF.getTime()+idx*7*864e5);
+  const week: "ust"|"alt" = idx%2===0 ? "ust" : "alt";
+  if (tab===week) return { monday, week, isCurrent:true };
+  return { monday: new Date(monday.getTime()+7*864e5), week:tab, isCurrent:false };
 }
-
-function filterLessons(lessons: Lesson[], tab: WeekFilter): Lesson[] {
-  return lessons.filter((l) => l.week === tab || l.week === "her");
+function filterLessons(lessons: Lesson[], tab: WeekFilter) {
+  return lessons.filter(l=>l.week===tab||l.week==="her");
 }
-
-function groupByDay(lessons: Lesson[]): Record<string, Lesson[]> {
-  const map: Record<string, Lesson[]> = {};
-  for (const d of DAY_ORDER) map[d] = [];
+function groupByDay(lessons: Lesson[]) {
+  const map: Record<string,Lesson[]> = {};
+  for (const d of DAY_ORDER) map[d]=[];
   for (const l of lessons) if (map[l.day]) map[l.day].push(l);
   return map;
 }
 
 // ── Next class ─────────────────────────────────────────────────────
-interface NextClassResult {
-  lesson: Lesson;
-  isToday: boolean;
-  isNow: boolean;
-  dayName: string;
-  startMin: number;
-  endMin: number;
-}
-function getNextClass(lessons: Lesson[]): NextClassResult | null {
-  const now     = new Date();
-  const todayJS = now.getDay();
-  const nowMin  = now.getHours() * 60 + now.getMinutes();
-
-  for (let offset = 0; offset < 7; offset++) {
-    const jsDay = (todayJS + offset) % 7;
-    const azDay = AZ_DAY_BY_JS[jsDay];
+interface NextInfo { lesson:Lesson; isToday:boolean; isNow:boolean; dayName:string; startMin:number; endMin:number; }
+function getNextClass(lessons: Lesson[]): NextInfo|null {
+  const now=new Date(), todayJS=now.getDay(), nowMin=now.getHours()*60+now.getMinutes();
+  for (let off=0; off<7; off++) {
+    const jsDay=(todayJS+off)%7;
+    const azDay=AZ_DAY_BY_JS[jsDay];
     if (!azDay) continue;
-    const dayLessons = lessons
-      .filter((l) => l.day === azDay)
-      .sort((a, b) => parseRange(a.time).start - parseRange(b.time).start);
-    if (!dayLessons.length) continue;
-    const upcoming = offset === 0
-      ? dayLessons.filter((l) => parseRange(l.time).end > nowMin)
-      : dayLessons;
+    const sorted=lessons.filter(l=>l.day===azDay).sort((a,b)=>parseRange(a.time).start-parseRange(b.time).start);
+    if (!sorted.length) continue;
+    const upcoming = off===0 ? sorted.filter(l=>parseRange(l.time).end>nowMin) : sorted;
     if (upcoming.length) {
-      const l = upcoming[0];
-      const { start, end } = parseRange(l.time);
-      return { lesson: l, isToday: offset === 0, isNow: nowMin >= start && nowMin < end, dayName: azDay, startMin: start, endMin: end };
+      const l=upcoming[0], {start,end}=parseRange(l.time);
+      return { lesson:l, isToday:off===0, isNow:nowMin>=start&&nowMin<end, dayName:azDay, startMin:start, endMin:end };
     }
   }
   return null;
@@ -133,306 +101,210 @@ function getNextClass(lessons: Lesson[]): NextClassResult | null {
 
 // ── Hooks ──────────────────────────────────────────────────────────
 function useTick(ms: number) {
-  const [, set] = useState(0);
-  useEffect(() => {
-    const id = setInterval(() => set((n) => n + 1), ms);
-    return () => clearInterval(id);
-  }, [ms]);
+  const [,set]=useState(0);
+  useEffect(()=>{ const id=setInterval(()=>set(n=>n+1),ms); return ()=>clearInterval(id); },[ms]);
 }
-
 function useIsMobile() {
-  const [mobile, setMobile] = useState(() => window.innerWidth < 768);
-  useEffect(() => {
-    const ro = () => setMobile(window.innerWidth < 768);
-    window.addEventListener("resize", ro);
-    return () => window.removeEventListener("resize", ro);
-  }, []);
-  return mobile;
+  const [m,setM]=useState(()=>window.innerWidth<768);
+  useEffect(()=>{ const h=()=>setM(window.innerWidth<768); window.addEventListener("resize",h); return()=>window.removeEventListener("resize",h); },[]);
+  return m;
 }
 
-// ── Color helpers ──────────────────────────────────────────────────
-const TYPE_COLOR = {
-  Mühazirə: { fg: "var(--blue)",   bg: "var(--blue-dim)" },
-  Seminar:  { fg: "var(--green)",  bg: "var(--green-dim)" },
+// ── Type color ─────────────────────────────────────────────────────
+const TC = {
+  Mühazirə: { fg:"var(--lec)", dim:"var(--lec-dim)" },
+  Seminar:  { fg:"var(--sem)", dim:"var(--sem-dim)" },
 };
-const WEEK_COLOR = {
-  ust: { fg: "var(--amber)",  bg: "var(--amber-dim)" },
-  alt: { fg: "var(--violet)", bg: "var(--violet-dim)" },
-};
-
-// ── TypeBadge ──────────────────────────────────────────────────────
-function TypeBadge({ type, small }: { type: ClassType; small?: boolean }) {
-  const c = TYPE_COLOR[type];
-  return (
-    <span
-      className="inline-flex items-center rounded-full font-semibold tracking-wide"
-      style={{
-        background: c.bg, color: c.fg,
-        fontSize: small ? 10 : 11,
-        padding: small ? "1px 7px" : "2px 9px",
-      }}
-    >
-      {type}
-    </span>
-  );
-}
-
-function WeekPill({ week }: { week: LessonWeek }) {
-  if (week === "her") return null;
-  const c = WEEK_COLOR[week];
-  return (
-    <span
-      className="inline-flex items-center rounded font-semibold"
-      style={{ background: c.bg, color: c.fg, fontSize: 10, padding: "1px 6px" }}
-    >
-      {week === "ust" ? "Üst" : "Alt"}
-    </span>
-  );
-}
 
 // ── Countdown ─────────────────────────────────────────────────────
-function Countdown({ startMin, endMin, isNow }: { startMin: number; endMin: number; isNow: boolean }) {
+function Countdown({ startMin, endMin, isNow }: { startMin:number; endMin:number; isNow:boolean }) {
   useTick(30000);
-  const now    = new Date();
-  const nowMin = now.getHours() * 60 + now.getMinutes();
-
+  const nowMin = new Date().getHours()*60+new Date().getMinutes();
   if (isNow) {
-    const elapsed  = nowMin - startMin;
-    const total    = endMin - startMin;
-    const pct      = Math.min(100, Math.round((elapsed / total) * 100));
-    const remaining = endMin - nowMin;
-    const remStr = remaining <= 0 ? "Bitir" : remaining < 60 ? `${remaining} dəq` : `${Math.floor(remaining/60)}s ${remaining%60}d`;
+    const pct = Math.min(100, Math.round(((nowMin-startMin)/(endMin-startMin))*100));
+    const rem = endMin-nowMin;
+    const remStr = rem<=0 ? "Bitir" : rem<60 ? `${rem} dəq` : `${Math.floor(rem/60)}s ${rem%60}d`;
     return (
-      <div className="mt-3">
-        <div className="flex items-center justify-between mb-1.5">
-          <span className="text-[11px] font-semibold uppercase tracking-wide" style={{ color: "var(--green)" }}>
+      <div className="mt-4">
+        <div className="flex justify-between mb-1.5">
+          <span style={{ fontSize:11, fontWeight:600, color:"rgba(255,255,255,0.5)", textTransform:"uppercase", letterSpacing:"0.08em" }}>
             İndi davam edir
           </span>
-          <span className="text-[11px] font-medium" style={{ color: "var(--ink-3)" }}>{remStr} qalır</span>
+          <span style={{ fontSize:11, color:"rgba(255,255,255,0.45)" }}>{remStr} qalır</span>
         </div>
-        <div className="h-1.5 rounded-full overflow-hidden" style={{ background: "rgba(0,0,0,0.07)" }}>
-          <div
-            className="h-full rounded-full progress-stripe"
-            style={{ width: `${pct}%`, background: "var(--green)", transition: "width 1s ease" }}
-          />
+        <div style={{ height:3, borderRadius:99, background:"rgba(255,255,255,0.12)" }}>
+          <div className="stripe-anim" style={{ height:"100%", width:`${pct}%`, borderRadius:99, background:"rgba(255,255,255,0.5)", transition:"width 1s ease" }} />
         </div>
       </div>
     );
   }
-
   const diff = startMin - nowMin;
-  if (diff <= 0) return null;
-  const h = Math.floor(diff / 60);
-  const m = diff % 60;
-  const label = h > 0 ? `${h} saat ${m} dəqiqə` : `${m} dəqiqə`;
-
+  if (diff<=0) return null;
+  const h=Math.floor(diff/60), m=diff%60;
+  const label = h>0 ? `${h} saat ${m} dəqiqə qalır` : `${m} dəqiqə qalır`;
   return (
-    <div className="mt-2.5 flex items-center gap-1.5">
-      <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" style={{ color: "var(--ink-3)", flexShrink: 0 }}>
-        <circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/>
-      </svg>
-      <span className="text-[12px] font-medium" style={{ color: "var(--ink-3)" }}>
-        {label} qalır
-      </span>
-    </div>
+    <p style={{ fontSize:12, color:"rgba(255,255,255,0.4)", marginTop:8 }}>{label}</p>
   );
 }
 
-// ── Next class banner ─────────────────────────────────────────────
-function NextClassBanner({ lessons }: { lessons: Lesson[] }) {
+// ── Next class hero ────────────────────────────────────────────────
+function NextClassHero({ lessons }: { lessons:Lesson[] }) {
   useTick(60000);
   const next = getNextClass(lessons);
   if (!next) return null;
   const { lesson, isToday, isNow, dayName, startMin, endMin } = next;
-  const c = TYPE_COLOR[lesson.type];
-
+  const dayLabel = isNow ? "İndi davam edir" : isToday ? "Bu gün növbəti dərs" : `${dayName} — növbəti dərs`;
   return (
-    <div
-      className="rounded-xl p-4 mb-5 fade-up"
-      style={{ background: c.bg, border: `1px solid ${c.fg}30` }}
-    >
-      {/* Label row */}
-      <div className="flex items-center gap-2 mb-3">
-        <span className="pulse-dot w-1.5 h-1.5 rounded-full flex-none" style={{ background: c.fg }} />
-        <span className="text-[11px] font-semibold uppercase tracking-wider" style={{ color: c.fg }}>
-          {isNow ? "İndi davam edir" : isToday ? "Bu gün növbəti" : `${dayName} — növbəti`}
-        </span>
-      </div>
-
-      {/* Subject + meta */}
-      <div className="flex items-start justify-between gap-3">
-        <div className="flex-1 min-w-0">
-          <p className="text-[16px] font-semibold leading-snug" style={{ color: "var(--ink)" }}>
-            {lesson.subject}
-          </p>
-          <p className="text-[13px] mt-1" style={{ color: "var(--ink-2)" }}>
-            {lesson.teacher}
-          </p>
+    <div className="hero-next fade-up">
+      <p className="h-label">
+        <span className="pulse-dot" style={{ display:"inline-block", width:6, height:6, borderRadius:999, background:"rgba(255,255,255,0.4)", marginRight:6, verticalAlign:"middle" }} />
+        {dayLabel}
+      </p>
+      <div style={{ display:"flex", alignItems:"flex-start", justifyContent:"space-between", gap:12 }}>
+        <div style={{ flex:1, minWidth:0 }}>
+          <div className="h-time">{fmtMin(startMin)}</div>
+          <p className="h-subject">{lesson.subject}</p>
+          <p className="h-meta">{lesson.teacher} · {lesson.type}</p>
         </div>
-        <div className="flex flex-col items-end gap-1.5 flex-shrink-0">
-          <span
-            className="text-[15px] font-bold tabular-nums"
-            style={{ fontFamily: "var(--font-mono)", color: c.fg }}
-          >
-            {fmtMin(startMin)}
-          </span>
-          <span
-            className="text-[12px] font-semibold px-2 py-0.5 rounded-md"
-            style={{ background: "rgba(0,0,0,0.07)", color: "var(--ink-2)", fontFamily: "var(--font-mono)" }}
-          >
-            {lesson.room}
-          </span>
+        <div style={{ flexShrink:0, paddingTop:4 }}>
+          <span className="h-room">{lesson.room}</span>
         </div>
       </div>
-
       <Countdown startMin={startMin} endMin={endMin} isNow={isNow} />
     </div>
   );
 }
 
-// ── Lesson Detail Sheet ───────────────────────────────────────────
-function DetailSheet({ lesson, onClose }: { lesson: Lesson | null; onClose: () => void }) {
-  const open = lesson !== null;
+// ── Lesson row ─────────────────────────────────────────────────────
+function LessonRow({ lesson, delay=0, onTap }: { lesson:Lesson; delay?:number; onTap:()=>void }) {
+  const { start } = parseRange(lesson.time);
+  const c = TC[lesson.type];
+  const endStr = lesson.time.split("–")[1]?.trim() ?? "";
+  return (
+    <div
+      className="row-item fade-up"
+      style={{ animationDelay:`${delay}ms` }}
+      onClick={onTap}
+      role="button"
+      tabIndex={0}
+      onKeyDown={e=>e.key==="Enter"&&onTap()}
+    >
+      {/* Time */}
+      <div style={{ flexShrink:0, width:52, paddingTop:1 }}>
+        <div style={{ fontFamily:"var(--mono)", fontSize:17, fontWeight:600, lineHeight:1, color:c.fg, letterSpacing:"-0.3px" }}>
+          {fmtMin(start)}
+        </div>
+        <div style={{ fontFamily:"var(--mono)", fontSize:11, color:"var(--ink-4)", marginTop:3 }}>
+          {endStr}
+        </div>
+      </div>
 
-  // Lock body scroll when open
-  useEffect(() => {
-    if (open) document.body.style.overflow = "hidden";
-    else document.body.style.overflow = "";
-    return () => { document.body.style.overflow = ""; };
-  }, [open]);
+      {/* Content */}
+      <div style={{ flex:1, minWidth:0 }}>
+        <p style={{ fontSize:14, fontWeight:600, lineHeight:1.35, color:"var(--ink)" }}>
+          {lesson.subject}
+        </p>
+        <div style={{ display:"flex", alignItems:"center", gap:6, marginTop:4, flexWrap:"wrap" }}>
+          <span style={{ fontSize:12, color:"var(--ink-3)" }}>{lesson.teacher}</span>
+          {lesson.week!=="her" && (
+            <>
+              <span style={{ color:"var(--ink-4)", fontSize:11 }}>·</span>
+              <span style={{ fontSize:11, fontWeight:600, color: lesson.week==="ust" ? "var(--ust)" : "var(--alt)" }}>
+                {lesson.week==="ust" ? "Üst həftə" : "Alt həftə"}
+              </span>
+            </>
+          )}
+        </div>
+      </div>
+
+      {/* Room */}
+      <div style={{ flexShrink:0, paddingTop:2 }}>
+        <span style={{
+          fontFamily:"var(--mono)", fontSize:12, fontWeight:500,
+          color:"var(--ink-3)", background:"rgba(0,0,0,0.05)",
+          borderRadius:5, padding:"2px 7px",
+        }}>
+          {lesson.room}
+        </span>
+      </div>
+    </div>
+  );
+}
+
+// ── Detail sheet ───────────────────────────────────────────────────
+function DetailSheet({ lesson, onClose }: { lesson:Lesson|null; onClose:()=>void }) {
+  const open = lesson!==null;
+  useEffect(()=>{ document.body.style.overflow=open?"hidden":""; return()=>{ document.body.style.overflow=""; }; },[open]);
 
   const l = lesson;
-  if (!l && !open) return null;
-
-  const tc = l ? TYPE_COLOR[l.type] : TYPE_COLOR["Mühazirə"];
-  const { start, end } = l ? parseRange(l.time) : { start: 0, end: 0 };
-
-  const rows = l ? [
-    {
-      icon: (
-        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-          <circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/>
-        </svg>
-      ),
-      label: "Vaxt",
-      value: l.time,
-      mono: true,
-    },
-    {
-      icon: (
-        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-          <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>
-        </svg>
-      ),
-      label: "Müəllim",
-      value: l.teacher,
-      mono: false,
-    },
-    {
-      icon: (
-        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-          <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/>
-        </svg>
-      ),
-      label: "Otaq",
-      value: l.room,
-      mono: true,
-    },
-    {
-      icon: (
-        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-          <rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/>
-        </svg>
-      ),
-      label: "Gün",
-      value: l.day,
-      mono: false,
-    },
-  ] : [];
-
-  const duration = l ? end - start : 0;
+  const { start, end } = l ? parseRange(l.time) : { start:0, end:0 };
+  const c = l ? TC[l.type] : TC["Mühazirə"];
 
   return (
     <>
-      <div className={`sheet-overlay ${open ? "open" : ""}`} onClick={onClose} />
-      <div className={`sheet-panel ${open ? "open" : ""}`} role="dialog" aria-modal="true">
+      <div className={`sheet-overlay ${open?"open":""}`} onClick={onClose} />
+      <div className={`sheet-panel ${open?"open":""}`} role="dialog" aria-modal="true">
         {l && (
           <div>
             {/* Handle */}
-            <div className="flex justify-center pt-3 pb-1">
-              <div className="w-10 h-1 rounded-full" style={{ background: "rgba(0,0,0,0.12)" }} />
+            <div style={{ display:"flex", justifyContent:"center", paddingTop:12, paddingBottom:4 }}>
+              <div style={{ width:36, height:4, borderRadius:99, background:"rgba(0,0,0,0.1)" }} />
             </div>
 
-            {/* Header */}
-            <div className="px-5 pt-3 pb-5" style={{ borderBottom: "1px solid var(--rule)" }}>
-              <div className="flex items-start justify-between gap-3 mb-3">
-                <div className="flex items-center gap-2 flex-wrap">
-                  <TypeBadge type={l.type} />
-                  <WeekPill week={l.week} />
-                  {l.week === "her" && (
-                    <span className="text-[10px] font-semibold px-1.5 py-0.5 rounded" style={{ background: "rgba(0,0,0,0.06)", color: "var(--ink-3)" }}>
-                      Hər həftə
-                    </span>
-                  )}
-                </div>
-                <button
-                  onClick={onClose}
-                  className="w-7 h-7 rounded-full flex items-center justify-center flex-none"
-                  style={{ background: "rgba(0,0,0,0.07)", color: "var(--ink-2)" }}
-                  aria-label="Bağla"
-                >
-                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round">
-                    <line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>
-                  </svg>
-                </button>
-              </div>
-              <h2 className="text-[19px] font-semibold leading-snug" style={{ color: "var(--ink)" }}>
-                {l.subject}
-              </h2>
-              <p className="text-[13px] mt-1" style={{ color: "var(--ink-3)" }}>
-                {duration} dəqiqə · {l.type}
+            {/* Type bar */}
+            <div style={{ height:3, background:c.fg, margin:"8px 20px 0" }} />
+
+            {/* Subject */}
+            <div style={{ padding:"16px 20px 0" }}>
+              <p style={{ fontSize:11, fontWeight:700, letterSpacing:"0.09em", textTransform:"uppercase", color:"var(--ink-4)", marginBottom:6 }}>
+                {l.type}
+                {l.week!=="her" && (
+                  <span style={{ marginLeft:8, color: l.week==="ust" ? "var(--ust)" : "var(--alt)" }}>
+                    · {l.week==="ust" ? "Üst həftə" : "Alt həftə"}
+                  </span>
+                )}
               </p>
+              <h2 style={{ fontSize:20, fontWeight:700, lineHeight:1.3, color:"var(--ink)" }}>{l.subject}</h2>
+              <p style={{ fontSize:13, color:"var(--ink-3)", marginTop:4 }}>{end-start} dəqiqəlik dərs</p>
             </div>
 
             {/* Detail rows */}
-            <div className="px-5 py-4 space-y-4">
-              {rows.map((row) => (
-                <div key={row.label} className="flex items-center gap-3">
-                  <div
-                    className="w-8 h-8 rounded-lg flex items-center justify-center flex-none"
-                    style={{ background: "var(--surface-2)", color: "var(--ink-3)" }}
-                  >
-                    {row.icon}
-                  </div>
-                  <div className="flex-1 min-w-0">
-                    <p className="text-[11px] font-semibold uppercase tracking-wide" style={{ color: "var(--ink-4)" }}>
-                      {row.label}
-                    </p>
-                    <p
-                      className="text-[15px] font-semibold mt-0.5"
-                      style={{
-                        color: "var(--ink)",
-                        fontFamily: row.mono ? "var(--font-mono)" : undefined,
-                        fontSize: row.mono ? 14 : 15,
-                      }}
-                    >
-                      {row.value}
-                    </p>
-                  </div>
-                  {row.label === "Vaxt" && (
-                    <div
-                      className="px-2.5 py-1 rounded-lg text-[13px] font-bold tabular-nums flex-none"
-                      style={{ background: tc.bg, color: tc.fg, fontFamily: "var(--font-mono)" }}
-                    >
-                      {fmtMin(start)}
-                    </div>
-                  )}
+            <div style={{ margin:"20px 20px 0", borderTop:"1px solid var(--rule)" }}>
+              {[
+                { label:"Vaxt",    value:l.time,    mono:true  },
+                { label:"Müəllim", value:l.teacher, mono:false },
+                { label:"Otaq",    value:l.room,    mono:true  },
+                { label:"Gün",     value:l.day,     mono:false },
+              ].map(row=>(
+                <div key={row.label} style={{ display:"flex", alignItems:"baseline", justifyContent:"space-between", padding:"13px 0", borderBottom:"1px solid var(--rule)" }}>
+                  <span style={{ fontSize:12, color:"var(--ink-4)", fontWeight:500 }}>{row.label}</span>
+                  <span style={{
+                    fontSize:14, fontWeight:600, color:"var(--ink)",
+                    fontFamily: row.mono ? "var(--mono)" : undefined,
+                  }}>
+                    {row.label==="Vaxt"
+                      ? <span style={{ color:c.fg }}>{row.value}</span>
+                      : row.value
+                    }
+                  </span>
                 </div>
               ))}
             </div>
 
-            {/* Bottom safe area buffer */}
-            <div className="h-4" />
+            {/* Close */}
+            <div style={{ padding:"16px 20px", display:"flex", justifyContent:"center" }}>
+              <button
+                onClick={onClose}
+                style={{
+                  background:"rgba(0,0,0,0.06)", color:"var(--ink-2)",
+                  borderRadius:99, fontSize:14, fontWeight:500,
+                  padding:"9px 28px", cursor:"pointer",
+                }}
+              >
+                Bağla
+              </button>
+            </div>
+            <div style={{ height:"env(safe-area-inset-bottom, 8px)" }} />
           </div>
         )}
       </div>
@@ -440,308 +312,157 @@ function DetailSheet({ lesson, onClose }: { lesson: Lesson | null; onClose: () =
   );
 }
 
-// ── List lesson card ───────────────────────────────────────────────
-function LessonCard({ lesson, delay = 0, onTap }: { lesson: Lesson; delay?: number; onTap: () => void }) {
-  const { start } = parseRange(lesson.time);
-  const c = TYPE_COLOR[lesson.type];
-
-  return (
-    <div
-      className="lesson-card fade-up"
-      style={{ animationDelay: `${delay}ms` }}
-      onClick={onTap}
-      role="button"
-      tabIndex={0}
-      onKeyDown={(e) => e.key === "Enter" && onTap()}
-      aria-label={`${lesson.subject}, ${lesson.time}, ${lesson.room}`}
-    >
-      {/* Left accent bar */}
-      <div className="card-accent" style={{ background: c.fg }} />
-
-      <div className="pl-5 pr-4 py-3.5">
-        <div className="flex items-start gap-3">
-          {/* Time column */}
-          <div className="flex-none pt-0.5 w-[52px]">
-            <div
-              className="text-[16px] font-bold tabular-nums leading-none"
-              style={{ fontFamily: "var(--font-mono)", color: c.fg }}
-            >
-              {fmtMin(start)}
-            </div>
-            <div
-              className="text-[11px] mt-1 tabular-nums"
-              style={{ fontFamily: "var(--font-mono)", color: "var(--ink-4)" }}
-            >
-              {lesson.time.split("–")[1]?.trim()}
-            </div>
-          </div>
-
-          {/* Hairline divider */}
-          <div className="w-px self-stretch flex-none" style={{ background: "var(--rule-strong)", marginTop: 2, marginBottom: 2 }} />
-
-          {/* Content */}
-          <div className="flex-1 min-w-0">
-            <div className="flex items-start justify-between gap-2">
-              <p className="text-[14px] font-semibold leading-snug flex-1" style={{ color: "var(--ink)" }}>
-                {lesson.subject}
-              </p>
-              <span
-                className="text-[12px] font-semibold px-2 py-0.5 rounded flex-none mt-0.5"
-                style={{
-                  background: "var(--surface-2)",
-                  color: "var(--ink-2)",
-                  fontFamily: "var(--font-mono)",
-                  border: "1px solid var(--rule)",
-                }}
-              >
-                {lesson.room}
-              </span>
-            </div>
-            <div className="flex items-center gap-1.5 mt-2 flex-wrap">
-              <TypeBadge type={lesson.type} small />
-              <WeekPill week={lesson.week} />
-              <span style={{ color: "var(--ink-4)", fontSize: 11 }}>·</span>
-              <span className="text-[12px]" style={{ color: "var(--ink-3)" }}>{lesson.teacher}</span>
-            </div>
-          </div>
-        </div>
-      </div>
-
-    </div>
-  );
-}
-
-// ── Calendar layout ────────────────────────────────────────────────
-interface Placed extends Lesson {
-  start: number; end: number; col: number; cols: number;
-}
+// ── Calendar event packing ─────────────────────────────────────────
+interface Placed extends Lesson { start:number; end:number; col:number; cols:number; }
 function layoutDay(lessons: Lesson[]): Placed[] {
-  const events = lessons
-    .map((l) => ({ ...l, ...parseRange(l.time), col: 0, cols: 1 } as Placed))
-    .sort((a, b) => a.start - b.start || a.end - b.end);
-  const result: Placed[] = [];
-  let cluster: Placed[] = [];
-  let clusterEnd = -1;
-  const flush = () => {
-    const colEnds: number[] = [];
+  const events=lessons.map(l=>({...l,...parseRange(l.time),col:0,cols:1} as Placed)).sort((a,b)=>a.start-b.start||a.end-b.end);
+  const result:Placed[]=[];
+  let cluster:Placed[]=[], clusterEnd=-1;
+  const flush=()=>{
+    const colEnds:number[]=[];
     for (const ev of cluster) {
-      let placed = false;
-      for (let i = 0; i < colEnds.length; i++) {
-        if (colEnds[i] <= ev.start) { ev.col = i; colEnds[i] = ev.end; placed = true; break; }
-      }
-      if (!placed) { ev.col = colEnds.length; colEnds.push(ev.end); }
+      let placed=false;
+      for (let i=0;i<colEnds.length;i++) { if(colEnds[i]<=ev.start){ev.col=i;colEnds[i]=ev.end;placed=true;break;} }
+      if(!placed){ev.col=colEnds.length;colEnds.push(ev.end);}
     }
-    for (const ev of cluster) ev.cols = colEnds.length;
-    result.push(...cluster);
-    cluster = [];
+    for (const ev of cluster) ev.cols=colEnds.length;
+    result.push(...cluster); cluster=[];
   };
   for (const ev of events) {
-    if (cluster.length && ev.start >= clusterEnd) { flush(); clusterEnd = -1; }
-    cluster.push(ev);
-    clusterEnd = Math.max(clusterEnd, ev.end);
+    if(cluster.length&&ev.start>=clusterEnd){flush();clusterEnd=-1;}
+    cluster.push(ev); clusterEnd=Math.max(clusterEnd,ev.end);
   }
-  flush();
-  return result;
+  flush(); return result;
 }
 
-// ── Calendar view ─────────────────────────────────────────────────
-function CalendarView({ lessons, tab, onEventTap }: { lessons: Lesson[]; tab: WeekFilter; onEventTap: (l: Lesson) => void }) {
-  const isMobile = useIsMobile();
-  const dayMeta  = isMobile ? DAY_META_MOBILE : DAY_META_ALL;
-  const { monday, isCurrent } = getDisplayWeek(tab);
-  const span = CAL_END - CAL_START;
+// ── Calendar ───────────────────────────────────────────────────────
+function CalendarView({ lessons, tab, onEventTap }: { lessons:Lesson[]; tab:WeekFilter; onEventTap:(l:Lesson)=>void }) {
+  const isMobile=useIsMobile();
+  const dayMeta=isMobile?DAY_META_MOBILE:DAY_META_ALL;
+  const { monday, isCurrent }=getDisplayWeek(tab);
+  const span=CAL_END-CAL_START;
+  const scrollRef=useRef<HTMLDivElement>(null);
+  const [gridHeight,setGridHeight]=useState(580);
 
-  const scrollRef = useRef<HTMLDivElement>(null);
-  const [gridHeight, setGridHeight] = useState(580);
-
-  useLayoutEffect(() => {
-    const el = scrollRef.current;
-    if (!el) return;
-    const measure = () => setGridHeight(Math.max(el.clientHeight - 50, span * 2));
+  useLayoutEffect(()=>{
+    const el=scrollRef.current; if(!el) return;
+    const measure=()=>setGridHeight(Math.max(el.clientHeight-50,span*2));
     measure();
-    const ro = new ResizeObserver(measure);
-    ro.observe(el);
-    return () => ro.disconnect();
-  }, [span]);
+    const ro=new ResizeObserver(measure); ro.observe(el);
+    return()=>ro.disconnect();
+  },[span]);
 
-  // Scroll to current time on mount
-  useLayoutEffect(() => {
-    const el = scrollRef.current;
-    if (!el || !isCurrent) return;
-    const now    = new Date();
-    const nowMin = now.getHours() * 60 + now.getMinutes();
-    if (nowMin < CAL_START || nowMin > CAL_END) return;
-    const pxPerMin = gridHeight / span;
-    const offset   = (nowMin - CAL_START) * pxPerMin - 80;
-    setTimeout(() => el.scrollTo({ top: Math.max(0, offset), behavior: "smooth" }), 120);
-  }, [gridHeight, isCurrent, span]);
+  useLayoutEffect(()=>{
+    const el=scrollRef.current; if(!el||!isCurrent) return;
+    const now=new Date(), nowMin=now.getHours()*60+now.getMinutes();
+    if(nowMin<CAL_START||nowMin>CAL_END) return;
+    const off=(nowMin-CAL_START)*(gridHeight/span)-80;
+    setTimeout(()=>el.scrollTo({top:Math.max(0,off),behavior:"smooth"}),150);
+  },[gridHeight,isCurrent,span]);
 
-  const pxPerMin = gridHeight / span;
-  const hourMarks: number[] = [];
-  for (let m = Math.ceil(CAL_START / 60) * 60; m <= CAL_END; m += 60) hourMarks.push(m);
-
-  useTick(60000); // re-render for now-line
-  const now      = new Date();
-  const nowMin   = now.getHours() * 60 + now.getMinutes();
-  const todayAZ  = AZ_DAY_BY_JS[now.getDay()];
-  const showNow  = isCurrent && nowMin >= CAL_START && nowMin <= CAL_END;
+  useTick(60000);
+  const pxPerMin=gridHeight/span;
+  const hourMarks:number[]=[];
+  for(let m=Math.ceil(CAL_START/60)*60;m<=CAL_END;m+=60) hourMarks.push(m);
+  const now=new Date();
+  const nowMin=now.getHours()*60+now.getMinutes();
+  const todayAZ=AZ_DAY_BY_JS[now.getDay()];
+  const showNow=isCurrent&&nowMin>=CAL_START&&nowMin<=CAL_END;
 
   return (
-    <div ref={scrollRef} className="h-full overflow-auto no-scrollbar" style={{ background: "var(--surface)" }}>
-      <div
-        className="cal-grid"
-        style={{ gridTemplateRows: `50px ${gridHeight}px` }}
-      >
-        {/* Corner */}
+    <div ref={scrollRef} className="h-full overflow-auto no-scrollbar" style={{ background:"var(--bg)" }}>
+      <div className="cal-grid" style={{ gridTemplateRows:`50px ${gridHeight}px` }}>
         <div className="cal-corner" />
 
-        {/* Day headers */}
-        {dayMeta.map((d) => {
-          const date    = new Date(monday.getTime() + d.offset * 864e5);
-          const isToday = isCurrent && d.name === todayAZ;
-          const hasClass = lessons.some((l) => l.day === d.name);
+        {dayMeta.map(d=>{
+          const date=new Date(monday.getTime()+d.offset*864e5);
+          const isToday=isCurrent&&d.name===todayAZ;
+          const hasCls=lessons.some(l=>l.day===d.name);
           return (
-            <div key={`h-${d.name}`} className="cal-colhead flex flex-col items-center justify-center py-2 px-1">
-              <span
-                className="text-[10px] font-bold uppercase tracking-wider"
-                style={{ color: isToday ? "var(--blue)" : "var(--ink-3)" }}
-              >
+            <div key={`h-${d.name}`} className="cal-colhead" style={{ display:"flex", flexDirection:"column", alignItems:"center", justifyContent:"center", padding:"6px 2px" }}>
+              <span style={{ fontSize:10, fontWeight:700, textTransform:"uppercase", letterSpacing:"0.07em", color: isToday ? "var(--lec)" : "var(--ink-4)" }}>
                 {d.short}
               </span>
-              <div className="mt-0.5 flex items-center gap-1">
-                <span
-                  className="inline-flex items-center justify-center text-[14px] font-bold"
-                  style={
-                    isToday
-                      ? { width: 26, height: 26, borderRadius: 999, background: "var(--blue)", color: "#fff" }
-                      : { color: hasClass ? "var(--ink)" : "var(--ink-4)" }
-                  }
-                >
-                  {date.getDate()}
-                </span>
-                {hasClass && !isToday && (
-                  <span className="w-1 h-1 rounded-full flex-none" style={{ background: "var(--blue)", opacity: 0.5 }} />
-                )}
-              </div>
+              <span style={isToday
+                ? { display:"inline-flex",alignItems:"center",justifyContent:"center",width:26,height:26,borderRadius:999,background:"var(--lec)",color:"#fff",fontSize:14,fontWeight:700,marginTop:2 }
+                : { fontSize:14, fontWeight:600, color: hasCls ? "var(--ink)" : "var(--ink-4)", marginTop:2 }
+              }>
+                {date.getDate()}
+              </span>
             </div>
           );
         })}
 
-        {/* Time gutter */}
-        <div className="cal-gutter relative">
-          {hourMarks.map((m) => (
-            <div
-              key={m}
-              className="absolute right-2 text-[9px] font-medium select-none"
-              style={{ top: (m - CAL_START) * pxPerMin - 6, color: "var(--ink-4)", fontFamily: "var(--font-mono)" }}
-            >
+        <div className="cal-gutter" style={{ position:"sticky",left:0,zIndex:25 }}>
+          {hourMarks.map(m=>(
+            <div key={m} style={{
+              position:"absolute", right:8, top:(m-CAL_START)*pxPerMin-6,
+              fontSize:9, fontFamily:"var(--mono)", color:"var(--ink-4)", userSelect:"none",
+            }}>
               {fmtMin(m)}
             </div>
           ))}
         </div>
 
-        {/* Day columns */}
-        {dayMeta.map((d) => {
-          const placed  = layoutDay(lessons.filter((l) => l.day === d.name));
-          const isToday = isCurrent && d.name === todayAZ;
+        {dayMeta.map(d=>{
+          const placed=layoutDay(lessons.filter(l=>l.day===d.name));
+          const isToday=isCurrent&&d.name===todayAZ;
           return (
-            <div
-              key={d.name}
-              className="cal-col relative"
-              style={{ background: isToday ? "rgba(0,113,227,0.025)" : undefined }}
-            >
-              {/* Hour grid lines */}
-              {hourMarks.map((m) => (
-                <div
-                  key={m}
-                  className="absolute left-0 right-0 pointer-events-none"
-                  style={{ top: (m - CAL_START) * pxPerMin, borderTop: "1px solid var(--rule)" }}
-                />
+            <div key={d.name} className="cal-col" style={{ position:"relative", background: isToday ? "rgba(26,79,207,0.02)" : undefined }}>
+              {hourMarks.map(m=>(
+                <div key={m} style={{ position:"absolute",left:0,right:0,top:(m-CAL_START)*pxPerMin,borderTop:"1px solid var(--rule)",pointerEvents:"none" }} />
               ))}
-
-              {/* Half-hour lines */}
-              {hourMarks.map((m) => {
-                const half = m + 30;
-                if (half > CAL_END) return null;
-                return (
-                  <div
-                    key={`h${m}`}
-                    className="absolute left-0 right-0 pointer-events-none"
-                    style={{ top: (half - CAL_START) * pxPerMin, borderTop: "1px dashed rgba(0,0,0,0.04)" }}
-                  />
-                );
+              {hourMarks.map(m=>{
+                const half=m+30; if(half>CAL_END) return null;
+                return <div key={`hh${m}`} style={{ position:"absolute",left:0,right:0,top:(half-CAL_START)*pxPerMin,borderTop:"1px dashed rgba(0,0,0,0.04)",pointerEvents:"none" }} />;
               })}
-
-              {/* Now line */}
-              {showNow && isToday && (
-                <div
-                  className="absolute left-0 right-0 z-20 pointer-events-none"
-                  style={{ top: (nowMin - CAL_START) * pxPerMin }}
-                >
-                  <div
-                    className="absolute"
-                    style={{ left: -1, top: -3, width: 6, height: 6, borderRadius: 999, background: "var(--red)" }}
-                  />
-                  <div style={{ borderTop: `1.5px solid var(--red)`, marginLeft: 4 }} />
+              {showNow&&isToday&&(
+                <div style={{ position:"absolute",left:0,right:0,top:(nowMin-CAL_START)*pxPerMin,zIndex:20,pointerEvents:"none" }}>
+                  <div style={{ position:"absolute",left:-2,top:-3,width:6,height:6,borderRadius:999,background:"var(--red)" }} />
+                  <div style={{ borderTop:"1.5px solid var(--red)",marginLeft:3 }} />
                 </div>
               )}
-
-              {/* Events */}
-              {placed.map((ev) => {
-                const c       = TYPE_COLOR[ev.type];
-                const gapPx   = 3;
-                const colW    = `calc((100% - ${gapPx * (ev.cols + 1)}px) / ${ev.cols})`;
-                const leftOff = `calc(${gapPx}px + ${ev.col} * (${colW} + ${gapPx}px))`;
-                const h       = Math.max((ev.end - ev.start) * pxPerMin - 4, 28);
-                const tall    = h > 52;
-                const veryTall = h > 80;
+              {placed.map(ev=>{
+                const c=TC[ev.type];
+                const gap=3, cols=ev.cols;
+                const w=`calc((100% - ${gap*(cols+1)}px) / ${cols})`;
+                const l=`calc(${gap}px + ${ev.col} * (${w} + ${gap}px))`;
+                const h=Math.max((ev.end-ev.start)*pxPerMin-4,26);
+                const tall=h>48, vTall=h>80;
                 return (
                   <div
                     key={ev.id}
-                    className="cal-event fade-up"
+                    className="cal-event"
                     style={{
-                      top: (ev.start - CAL_START) * pxPerMin + 2,
-                      height: h,
-                      left: leftOff,
-                      width: colW,
-                      background: c.bg,
-                      borderLeft: `3px solid ${c.fg}`,
+                      top:(ev.start-CAL_START)*pxPerMin+2, height:h,
+                      left:l, width:w,
+                      background: c.dim,
+                      borderLeft:`2.5px solid ${c.fg}`,
                       padding: tall ? "5px 6px" : "3px 5px",
                     }}
-                    onClick={() => onEventTap(ev)}
-                    title={`${ev.subject} · ${ev.teacher} · ${ev.room}`}
+                    onClick={()=>onEventTap(ev)}
+                    title={`${ev.subject} · ${ev.room}`}
                   >
                     {tall && (
-                      <div
-                        className="text-[9px] font-bold tabular-nums mb-0.5 truncate"
-                        style={{ color: c.fg, fontFamily: "var(--font-mono)" }}
-                      >
+                      <div style={{ fontFamily:"var(--mono)", fontSize:9, fontWeight:600, color:c.fg, marginBottom:2 }}>
                         {fmtMin(ev.start)}
-                        {ev.week !== "her" && (
-                          <span className="ml-1" style={{ color: ev.week === "ust" ? "var(--amber)" : "var(--violet)" }}>
-                            {ev.week === "ust" ? "Ü" : "A"}
+                        {ev.week!=="her" && (
+                          <span style={{ marginLeft:4, color: ev.week==="ust" ? "var(--ust)" : "var(--alt)" }}>
+                            {ev.week==="ust" ? "Ü" : "A"}
                           </span>
                         )}
                       </div>
                     )}
-                    <p
-                      className="font-semibold leading-tight"
-                      style={{
-                        color: "var(--ink)",
-                        fontSize: isMobile ? 9 : 10,
-                        display: "-webkit-box",
-                        WebkitLineClamp: tall ? (veryTall ? 3 : 2) : 1,
-                        WebkitBoxOrient: "vertical",
-                        overflow: "hidden",
-                      }}
-                    >
+                    <p style={{
+                      fontSize: isMobile ? 9 : 10, fontWeight:600, color:"var(--ink)",
+                      lineHeight:1.3,
+                      display:"-webkit-box", WebkitLineClamp: tall?(vTall?3:2):1,
+                      WebkitBoxOrient:"vertical", overflow:"hidden",
+                    }}>
                       {ev.subject}
                     </p>
-                    {veryTall && (
-                      <p
-                        className="text-[9px] mt-1 truncate"
-                        style={{ color: "var(--ink-3)", fontFamily: "var(--font-mono)" }}
-                      >
+                    {vTall && (
+                      <p style={{ fontSize:9, color:"var(--ink-3)", marginTop:3, fontFamily:"var(--mono)", overflow:"hidden", textOverflow:"ellipsis", whiteSpace:"nowrap" }}>
                         {ev.room}
                       </p>
                     )}
@@ -756,67 +477,37 @@ function CalendarView({ lessons, tab, onEventTap }: { lessons: Lesson[]; tab: We
   );
 }
 
-// ── Week indicator pill ────────────────────────────────────────────
-function WeekIndicator({ compact = false }: { compact?: boolean }) {
-  const week  = getCurrentWeek();
-  const isUst = week === "ust";
-  const c     = isUst ? WEEK_COLOR.ust : WEEK_COLOR.alt;
-
-  if (compact) {
-    return (
-      <div
-        className="flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-semibold"
-        style={{ background: c.bg, color: c.fg }}
-      >
-        <span className="w-1.5 h-1.5 rounded-full flex-shrink-0 pulse-dot" style={{ background: c.fg }} />
-        {isUst ? "Üst həftə" : "Alt həftə"}
-      </div>
-    );
-  }
-
-  return (
-    <div
-      className="flex items-center gap-2 px-3 py-2 rounded-xl text-[13px] font-medium"
-      style={{ background: c.bg, color: c.fg }}
-    >
-      <span className="w-2 h-2 rounded-full flex-shrink-0" style={{ background: c.fg }} />
-      <span><span className="font-semibold">Bu həftə:</span> {isUst ? "Üst həftə" : "Alt həftə"}</span>
-    </div>
-  );
-}
-
 // ── View toggle ───────────────────────────────────────────────────
-function ViewToggle({ view, setView }: { view: ViewMode; setView: (v: ViewMode) => void }) {
+function ViewToggle({ view, setView }: { view:ViewMode; setView:(v:ViewMode)=>void }) {
   const items = [
-    {
-      key: "list" as ViewMode,
-      label: "Siyahı",
-      icon: (
-        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-          <line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/>
-          <line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/>
-        </svg>
-      ),
-    },
-    {
-      key: "calendar" as ViewMode,
-      label: "Cədvəl",
-      icon: (
-        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-          <rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/>
-        </svg>
-      ),
-    },
+    { key:"list" as ViewMode, label:"Siyahı", icon:(
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+        <line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/>
+        <line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/>
+      </svg>
+    )},
+    { key:"calendar" as ViewMode, label:"Cədvəl", icon:(
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+        <rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/>
+      </svg>
+    )},
   ];
   return (
-    <div className="seg-wrap">
-      {items.map((it) => (
+    <div style={{ display:"inline-flex", background:"rgba(0,0,0,0.05)", borderRadius:7, padding:3 }}>
+      {items.map(it=>(
         <button
           key={it.key}
-          onClick={() => setView(it.key)}
-          className={`seg-btn seg-icon ${view === it.key ? "active" : ""}`}
+          onClick={()=>setView(it.key)}
+          style={{
+            display:"inline-flex", alignItems:"center", justifyContent:"center",
+            padding:"6px 10px", borderRadius:5, cursor:"pointer",
+            background: view===it.key ? "var(--surface)" : "transparent",
+            color: view===it.key ? "var(--ink)" : "var(--ink-3)",
+            boxShadow: view===it.key ? "0 1px 3px rgba(0,0,0,0.10)" : undefined,
+            transition:"all 0.15s",
+          }}
           aria-label={it.label}
-          aria-pressed={view === it.key}
+          aria-pressed={view===it.key}
           title={it.label}
         >
           {it.icon}
@@ -827,266 +518,182 @@ function ViewToggle({ view, setView }: { view: ViewMode; setView: (v: ViewMode) 
 }
 
 // ── Sidebar ───────────────────────────────────────────────────────
-function Sidebar({ activeTab, setActiveTab }: { activeTab: WeekFilter; setActiveTab: (t: WeekFilter) => void }) {
+function Sidebar({ activeTab, setActiveTab }: { activeTab:WeekFilter; setActiveTab:(t:WeekFilter)=>void }) {
   const currentWeek = getCurrentWeek();
-  const icons: Record<WeekFilter, React.ReactNode> = {
-    ust: (
-      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-        <polyline points="17 11 12 6 7 11"/><polyline points="17 18 12 13 7 18"/>
-      </svg>
-    ),
-    alt: (
-      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-        <polyline points="7 13 12 18 17 13"/><polyline points="7 6 12 11 17 6"/>
-      </svg>
-    ),
-  };
   return (
-    <aside
-      className="desktop-only fixed top-0 left-0 bottom-0 w-[220px] flex flex-col z-30"
-      style={{ background: "rgba(242,242,244,0.93)", backdropFilter: "blur(24px)", borderRight: "1px solid var(--rule-strong)" }}
-    >
-      <div className="flex-1 overflow-y-auto px-3 pt-14 pb-6">
+    <aside className="desktop-only" style={{
+      position:"fixed", top:0, left:0, bottom:0, width:210,
+      display:"flex", flexDirection:"column", zIndex:30,
+      background:"rgba(246,245,242,0.94)", backdropFilter:"blur(20px)",
+      borderRight:"1px solid var(--rule-strong)",
+    }}>
+      <div style={{ flex:1, overflowY:"auto", padding:"56px 12px 24px" }}>
         {/* Brand */}
-        <div className="px-3 mb-7">
-          <h2
-            className="text-[24px] leading-none"
-            style={{ color: "var(--ink)" }}
-          >
-            M416a1
-          </h2>
-          <p className="text-[12px] mt-1.5 font-medium" style={{ color: "var(--ink-3)" }}>
-            AZTU · Dərs Cədvəli
-          </p>
+        <div style={{ padding:"0 8px", marginBottom:28 }}>
+          <p style={{ fontSize:22, fontWeight:700, color:"var(--ink)", lineHeight:1 }}>M416a1</p>
+          <p style={{ fontSize:12, color:"var(--ink-3)", marginTop:5, fontWeight:500 }}>AZTU · Dərs Cədvəli</p>
         </div>
-        {/* Nav */}
-        <p className="text-[10px] font-bold uppercase tracking-widest px-3 mb-2" style={{ color: "var(--ink-4)" }}>
+        <p style={{ fontSize:10, fontWeight:700, letterSpacing:"0.1em", textTransform:"uppercase", color:"var(--ink-4)", padding:"0 8px", marginBottom:6 }}>
           Həftə
         </p>
-        <div className="space-y-0.5">
-          {TABS.map((t) => (
-            <button
-              key={t.key}
-              onClick={() => setActiveTab(t.key)}
-              className={`side-item ${activeTab === t.key ? "active" : ""}`}
-            >
-              {icons[t.key]}
-              <span className="flex-1">{t.label}</span>
-              {t.key === currentWeek && (
-                <span
-                  className="w-1.5 h-1.5 rounded-full flex-none"
-                  style={{ background: activeTab === t.key ? "var(--blue)" : "var(--ink-3)" }}
-                />
+        <div style={{ display:"flex", flexDirection:"column", gap:2 }}>
+          {TABS.map(t=>(
+            <button key={t.key} onClick={()=>setActiveTab(t.key)} className={`side-item ${activeTab===t.key?"active":""}`}>
+              <span style={{ flex:1 }}>{t.label}</span>
+              {t.key===currentWeek && (
+                <span className="pulse-dot" style={{ width:6, height:6, borderRadius:999, background: activeTab===t.key ? "var(--ink)" : "var(--ink-4)", flexShrink:0 }} />
               )}
             </button>
           ))}
         </div>
       </div>
-      <div className="px-4 py-4" style={{ borderTop: "1px solid var(--rule)" }}>
-        <WeekIndicator />
+      {/* Week indicator */}
+      <div style={{ padding:"12px 16px", borderTop:"1px solid var(--rule)" }}>
+        <p style={{ fontSize:11, fontWeight:600, color:"var(--ink-3)" }}>
+          Bu həftə:
+          <span style={{ marginLeft:5, color:"var(--ink)", fontWeight:700 }}>
+            {currentWeek==="ust" ? "Üst həftə" : "Alt həftə"}
+          </span>
+        </p>
       </div>
     </aside>
-  );
-}
-
-// ── Day section header ────────────────────────────────────────────
-function DayHeader({ day, count }: { day: string; count: number }) {
-  const now     = new Date();
-  const todayAZ = AZ_DAY_BY_JS[now.getDay()];
-  const isToday = day === todayAZ;
-  return (
-    <div className="flex items-center gap-3 mb-2.5">
-      <h2
-        className="text-[15px] leading-none flex-none"
-        style={{ color: isToday ? "var(--blue)" : "var(--ink-2)" }}
-      >
-        {day}
-      </h2>
-      {isToday && (
-        <span
-          className="text-[10px] font-bold uppercase tracking-wide px-1.5 py-0.5 rounded"
-          style={{ background: "var(--blue-dim)", color: "var(--blue)" }}
-        >
-          Bu gün
-        </span>
-      )}
-      <div className="flex-1 h-px" style={{ background: "var(--rule)" }} />
-      <span className="text-[11px] font-medium flex-none" style={{ color: "var(--ink-4)" }}>
-        {count}
-      </span>
-    </div>
-  );
-}
-
-// ── Empty state ───────────────────────────────────────────────────
-function EmptyState() {
-  return (
-    <div className="flex flex-col items-center py-16 text-center">
-      <div
-        className="w-11 h-11 rounded-xl flex items-center justify-center mb-4"
-        style={{ background: "var(--surface-2)", border: "1px solid var(--rule)" }}
-      >
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--ink-4)" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
-          <rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/>
-        </svg>
-      </div>
-      <p className="text-[14px] font-semibold" style={{ color: "var(--ink-3)" }}>Bu həftə dərs yoxdur</p>
-      <p className="text-[12px] mt-1" style={{ color: "var(--ink-4)" }}>Seçilmiş filtrə görə cədvəl boşdur</p>
-    </div>
   );
 }
 
 // ── App ───────────────────────────────────────────────────────────
 export default function App() {
   const currentWeek = getCurrentWeek();
-  const [activeTab, setActiveTab]     = useState<WeekFilter>(currentWeek);
-  const [view, setView]               = useState<ViewMode>("list");
-  const [selected, setSelected]       = useState<Lesson | null>(null);
+  const [activeTab, setActiveTab] = useState<WeekFilter>(currentWeek);
+  const [view, setView]           = useState<ViewMode>("list");
+  const [selected, setSelected]   = useState<Lesson|null>(null);
 
   const filtered = filterLessons(LESSONS, activeTab);
   const grouped  = groupByDay(filtered);
-
-  const showNextBanner = activeTab === currentWeek;
-
+  const isCal    = view==="calendar";
   let delay = 0;
 
-  const listContent = (
-    <div>
-      {showNextBanner && <NextClassBanner lessons={filtered} />}
-      {filtered.length === 0 ? (
-        <EmptyState />
-      ) : (
-        DAY_ORDER.map((day) => {
-          const dayLessons = grouped[day];
-          if (!dayLessons?.length) return null;
-          const sorted = dayLessons.slice().sort((a, b) => a.time.localeCompare(b.time));
-          return (
-            <section key={day} className="mb-6">
-              <DayHeader day={day} count={sorted.length} />
-              <div className="flex flex-col gap-2">
-                {sorted.map((l) => {
-                  const d = delay;
-                  delay += 35;
-                  return (
-                    <LessonCard
-                      key={l.id}
-                      lesson={l}
-                      delay={d}
-                      onTap={() => setSelected(l)}
-                    />
-                  );
-                })}
-              </div>
-            </section>
-          );
-        })
-      )}
-    </div>
-  );
-
-  const isCal = view === "calendar";
-
   return (
-    <div style={{ minHeight: "100dvh", background: "var(--bg)" }}>
+    <div style={{ minHeight:"100dvh", background:"var(--bg)" }}>
       <Sidebar activeTab={activeTab} setActiveTab={setActiveTab} />
 
       <div
         className="main-area"
-        style={isCal ? { height: "100dvh", display: "flex", flexDirection: "column", overflow: "hidden" } : undefined}
+        style={isCal ? { height:"100dvh", display:"flex", flexDirection:"column", overflow:"hidden" } : undefined}
       >
-        {/* Mobile header */}
-        <header
-          className="mobile-only flex-none sticky top-0 z-30"
-          style={{
-            background: "rgba(242,242,244,0.94)",
-            backdropFilter: "blur(24px)",
-            borderBottom: "1px solid var(--rule-strong)",
-          }}
-        >
-          <div className="flex items-center justify-between px-4 pt-12 pb-2">
+        {/* ── Mobile header ── */}
+        <header className="mobile-only" style={{
+          position:"sticky", top:0, zIndex:30, flexShrink:0,
+          background:"rgba(246,245,242,0.95)", backdropFilter:"blur(20px)",
+          borderBottom:"1px solid var(--rule-strong)",
+        }}>
+          {/* Top row */}
+          <div style={{ display:"flex", alignItems:"center", justifyContent:"space-between", padding:"48px 16px 8px" }}>
             <div>
-              <h1
-                className="text-[22px] leading-none"
-                style={{ color: "var(--ink)" }}
-              >
-                Dərs Cədvəli
-              </h1>
-              <p className="text-[11px] mt-1 font-medium" style={{ color: "var(--ink-3)" }}>
-                M416a1 · AZTU
-              </p>
-            </div>
-            <WeekIndicator compact />
-          </div>
-          <div className="flex items-center gap-2 px-4 pb-3 pt-1">
-            <div className="seg-wrap flex-1">
-              {TABS.map((t) => (
-                <button
-                  key={t.key}
-                  onClick={() => setActiveTab(t.key)}
-                  className={`seg-btn flex-1 ${activeTab === t.key ? "active" : ""}`}
-                >
-                  <span className="flex items-center justify-center gap-1.5">
-                    {t.key === currentWeek && (
-                      <span
-                        className="w-1.5 h-1.5 rounded-full flex-none"
-                        style={{ background: activeTab === t.key ? "var(--blue)" : "var(--ink-3)" }}
-                      />
-                    )}
-                    {t.label}
-                  </span>
-                </button>
-              ))}
+              <p style={{ fontSize:20, fontWeight:700, color:"var(--ink)", lineHeight:1 }}>Dərs Cədvəli</p>
+              <p style={{ fontSize:11, color:"var(--ink-3)", marginTop:3, fontWeight:500 }}>M416a1 · AZTU</p>
             </div>
             <ViewToggle view={view} setView={setView} />
           </div>
+          {/* Week tabs */}
+          <div className="week-tabs">
+            {TABS.map(t=>(
+              <button
+                key={t.key}
+                onClick={()=>setActiveTab(t.key)}
+                className={`week-tab ${activeTab===t.key?"active":""}`}
+              >
+                <span style={{ display:"inline-flex", alignItems:"center", gap:6 }}>
+                  {t.key===currentWeek && (
+                    <span className="pulse-dot" style={{
+                      display:"inline-block", width:6, height:6, borderRadius:999,
+                      background: activeTab===t.key ? "var(--ink)" : "var(--ink-4)",
+                    }} />
+                  )}
+                  {t.label}
+                </span>
+              </button>
+            ))}
+          </div>
         </header>
 
-        {/* Desktop header */}
-        <div className="desktop-only flex-none px-8 pt-12 pb-5 flex items-end justify-between">
+        {/* ── Desktop header ── */}
+        <div className="desktop-only" style={{ flexShrink:0, padding:"48px 40px 20px", display:"flex", alignItems:"flex-end", justifyContent:"space-between" }}>
           <div>
-            <div className="flex items-center gap-2 mb-1">
-              <p className="text-[11px] font-bold uppercase tracking-widest" style={{ color: "var(--ink-4)" }}>
-                {activeTab === "ust" ? "Üst həftə" : "Alt həftə"}
+            <div style={{ display:"flex", alignItems:"center", gap:10, marginBottom:4 }}>
+              <p style={{ fontSize:11, fontWeight:700, letterSpacing:"0.1em", textTransform:"uppercase", color:"var(--ink-4)" }}>
+                {activeTab==="ust" ? "Üst həftə" : "Alt həftə"}
               </p>
-              {activeTab === currentWeek && (
-                <span className="text-[10px] font-semibold px-1.5 py-0.5 rounded"
-                  style={{ background: "var(--blue-dim)", color: "var(--blue)" }}>
+              {activeTab===currentWeek && (
+                <span style={{ fontSize:11, fontWeight:600, color:"var(--ink-3)", background:"rgba(0,0,0,0.06)", borderRadius:4, padding:"1px 7px" }}>
                   Bu həftə
                 </span>
               )}
             </div>
-            <h1 className="text-[32px] font-bold leading-none" style={{ color: "var(--ink)" }}>
-              {activeTab === "ust" ? "Üst Həftə" : "Alt Həftə"}
+            <h1 style={{ fontSize:30, fontWeight:700, color:"var(--ink)", lineHeight:1 }}>
+              {activeTab==="ust" ? "Üst Həftə" : "Alt Həftə"}
             </h1>
           </div>
-          <div className="flex flex-col items-end gap-2 mb-0.5">
-            <ViewToggle view={view} setView={setView} />
-            {filtered.length > 0 && (
-              <span className="text-[12px]" style={{ color: "var(--ink-4)" }}>
-                {filtered.length} dərs
-              </span>
-            )}
-          </div>
+          <ViewToggle view={view} setView={setView} />
         </div>
 
+        {/* ── Calendar ── */}
         {isCal ? (
-          <div className="flex-1 min-h-0">
-            <CalendarView lessons={filtered} tab={activeTab} onEventTap={(l) => setSelected(l)} />
+          <div style={{ flex:1, minHeight:0 }}>
+            <CalendarView lessons={filtered} tab={activeTab} onEventTap={l=>setSelected(l)} />
           </div>
         ) : (
           <>
-            <div className="px-4 md:px-8 pt-4 pb-4">{listContent}</div>
-            <div className="flex justify-center py-6 px-4">
-              <span className="text-[11px] select-none" style={{ color: "var(--ink-4)" }}>
-                © 2026 AZTU M416a1 · Samir Jumshudzada
-              </span>
+            <div style={{ padding:"0 16px 16px" }} className="md:px-10">
+              <div style={{ maxWidth:680 }}>
+                {/* Next class hero */}
+                {activeTab===currentWeek && <NextClassHero lessons={filtered} />}
+
+                {/* Day sections */}
+                {filtered.length===0 ? (
+                  <div style={{ textAlign:"center", padding:"48px 0" }}>
+                    <p style={{ fontSize:15, fontWeight:600, color:"var(--ink-3)" }}>Bu həftə dərs yoxdur</p>
+                    <p style={{ fontSize:13, color:"var(--ink-4)", marginTop:6 }}>Seçilmiş filtrə görə cədvəl boşdur</p>
+                  </div>
+                ) : (
+                  DAY_ORDER.map(day=>{
+                    const dayLessons=grouped[day];
+                    if(!dayLessons?.length) return null;
+                    const sorted=dayLessons.slice().sort((a,b)=>a.time.localeCompare(b.time));
+                    const nowAZ=AZ_DAY_BY_JS[new Date().getDay()];
+                    const isToday=day===nowAZ;
+                    return (
+                      <section key={day} style={{ marginBottom:32 }}>
+                        {/* Day header */}
+                        <div style={{ display:"flex", alignItems:"baseline", gap:10, marginBottom:2, paddingBottom:8, borderBottom:"1.5px solid var(--rule-strong)" }}>
+                          <h2 style={{ fontSize:13, fontWeight:700, color: isToday ? "var(--lec)" : "var(--ink-2)", letterSpacing:"0.01em" }}>
+                            {day}
+                          </h2>
+                          {isToday && (
+                            <span style={{ fontSize:10, fontWeight:700, textTransform:"uppercase", letterSpacing:"0.08em", color:"var(--lec)", background:"var(--lec-dim)", borderRadius:4, padding:"1px 6px" }}>
+                              Bu gün
+                            </span>
+                          )}
+                        </div>
+                        {/* Rows */}
+                        {sorted.map(l=>{
+                          const d=delay; delay+=35;
+                          return <LessonRow key={l.id} lesson={l} delay={d} onTap={()=>setSelected(l)} />;
+                        })}
+                      </section>
+                    );
+                  })
+                )}
+              </div>
+            </div>
+
+            <div style={{ textAlign:"center", padding:"16px 0 32px" }}>
+              <p style={{ fontSize:11, color:"var(--ink-4)" }}>© 2026 AZTU M416a1 · Samir Jumshudzada</p>
             </div>
           </>
         )}
       </div>
 
-      {/* Detail sheet */}
-      <DetailSheet lesson={selected} onClose={() => setSelected(null)} />
+      <DetailSheet lesson={selected} onClose={()=>setSelected(null)} />
     </div>
   );
 }
