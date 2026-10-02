@@ -9,9 +9,13 @@
 @import "@astryxdesign/core/tailwind-theme.css";
 @import "tailwindcss/utilities.css" layer(utilities);
 
-/* ── App layout ─────────────────────────────────────────────────── */
+/* Force light mode — Astryx neutral tokens use light-dark() */
+[data-astryx-theme="neutral"] {
+  color-scheme: light;
+}
+
 html, body, #root {
-  min-height: 100dvh;
+  height: 100%;
 }
 
 body {
@@ -20,12 +24,14 @@ body {
   font-family: var(--font-family-body);
 }
 
-/* ── Mobile-only / desktop-only ─────────────────────────────────── */
-@media (min-width: 768px) {
-  .mobile-only { display: none !important; }
-}
-@media (max-width: 767px) {
-  .desktop-only { display: none !important; }
+/* ── AppShell fills viewport ────────────────────────────────────── */
+/* AppShell renders its main area as a flex column; we need the children
+   (page-header + content-scroll) to fill that column correctly. */
+.app-content-column {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  overflow: hidden;
 }
 
 /* ── Scrollbars ─────────────────────────────────────────────────── */
@@ -36,7 +42,38 @@ body {
 .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
 .no-scrollbar::-webkit-scrollbar { display: none; }
 
+/* ── Page header ────────────────────────────────────────────────── */
+.page-header {
+  background: var(--color-background-surface);
+  border-bottom: 1px solid var(--color-border);
+  padding: var(--spacing-4) var(--spacing-5);
+  position: sticky;
+  top: 0;
+  z-index: 20;
+}
+
+/* ── Content scroll area ─────────────────────────────────────────── */
+.content-scroll {
+  flex: 1;
+  overflow-y: auto;
+  padding: var(--spacing-5);
+}
+
+/* ── Lesson card overrides ──────────────────────────────────────── */
+.lesson-card-anim {
+  transition: transform 0.12s var(--ease-standard);
+}
+.lesson-card-anim:hover { transform: translateY(-1px); }
+.lesson-card-anim:active { transform: scale(0.99); }
+
 /* ── Calendar grid ──────────────────────────────────────────────── */
+.cal-wrap {
+  overflow-x: auto;
+  background: var(--color-background-surface);
+  border-radius: var(--radius-container);
+  border: 1px solid var(--color-border);
+  box-shadow: var(--shadow-low);
+}
 .cal-grid {
   display: grid;
   grid-template-columns: 44px repeat(4, minmax(0,1fr));
@@ -48,14 +85,16 @@ body {
   position: sticky; top: 0; z-index: 30;
   border-left: 1px solid var(--color-border);
   border-bottom: 1px solid var(--color-border-emphasized);
-  background: rgba(255,255,255,0.95);
-  backdrop-filter: blur(16px);
+  background: color-mix(in srgb, var(--color-background-surface) 95%, transparent);
+  backdrop-filter: blur(12px);
+  padding: var(--spacing-2) var(--spacing-1);
+  text-align: center;
 }
 .cal-corner {
   position: sticky; top: 0; left: 0; z-index: 40;
   border-bottom: 1px solid var(--color-border-emphasized);
-  background: rgba(255,255,255,0.97);
-  backdrop-filter: blur(16px);
+  background: var(--color-background-surface);
+  backdrop-filter: blur(12px);
 }
 .cal-gutter {
   position: sticky; left: 0; z-index: 25;
@@ -66,10 +105,11 @@ body {
 .cal-event {
   position: absolute;
   border-radius: var(--radius-element);
-  overflow: hidden; cursor: pointer;
-  transition: filter 0.15s, transform 0.13s;
+  overflow: hidden;
+  cursor: pointer;
+  transition: filter 0.13s, transform 0.12s;
 }
-.cal-event:hover { filter: brightness(0.9); transform: scale(1.02); }
+.cal-event:hover { filter: brightness(0.93); transform: scale(1.015); }
 .cal-event:active { transform: scale(0.98); }
 
 /* ── Animations ─────────────────────────────────────────────────── */
@@ -83,3 +123,23 @@ body {
   0%,100% { opacity: 1; } 50% { opacity: 0.35; }
 }
 .pulse-dot { animation: pulseDot 2s ease-in-out infinite; }
+
+/* ── Next class banner ──────────────────────────────────────────── */
+.next-class-now {
+  background: var(--color-accent);
+  border-radius: var(--radius-container);
+  padding: var(--spacing-4);
+  margin-bottom: var(--spacing-4);
+  cursor: pointer;
+}
+.next-class-upcoming {
+  background: var(--color-background-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-container);
+  box-shadow: var(--shadow-low);
+  padding: var(--spacing-4);
+  margin-bottom: var(--spacing-4);
+  cursor: pointer;
+  transition: box-shadow 0.15s, transform 0.12s;
+}
+.next-class-upcoming:hover { box-shadow: var(--shadow-med); transform: translateY(-1px); }

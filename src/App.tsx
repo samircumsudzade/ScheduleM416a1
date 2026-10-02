@@ -1,5 +1,6 @@
 import { useState, useEffect, useCallback } from "react";
 import {
+  AppShell,
   Avatar,
   Badge,
   Button,
@@ -15,7 +16,6 @@ import {
   Divider,
   HStack,
   VStack,
-  Section,
 } from "@astryxdesign/core";
 
 // ── Types ──────────────────────────────────────────────────────────────
@@ -56,13 +56,12 @@ function getCurrentWeek(): WeekFilter {
   return idx % 2 === 0 ? "ust" : "alt";
 }
 
-// ── AZ day from JS day index ───────────────────────────────────────────
 const AZ_DAY_BY_JS: Record<number, string> = {
   0: "Bazar", 1: "Bazar ertəsi", 2: "Çərşənbə axşamı",
   3: "Çərşənbə", 4: "Cümə axşamı", 5: "Cümə", 6: "Şənbə",
 };
 
-// ── Lesson utilities ───────────────────────────────────────────────────
+// ── Time utilities ─────────────────────────────────────────────────────
 function toMin(t: string): number {
   const [h, m] = t.trim().split(":").map(Number);
   return h * 60 + m;
@@ -86,17 +85,12 @@ function groupByDay(lessons: Lesson[]): { day: string; items: Lesson[] }[] {
 }
 
 // ── Next class ─────────────────────────────────────────────────────────
-interface NextClassResult {
-  lesson: Lesson;
-  isNow: boolean;
-  minutesAway: number;
-}
+interface NextClassResult { lesson: Lesson; isNow: boolean; minutesAway: number; }
 
 function getNextClass(lessons: Lesson[]): NextClassResult | null {
   const now = new Date();
   const todayJS = now.getDay();
   const nowMin = now.getHours() * 60 + now.getMinutes();
-
   for (let offset = 0; offset < 7; offset++) {
     const jsDay = (todayJS + offset) % 7;
     const azDay = AZ_DAY_BY_JS[jsDay];
@@ -108,8 +102,8 @@ function getNextClass(lessons: Lesson[]): NextClassResult | null {
       : dayLessons;
     if (upcoming.length) {
       const l = upcoming[0];
-      const { start, end } = parseRange(l.time);
-      const isNow = offset === 0 && nowMin >= start && nowMin < end;
+      const { start } = parseRange(l.time);
+      const isNow = offset === 0 && nowMin >= start;
       const minutesAway = isNow ? 0 : offset === 0 ? start - nowMin : offset * 1440 - nowMin + start;
       return { lesson: l, isNow, minutesAway };
     }
@@ -142,16 +136,11 @@ function useIsMobile() {
   return mobile;
 }
 
-// ── Badge helpers ──────────────────────────────────────────────────────
-type AstryxBadgeVariant = "neutral" | "blue" | "green" | "orange" | "purple" | "red" | "cyan" | "teal" | "yellow" | "pink";
+// ── Badge variant helpers ──────────────────────────────────────────────
+type BadgeVariant = "neutral" | "blue" | "green" | "orange" | "purple";
 
-function typeBadgeVariant(type: LessonType): AstryxBadgeVariant {
+function typeBadgeVariant(type: LessonType): BadgeVariant {
   return type === "Mühazirə" ? "blue" : "green";
-}
-
-function weekBadgeVariant(week: LessonWeek): AstryxBadgeVariant {
-  if (week === "her") return "neutral";
-  return week === "ust" ? "orange" : "purple";
 }
 
 function weekLabel(week: LessonWeek): string {
@@ -160,19 +149,19 @@ function weekLabel(week: LessonWeek): string {
 }
 
 // ── Calendar helpers ───────────────────────────────────────────────────
-const SLOT_H  = 60;
+const SLOT_H   = 64;
 const CAL_START = 18;
 const CAL_END   = 22;
 const HOURS = Array.from({ length: CAL_END - CAL_START + 1 }, (_, i) => CAL_START + i);
 
 const DAY_META_ALL = [
-  { name: "Bazar ertəsi",    short: "B.e", offset: 0 },
-  { name: "Çərşənbə axşamı", short: "Ç.a", offset: 1 },
-  { name: "Çərşənbə",        short: "Çər", offset: 2 },
-  { name: "Cümə axşamı",     short: "C.a", offset: 3 },
-  { name: "Cümə",            short: "Cüm", offset: 4 },
-  { name: "Şənbə",           short: "Şən", offset: 5 },
-  { name: "Bazar",           short: "Baz", offset: 6 },
+  { name: "Bazar ertəsi",    short: "B.e" },
+  { name: "Çərşənbə axşamı", short: "Ç.a" },
+  { name: "Çərşənbə",        short: "Çər" },
+  { name: "Cümə axşamı",     short: "C.a" },
+  { name: "Cümə",            short: "Cüm" },
+  { name: "Şənbə",           short: "Şən" },
+  { name: "Bazar",           short: "Baz" },
 ];
 const DAY_META_MOBILE = DAY_META_ALL.slice(1, 5);
 
@@ -195,57 +184,52 @@ function layoutDay(lessons: Lesson[]): Placed[] {
   return placed.map(p => ({ ...p, cols: totalCols }));
 }
 
-// ── Lesson detail sheet ────────────────────────────────────────────────
+// ── Lesson detail content ──────────────────────────────────────────────
 function LessonDetail({ lesson }: { lesson: Lesson }) {
   return (
     <div style={{ padding: "var(--spacing-5)" }}>
-      <VStack gap={4}>
-        {/* header */}
+      <VStack gap={5}>
+        {/* Teacher + subject */}
         <HStack gap={3} style={{ alignItems: "flex-start" }}>
           <Avatar name={lesson.teacher} size={48} />
           <div style={{ flex: 1, minWidth: 0 }}>
-            <Text size="lg" weight="semibold" style={{ lineHeight: 1.3, marginBottom: "var(--spacing-2)" }}>
+            <Text type="label" style={{ lineHeight: 1.35, display: "block", marginBottom: "var(--spacing-2)" }}>
               {lesson.subject}
             </Text>
             <HStack gap={2} style={{ flexWrap: "wrap" }}>
               <Badge variant={typeBadgeVariant(lesson.type)} label={lesson.type} />
-              <Badge variant={weekBadgeVariant(lesson.week)} label={weekLabel(lesson.week)} />
+              <Badge variant={lesson.week === "ust" ? "orange" : lesson.week === "alt" ? "purple" : "neutral"} label={weekLabel(lesson.week)} />
             </HStack>
           </div>
         </HStack>
 
         <Divider />
 
-        {/* details */}
+        {/* Meta grid */}
         <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "var(--spacing-4)" }}>
-          <div>
-            <Text size="sm" color="secondary" style={{ marginBottom: "var(--spacing-1)" }}>Vaxt</Text>
-            <Text weight="semibold">{lesson.time}</Text>
-          </div>
-          <div>
-            <Text size="sm" color="secondary" style={{ marginBottom: "var(--spacing-1)" }}>Otaq</Text>
-            <Text weight="semibold">{lesson.room}</Text>
-          </div>
-          <div>
-            <Text size="sm" color="secondary" style={{ marginBottom: "var(--spacing-1)" }}>Gün</Text>
-            <Text weight="semibold">{lesson.day}</Text>
-          </div>
-          <div>
-            <Text size="sm" color="secondary" style={{ marginBottom: "var(--spacing-1)" }}>Növ</Text>
-            <Text weight="semibold">{lesson.type}</Text>
-          </div>
+          {[
+            { label: "Vaxt", value: lesson.time },
+            { label: "Otaq", value: lesson.room },
+            { label: "Gün",  value: lesson.day  },
+            { label: "Növ",  value: lesson.type },
+          ].map(({ label, value }) => (
+            <div key={label}>
+              <Text type="supporting" style={{ display: "block", marginBottom: "var(--spacing-1)" }}>{label}</Text>
+              <Text type="label">{value}</Text>
+            </div>
+          ))}
         </div>
 
         <Divider />
 
-        {/* teacher */}
-        <div>
-          <Text size="sm" color="secondary" style={{ marginBottom: "var(--spacing-2)" }}>Müəllim</Text>
-          <HStack gap={3} style={{ alignItems: "center" }}>
-            <Avatar name={lesson.teacher} size={36} />
-            <Text weight="semibold">{lesson.teacher}</Text>
-          </HStack>
-        </div>
+        {/* Teacher card */}
+        <HStack gap={3} style={{ alignItems: "center", background: "var(--color-background-muted)", borderRadius: "var(--radius-container)", padding: "var(--spacing-3)" }}>
+          <Avatar name={lesson.teacher} size={36} />
+          <div>
+            <Text type="supporting" style={{ display: "block", marginBottom: "var(--spacing-0-5)" }}>Müəllim</Text>
+            <Text type="label">{lesson.teacher}</Text>
+          </div>
+        </HStack>
       </VStack>
     </div>
   );
@@ -257,48 +241,62 @@ function NextClassBanner({ tab, onOpen }: { tab: WeekFilter; onOpen: (l: Lesson)
   const nc = getNextClass(filterLessons(LESSONS, tab));
   if (!nc) return null;
 
+  if (nc.isNow) {
+    return (
+      <div className="next-class-now" onClick={() => onOpen(nc.lesson)} role="button" tabIndex={0} onKeyDown={e => e.key === "Enter" && onOpen(nc.lesson)}>
+        <HStack gap={3} style={{ alignItems: "center" }}>
+          <div style={{ width: 44, height: 44, borderRadius: "var(--radius-full)", background: "rgba(255,255,255,0.2)", display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0 }}>
+            <div className="pulse-dot" style={{ width: 10, height: 10, borderRadius: "var(--radius-full)", background: "#fff" }} />
+          </div>
+          <div style={{ flex: 1, minWidth: 0 }}>
+            <Text type="supporting" style={{ display: "block", color: "rgba(255,255,255,0.75)", textTransform: "uppercase", letterSpacing: "0.06em", fontSize: "var(--font-size-xs)", fontWeight: "var(--font-weight-semibold)", marginBottom: "var(--spacing-0-5)" }}>
+              İndi gedir
+            </Text>
+            <Text type="label" style={{ color: "#fff", display: "block", overflow: "hidden", whiteSpace: "nowrap", textOverflow: "ellipsis" }}>
+              {nc.lesson.subject}
+            </Text>
+            <Text type="supporting" style={{ color: "rgba(255,255,255,0.7)", display: "block" }}>
+              {nc.lesson.time} · {nc.lesson.room}
+            </Text>
+          </div>
+        </HStack>
+      </div>
+    );
+  }
+
   return (
-    <ClickableCard
-      label={nc.lesson.subject}
-      onClick={() => onOpen(nc.lesson)}
-      elevation="low"
-      padding={4}
-      style={{ marginBottom: "var(--spacing-5)" }}
-    >
+    <div className="next-class-upcoming" onClick={() => onOpen(nc.lesson)} role="button" tabIndex={0} onKeyDown={e => e.key === "Enter" && onOpen(nc.lesson)}>
       <HStack gap={3} style={{ alignItems: "center" }}>
         <Avatar name={nc.lesson.teacher} size={40} />
         <div style={{ flex: 1, minWidth: 0 }}>
-          <Text size="sm" color="secondary" style={{ marginBottom: "var(--spacing-1)", textTransform: "uppercase", letterSpacing: "0.06em", fontSize: "var(--font-size-xs)", fontWeight: "var(--font-weight-semibold)" }}>
-            {nc.isNow ? "İndi gedir" : "Növbəti dərs"}
+          <Text type="supporting" style={{ display: "block", textTransform: "uppercase", letterSpacing: "0.06em", fontSize: "var(--font-size-xs)", fontWeight: "var(--font-weight-semibold)", marginBottom: "var(--spacing-0-5)" }}>
+            Növbəti dərs
           </Text>
-          <Text weight="semibold" style={{ overflow: "hidden", whiteSpace: "nowrap", textOverflow: "ellipsis" }}>
+          <Text type="label" style={{ display: "block", overflow: "hidden", whiteSpace: "nowrap", textOverflow: "ellipsis" }}>
             {nc.lesson.subject}
           </Text>
-          <Text size="sm" color="secondary">
-            {nc.isNow ? nc.lesson.time : `${fmtCountdown(nc.minutesAway)} sonra · ${nc.lesson.time}`}
+          <Text type="supporting" style={{ display: "block" }}>
+            {fmtCountdown(nc.minutesAway)} sonra · {nc.lesson.time}
           </Text>
         </div>
-        {nc.isNow
-          ? <div className="pulse-dot" style={{ width: 10, height: 10, borderRadius: 999, background: "var(--color-success)", flexShrink: 0 }} />
-          : <Badge variant="neutral" label={nc.lesson.room} />
-        }
+        <Badge variant="neutral" label={nc.lesson.room} />
       </HStack>
-    </ClickableCard>
+    </div>
   );
 }
 
-// ── Single lesson card ─────────────────────────────────────────────────
+// ── Lesson card ────────────────────────────────────────────────────────
 function LessonCard({ lesson, delay, onOpen }: { lesson: Lesson; delay: number; onOpen: (l: Lesson) => void }) {
   return (
-    <div className="fade-up" style={{ animationDelay: `${delay}s` }}>
+    <div className="fade-up lesson-card-anim" style={{ animationDelay: `${delay}s` }}>
       <ClickableCard label={lesson.subject} onClick={() => onOpen(lesson)} elevation="low" padding={3}>
         <HStack gap={3} style={{ alignItems: "center" }}>
           <Avatar name={lesson.teacher} size={40} />
           <div style={{ flex: 1, minWidth: 0 }}>
-            <Text weight="semibold" style={{ lineHeight: 1.35, marginBottom: "var(--spacing-1)", overflow: "hidden", display: "-webkit-box", WebkitLineClamp: 2, WebkitBoxOrient: "vertical" }}>
+            <Text type="label" style={{ display: "-webkit-box", lineHeight: 1.35, marginBottom: "var(--spacing-1)", overflow: "hidden", WebkitLineClamp: 2, WebkitBoxOrient: "vertical" } as React.CSSProperties}>
               {lesson.subject}
             </Text>
-            <Text size="sm" color="secondary" style={{ overflow: "hidden", whiteSpace: "nowrap", textOverflow: "ellipsis" }}>
+            <Text type="supporting" style={{ display: "block", overflow: "hidden", whiteSpace: "nowrap", textOverflow: "ellipsis" }}>
               {lesson.time} · {lesson.teacher}
             </Text>
           </div>
@@ -318,9 +316,9 @@ function ListView({ tab, onOpen }: { tab: WeekFilter; onOpen: (l: Lesson) => voi
 
   if (groups.length === 0) {
     return (
-      <div style={{ textAlign: "center", padding: "var(--spacing-12) var(--spacing-6)" }}>
-        <Text size="xl" style={{ marginBottom: "var(--spacing-2)" }}>📭</Text>
-        <Text color="secondary">Bu həftə üçün dərs tapılmadı</Text>
+      <div style={{ textAlign: "center", padding: "var(--spacing-12) var(--spacing-6)", color: "var(--color-text-secondary)" }}>
+        <div style={{ fontSize: 40, marginBottom: "var(--spacing-3)" }}>📭</div>
+        <Text type="label">Bu həftə üçün dərs tapılmadı</Text>
       </div>
     );
   }
@@ -329,8 +327,8 @@ function ListView({ tab, onOpen }: { tab: WeekFilter; onOpen: (l: Lesson) => voi
   return (
     <VStack gap={6}>
       {groups.map(({ day, items }) => (
-        <Section key={day}>
-          <Text size="sm" color="secondary" style={{ fontWeight: "var(--font-weight-semibold)", letterSpacing: "0.06em", textTransform: "uppercase", marginBottom: "var(--spacing-3)" }}>
+        <div key={day}>
+          <Text type="supporting" style={{ display: "block", fontWeight: "var(--font-weight-semibold)", letterSpacing: "0.06em", textTransform: "uppercase", marginBottom: "var(--spacing-3)" }}>
             {day}
           </Text>
           <VStack gap={2}>
@@ -339,7 +337,7 @@ function ListView({ tab, onOpen }: { tab: WeekFilter; onOpen: (l: Lesson) => voi
               return <LessonCard key={lesson.id} lesson={lesson} delay={delay} onOpen={onOpen} />;
             })}
           </VStack>
-        </Section>
+        </div>
       ))}
     </VStack>
   );
@@ -352,32 +350,34 @@ function CalendarView({ tab, onOpen }: { tab: WeekFilter; onOpen: (l: Lesson) =>
   const lessons = filterLessons(LESSONS, tab);
   const totalPx = (CAL_END - CAL_START + 1) * SLOT_H;
 
-  const TYPE_COLOR: Record<LessonType, { bg: string; text: string }> = {
-    Mühazirə: { bg: "var(--color-background-blue)", text: "var(--color-text-blue)" },
-    Seminar:  { bg: "var(--color-background-green)", text: "var(--color-text-green)" },
+  const eventColors: Record<LessonType, { bg: string; border: string; text: string }> = {
+    Mühazirə: { bg: "var(--color-background-blue)", border: "var(--color-border-blue)", text: "var(--color-text-blue)" },
+    Seminar:  { bg: "var(--color-background-green)", border: "var(--color-border-green)", text: "var(--color-text-green)" },
   };
 
   return (
-    <div style={{ overflowX: "auto", background: "var(--color-background-surface)", borderRadius: "var(--radius-container)", boxShadow: "var(--shadow-low)", border: "1px solid var(--color-border)" }}>
-      <div className="cal-grid" style={{ minWidth: isMobile ? 340 : 660 }}>
-        {/* header row */}
+    <div className="cal-wrap">
+      <div className="cal-grid" style={{ minWidth: isMobile ? 320 : 620 }}>
+        {/* Header */}
         <div className="cal-corner" style={{ padding: "var(--spacing-2) 0" }} />
         {days.map(d => (
-          <div key={d.name} className="cal-colhead" style={{ textAlign: "center", padding: "var(--spacing-2) var(--spacing-1)" }}>
-            <Text size="sm" color="secondary" style={{ fontWeight: "var(--font-weight-semibold)", fontSize: "var(--font-size-xs)", letterSpacing: "0.06em", textTransform: "uppercase" }}>
+          <div key={d.name} className="cal-colhead">
+            <Text type="supporting" style={{ fontWeight: "var(--font-weight-semibold)", fontSize: "var(--font-size-xs)", letterSpacing: "0.07em", textTransform: "uppercase" }}>
               {d.short}
             </Text>
           </div>
         ))}
 
-        {/* gutter + event columns */}
+        {/* Time gutter */}
         <div style={{ gridColumn: 1, gridRow: 2, position: "relative", height: totalPx }}>
           {HOURS.map(h => (
             <div key={h} className="cal-gutter" style={{ position: "absolute", top: (h - CAL_START) * SLOT_H, left: 0, right: 0, height: SLOT_H, display: "flex", alignItems: "flex-start", paddingTop: "var(--spacing-1)" }}>
-              <span style={{ fontSize: "var(--font-size-xs)", color: "var(--color-text-disabled)", textAlign: "right", width: "100%", paddingRight: "var(--spacing-2)" }}>{h}:00</span>
+              <span style={{ fontSize: "var(--font-size-xs)", color: "var(--color-text-disabled)", width: "100%", textAlign: "right", paddingRight: "var(--spacing-2)" }}>{h}:00</span>
             </div>
           ))}
         </div>
+
+        {/* Day columns */}
         {days.map((d, di) => {
           const placed = layoutDay(lessons.filter(l => l.day === d.name));
           return (
@@ -386,20 +386,20 @@ function CalendarView({ tab, onOpen }: { tab: WeekFilter; onOpen: (l: Lesson) =>
                 <div key={h} style={{ position: "absolute", top: (h - CAL_START) * SLOT_H, left: 0, right: 0, height: SLOT_H, borderBottom: "1px solid var(--color-border)" }} />
               ))}
               {placed.map((p, i) => {
-                const c = TYPE_COLOR[p.lesson.type];
+                const c = eventColors[p.lesson.type];
                 const w = 100 / p.cols;
                 return (
                   <div key={i} className="cal-event" onClick={() => onOpen(p.lesson)} style={{
                     top: p.top, height: p.height - 2,
-                    left: `${p.col * w}%`, width: `calc(${w}% - 3px)`,
+                    left: `${p.col * w + 1}%`, width: `calc(${w}% - 3px)`,
                     background: c.bg,
-                    border: `1px solid var(--color-border-${p.lesson.type === "Mühazirə" ? "blue" : "green"})`,
+                    border: `1px solid ${c.border}`,
                     padding: "var(--spacing-1) var(--spacing-1-5)",
                   }}>
                     <p style={{ fontSize: "var(--font-size-xs)", fontWeight: "var(--font-weight-semibold)", color: c.text, lineHeight: 1.3, overflow: "hidden", display: "-webkit-box", WebkitLineClamp: 2, WebkitBoxOrient: "vertical" }}>
                       {p.lesson.subject}
                     </p>
-                    <p style={{ fontSize: "var(--font-size-xs)", color: c.text, opacity: 0.75, marginTop: "var(--spacing-0-5)" }}>{p.lesson.time}</p>
+                    <p style={{ fontSize: "var(--font-size-xs)", color: c.text, opacity: 0.7, marginTop: 2 }}>{p.lesson.time}</p>
                   </div>
                 );
               })}
@@ -411,7 +411,7 @@ function CalendarView({ tab, onOpen }: { tab: WeekFilter; onOpen: (l: Lesson) =>
   );
 }
 
-// ── Detail modal (BottomSheet on mobile, Dialog on desktop) ────────────
+// ── Detail modal ───────────────────────────────────────────────────────
 function DetailModal({ lesson, onClose, isMobile }: { lesson: Lesson | null; onClose: () => void; isMobile: boolean }) {
   const isOpen = lesson !== null;
 
@@ -425,7 +425,7 @@ function DetailModal({ lesson, onClose, isMobile }: { lesson: Lesson | null; onC
         {lesson && (
           <>
             <LessonDetail lesson={lesson} />
-            <div style={{ padding: "0 var(--spacing-5) var(--spacing-5)" }}>
+            <div style={{ padding: "0 var(--spacing-5) var(--spacing-6)" }}>
               <Button label="Bağla" variant="secondary" width="fill" onClick={onClose} />
             </div>
           </>
@@ -443,7 +443,7 @@ function DetailModal({ lesson, onClose, isMobile }: { lesson: Lesson | null; onC
       {lesson && (
         <>
           <LessonDetail lesson={lesson} />
-          <div style={{ padding: "0 var(--spacing-5) var(--spacing-5)", display: "flex", justifyContent: "flex-end" }}>
+          <div style={{ padding: "0 var(--spacing-5) var(--spacing-6)", display: "flex", justifyContent: "flex-end", gap: "var(--spacing-2)" }}>
             <Button label="Bağla" variant="secondary" onClick={onClose} />
           </div>
         </>
@@ -452,38 +452,28 @@ function DetailModal({ lesson, onClose, isMobile }: { lesson: Lesson | null; onC
   );
 }
 
-// ── Desktop sidebar ────────────────────────────────────────────────────
-function DesktopSidebar({ tab, onTabChange, view, onViewChange }: {
+// ── Sidebar nav content (shared between desktop + mobile drawer) ────────
+function SideNavContent({ tab, onTabChange, view, onViewChange }: {
   tab: WeekFilter;
   onTabChange: (t: WeekFilter) => void;
   view: "list" | "cal";
   onViewChange: (v: "list" | "cal") => void;
 }) {
   const cw = getCurrentWeek();
-
   return (
     <SideNav
       header={
-        <div style={{ padding: "var(--spacing-4) var(--spacing-3)" }}>
-          <Text size="sm" color="secondary" style={{ marginBottom: "var(--spacing-1)", fontSize: "var(--font-size-xs)", textTransform: "uppercase", letterSpacing: "0.08em", fontWeight: "var(--font-weight-semibold)" }}>
+        <div style={{ padding: "var(--spacing-4)" }}>
+          <Text type="supporting" style={{ display: "block", textTransform: "uppercase", letterSpacing: "0.08em", marginBottom: "var(--spacing-1)", fontSize: "var(--font-size-xs)" }}>
             AZTU · M416a1
           </Text>
-          <Text size="xl" weight="semibold">Dərs Cədvəli</Text>
+          <Text type="large" style={{ display: "block" }}>Dərs Cədvəli</Text>
         </div>
       }
-      style={{ width: 220, position: "fixed", top: 0, left: 0, bottom: 0, zIndex: 50 }}
     >
       <SideNavSection title="Görünüş">
-        <SideNavItem
-          label="Siyahı"
-          isSelected={view === "list"}
-          onClick={() => onViewChange("list")}
-        />
-        <SideNavItem
-          label="Cədvəl"
-          isSelected={view === "cal"}
-          onClick={() => onViewChange("cal")}
-        />
+        <SideNavItem label="Siyahı" isSelected={view === "list"} onClick={() => onViewChange("list")} />
+        <SideNavItem label="Cədvəl" isSelected={view === "cal"} onClick={() => onViewChange("cal")} />
       </SideNavSection>
 
       <SideNavSection title="Həftə">
@@ -512,74 +502,66 @@ export default function App() {
   const isMobile                = useIsMobile();
   const cw                      = getCurrentWeek();
 
-  const handleOpen   = useCallback((l: Lesson) => setSelected(l), []);
-  const handleClose  = useCallback(() => setSelected(null), []);
+  const handleOpen  = useCallback((l: Lesson) => setSelected(l), []);
+  const handleClose = useCallback(() => setSelected(null), []);
+
+  const sideNavEl = (
+    <SideNavContent tab={tab} onTabChange={setTab} view={view} onViewChange={setView} />
+  );
 
   return (
-    <>
-      {/* Desktop sidebar */}
-      <div className="desktop-only">
-        <DesktopSidebar tab={tab} onTabChange={setTab} view={view} onViewChange={setView} />
+    <AppShell
+      sideNav={sideNavEl}
+      mobileNav={{ content: sideNavEl, hasToggle: true }}
+      style={{ height: "100dvh" }}
+    >
+      <div className="app-content-column">
+      {/* ── Sticky header inside main content ── */}
+      <div className="page-header">
+        <HStack gap={4} style={{ alignItems: "center", justifyContent: "space-between", marginBottom: "var(--spacing-3)" }}>
+          <div>
+            <Text type="supporting" style={{ display: "block", textTransform: "uppercase", letterSpacing: "0.08em", fontSize: "var(--font-size-xs)", marginBottom: "var(--spacing-0-5)" }}>
+              AZTU · M416a1
+            </Text>
+            <Text type="large" style={{ display: "block", fontSize: "var(--font-size-xl)", fontWeight: "var(--font-weight-semibold)" }}>Dərs Cədvəli</Text>
+          </div>
+          <Button
+            label={view === "list" ? "Cədvəl" : "Siyahı"}
+            variant="secondary"
+            onClick={() => setView(v => v === "list" ? "cal" : "list")}
+          />
+        </HStack>
+
+        {/* Week filter tabs */}
+        <TabList value={tab} onChange={v => setTab(v as WeekFilter)} layout="hug">
+          <Tab
+            value="ust"
+            label="Üst həftə"
+            endContent={cw === "ust" ? <Badge variant="orange" label="Cari" /> : undefined}
+          />
+          <Tab
+            value="alt"
+            label="Alt həftə"
+            endContent={cw === "alt" ? <Badge variant="purple" label="Cari" /> : undefined}
+          />
+        </TabList>
       </div>
 
-      {/* Main content */}
-      <div style={{ marginLeft: isMobile ? 0 : 220, minHeight: "100dvh", display: "flex", flexDirection: "column" }}>
-
-        {/* Top header */}
-        <div style={{ background: "var(--color-background-surface)", borderBottom: "1px solid var(--color-border)", padding: "var(--spacing-4) var(--spacing-5)" }}>
-          <HStack gap={3} style={{ alignItems: "center", justifyContent: "space-between", marginBottom: isMobile ? "var(--spacing-4)" : 0 }}>
-            <div>
-              <Text size="sm" color="secondary" style={{ fontSize: "var(--font-size-xs)", textTransform: "uppercase", letterSpacing: "0.08em", fontWeight: "var(--font-weight-semibold)" }}>
-                AZTU · M416a1
-              </Text>
-              <Text size="xl" weight="semibold">Dərs Cədvəli</Text>
-            </div>
-            <div className="desktop-only">
-              <Button
-                label={view === "list" ? "Cədvəl görünüşü" : "Siyahı görünüşü"}
-                variant="secondary"
-                onClick={() => setView(v => v === "list" ? "cal" : "list")}
-              />
-            </div>
-            <div className="mobile-only">
-              <Button
-                label={view === "list" ? "Cədvəl" : "Siyahı"}
-                variant="secondary"
-                onClick={() => setView(v => v === "list" ? "cal" : "list")}
-              />
-            </div>
-          </HStack>
-
-          {/* Week tab filter */}
-          <TabList value={tab} onChange={v => setTab(v as WeekFilter)} layout="hug">
-            <Tab
-              value="ust"
-              label="Üst həftə"
-              endContent={cw === "ust" ? <Badge variant="orange" label="Cari" /> : undefined}
-            />
-            <Tab
-              value="alt"
-              label="Alt həftə"
-              endContent={cw === "alt" ? <Badge variant="purple" label="Cari" /> : undefined}
-            />
-          </TabList>
-        </div>
-
-        {/* Content area */}
-        <div style={{ flex: 1, padding: "var(--spacing-5)", maxWidth: 860, width: "100%" }}>
-          {view === "list" ? (
-            <>
-              <NextClassBanner tab={tab} onOpen={handleOpen} />
-              <ListView tab={tab} onOpen={handleOpen} />
-            </>
-          ) : (
-            <CalendarView tab={tab} onOpen={handleOpen} />
-          )}
-        </div>
+      {/* ── Scrollable content ── */}
+      <div className="content-scroll">
+        {view === "list" ? (
+          <>
+            <NextClassBanner tab={tab} onOpen={handleOpen} />
+            <ListView tab={tab} onOpen={handleOpen} />
+          </>
+        ) : (
+          <CalendarView tab={tab} onOpen={handleOpen} />
+        )}
       </div>
 
-      {/* Detail modal */}
+      {/* ── Detail modal ── */}
       <DetailModal lesson={selected} onClose={handleClose} isMobile={isMobile} />
-    </>
+      </div>
+    </AppShell>
   );
 }
