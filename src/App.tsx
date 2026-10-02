@@ -266,20 +266,33 @@ function NextClassBanner({ tab, onOpen }: { tab: WeekFilter; onOpen: (l: Lesson)
 
   return (
     <div className="next-class-upcoming" onClick={() => onOpen(nc.lesson)} role="button" tabIndex={0} onKeyDown={e => e.key === "Enter" && onOpen(nc.lesson)}>
-      <HStack gap={3} style={{ alignItems: "center" }}>
-        <Avatar name={nc.lesson.teacher} size={40} />
+      <HStack gap={3} style={{ alignItems: "flex-start" }}>
+        <Avatar name={nc.lesson.teacher} size={48} />
         <div style={{ flex: 1, minWidth: 0 }}>
-          <Text type="supporting" style={{ display: "block", textTransform: "uppercase", letterSpacing: "0.06em", fontSize: "var(--font-size-xs)", fontWeight: "var(--font-weight-semibold)", marginBottom: "var(--spacing-0-5)" }}>
-            Növbəti dərs
-          </Text>
-          <Text type="label" style={{ display: "block", overflow: "hidden", whiteSpace: "nowrap", textOverflow: "ellipsis" }}>
+          <HStack gap={2} style={{ alignItems: "center", marginBottom: "var(--spacing-1-5)" }}>
+            <Text type="supporting" style={{ color: "var(--color-accent)", textTransform: "uppercase", letterSpacing: "0.07em", fontSize: "var(--font-size-xs)", fontWeight: "var(--font-weight-bold)" }}>
+              Növbəti dərs
+            </Text>
+            <Badge variant="orange" label={`${fmtCountdown(nc.minutesAway)} sonra`} />
+          </HStack>
+          <Text type="label" style={{ display: "block", overflow: "hidden", whiteSpace: "nowrap", textOverflow: "ellipsis", marginBottom: "var(--spacing-1)" }}>
             {nc.lesson.subject}
           </Text>
-          <Text type="supporting" style={{ display: "block" }}>
-            {fmtCountdown(nc.minutesAway)} sonra · {nc.lesson.time}
-          </Text>
+          <HStack gap={2}>
+            <Text type="supporting" style={{ color: "var(--color-text-secondary)" }}>
+              {nc.lesson.time}
+            </Text>
+            <Text type="supporting" style={{ color: "var(--color-text-disabled)" }}>·</Text>
+            <Text type="supporting" style={{ color: "var(--color-text-secondary)" }}>
+              {nc.lesson.room}
+            </Text>
+            <Text type="supporting" style={{ color: "var(--color-text-disabled)" }}>·</Text>
+            <Text type="supporting" style={{ color: "var(--color-text-secondary)" }}>
+              {nc.lesson.teacher}
+            </Text>
+          </HStack>
         </div>
-        <Badge variant="neutral" label={nc.lesson.room} />
+        <Badge variant={typeBadgeVariant(nc.lesson.type)} label={nc.lesson.type} />
       </HStack>
     </div>
   );
@@ -453,42 +466,73 @@ function DetailModal({ lesson, onClose, isMobile }: { lesson: Lesson | null; onC
   );
 }
 
+// ── Dark mode toggle ───────────────────────────────────────────────────
+function DarkModeToggle({ isDark, onToggle }: { isDark: boolean; onToggle: () => void }) {
+  return (
+    <button
+      onClick={onToggle}
+      style={{
+        display: "flex",
+        alignItems: "center",
+        gap: "var(--spacing-3)",
+        width: "100%",
+        padding: "var(--spacing-3) var(--spacing-4)",
+        background: "none",
+        border: "none",
+        cursor: "pointer",
+        color: "var(--color-text-secondary)",
+        borderTop: "1px solid var(--color-border)",
+      }}
+      aria-label={isDark ? "Açıq rejimə keç" : "Tünd rejimə keç"}
+    >
+      <span style={{ fontSize: 16, lineHeight: 1, flexShrink: 0 }}>{isDark ? "○" : "●"}</span>
+      <Text type="body" style={{ flex: 1, textAlign: "left" }}>
+        {isDark ? "Açıq rejim" : "Tünd rejim"}
+      </Text>
+      {/* pill toggle */}
+      <span style={{
+        width: 36, height: 20, borderRadius: 10, flexShrink: 0,
+        background: isDark ? "var(--color-accent)" : "var(--color-border-emphasized)",
+        position: "relative", transition: "background 0.2s",
+        display: "inline-block",
+      }}>
+        <span style={{
+          position: "absolute", top: 2,
+          left: isDark ? 18 : 2,
+          width: 16, height: 16, borderRadius: "50%",
+          background: "#fff", transition: "left 0.2s",
+          boxShadow: "0 1px 3px rgba(0,0,0,0.2)",
+        }} />
+      </span>
+    </button>
+  );
+}
+
 // ── Sidebar nav content (shared between desktop + mobile drawer) ────────
-function SideNavContent({ tab, onTabChange, view, onViewChange }: {
-  tab: WeekFilter;
-  onTabChange: (t: WeekFilter) => void;
-  view: "list" | "cal";
-  onViewChange: (v: "list" | "cal") => void;
+function SideNavContent({ isDark, onToggleDark }: {
+  isDark: boolean;
+  onToggleDark: () => void;
 }) {
-  const cw = getCurrentWeek();
   return (
     <SideNav
       header={
-        <div style={{ padding: "var(--spacing-4)" }}>
-          <Text type="supporting" style={{ display: "block", textTransform: "uppercase", letterSpacing: "0.08em", marginBottom: "var(--spacing-1)", fontSize: "var(--font-size-xs)" }}>
+        <div style={{ padding: "var(--spacing-4) var(--spacing-4) var(--spacing-3)" }}>
+          <Text type="supporting" style={{ display: "block", color: "var(--color-text-secondary)", textTransform: "uppercase", letterSpacing: "0.08em", marginBottom: "var(--spacing-1)", fontSize: "var(--font-size-xs)" }}>
             AZTU · M416a1
           </Text>
-          <Text type="large" style={{ display: "block" }}>Dərs Cədvəli</Text>
+          <Text type="large" style={{ display: "block", color: "var(--color-text-primary)", fontWeight: "var(--font-weight-semibold)" }}>
+            Dərs Cədvəli
+          </Text>
         </div>
       }
+      footer={<DarkModeToggle isDark={isDark} onToggle={onToggleDark} />}
     >
-      <SideNavSection title="Görünüş">
-        <SideNavItem label="Siyahı" isSelected={view === "list"} onClick={() => onViewChange("list")} />
-        <SideNavItem label="Cədvəl" isSelected={view === "cal"} onClick={() => onViewChange("cal")} />
-      </SideNavSection>
-
-      <SideNavSection title="Həftə">
+      <SideNavSection title="Semestr">
         <SideNavItem
-          label="Üst həftə"
-          isSelected={tab === "ust"}
-          endContent={cw === "ust" ? <Badge variant="orange" label="Cari" /> : undefined}
-          onClick={() => onTabChange("ust")}
-        />
-        <SideNavItem
-          label="Alt həftə"
-          isSelected={tab === "alt"}
-          endContent={cw === "alt" ? <Badge variant="purple" label="Cari" /> : undefined}
-          onClick={() => onTabChange("alt")}
+          label="Semestr 1"
+          isSelected={true}
+          endContent={<Badge variant="blue" label="Aktiv" />}
+          onClick={() => {/* future: semester navigation */}}
         />
       </SideNavSection>
     </SideNav>
@@ -500,14 +544,26 @@ export default function App() {
   const [tab, setTab]           = useState<WeekFilter>(getCurrentWeek);
   const [view, setView]         = useState<"list" | "cal">("list");
   const [selected, setSelected] = useState<Lesson | null>(null);
+  const [isDark, setIsDark]     = useState(false);
   const isMobile                = useIsMobile();
   const cw                      = getCurrentWeek();
 
   const handleOpen  = useCallback((l: Lesson) => setSelected(l), []);
   const handleClose = useCallback(() => setSelected(null), []);
 
+  const handleToggleDark = useCallback(() => {
+    setIsDark(d => {
+      const next = !d;
+      const el = document.querySelector("[data-astryx-theme=\"neutral\"]");
+      if (el instanceof HTMLElement) {
+        el.style.colorScheme = next ? "dark" : "light";
+      }
+      return next;
+    });
+  }, []);
+
   const sideNavEl = (
-    <SideNavContent tab={tab} onTabChange={setTab} view={view} onViewChange={setView} />
+    <SideNavContent isDark={isDark} onToggleDark={handleToggleDark} />
   );
 
   return (
