@@ -12,6 +12,11 @@
 /* ── Explicit light/dark mode tokens ── */
 /* !important is required to beat @scope specificity inside @layer astryx-theme */
 [data-astryx-theme="neutral"] {
+  /* Bump base font scale for better readability */
+  --font-size-xs: 0.6875rem !important;   /* 11px (was 10px) */
+  --font-size-sm: 0.8125rem !important;   /* 13px (was 12px) */
+  --font-size-base: 0.9375rem !important; /* 15px (was 14px) */
+  --font-size-lg: 1.125rem !important;    /* 18px (was 17px) */
   color-scheme: light !important;
   --color-text-primary: #000000 !important;
   --color-text-secondary: #474747 !important;
@@ -341,12 +346,12 @@ body {
   margin-bottom: 4px;
 }
 .lesson-card-mobile__time {
-  font-size: var(--font-size-xs);
+  font-size: 12px;
   color: var(--color-text-secondary);
-  font-weight: var(--font-weight-medium);
+  font-weight: 500;
 }
 .lesson-card-mobile__subject {
-  font-size: var(--font-size-sm);
+  font-size: 14px;
   font-weight: var(--font-weight-semibold);
   color: var(--color-text-primary);
   line-height: 1.4;
@@ -362,7 +367,7 @@ body {
   justify-content: space-between;
 }
 .lesson-card-mobile__teacher {
-  font-size: var(--font-size-xs);
+  font-size: 12px;
   color: var(--color-text-secondary);
   overflow: hidden;
   white-space: nowrap;
@@ -372,12 +377,12 @@ body {
   padding-right: 8px;
 }
 .lesson-card-mobile__room {
-  font-size: var(--font-size-xs);
-  font-weight: var(--font-weight-semibold);
+  font-size: 12px;
+  font-weight: 600;
   color: var(--color-text-primary);
   background: var(--color-background-muted);
   border-radius: 4px;
-  padding: 2px 6px;
+  padding: 2px 7px;
   white-space: nowrap;
   flex-shrink: 0;
 }
