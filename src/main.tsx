@@ -5,6 +5,8 @@ import './index.css'
 
 ReactDOM.createRoot(document.getElementById('root')!).render(
   <React.StrictMode>
-    <App />
+    <div data-astryx-theme="neutral" style={{ minHeight: '100dvh' }}>
+      <App />
+    </div>
   </React.StrictMode>,
 )
