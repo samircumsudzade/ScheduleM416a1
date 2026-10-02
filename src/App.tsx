@@ -463,13 +463,11 @@ function SideNavContent({ isDark, onToggleDark }: {
   return (
     <SideNav
       header={
-        <div style={{ padding: "var(--spacing-4) var(--spacing-5)" }}>
-          <Text type="supporting" style={{ display: "block", color: "var(--color-text-secondary)", textTransform: "uppercase", letterSpacing: "0.08em", fontSize: "var(--font-size-xs)", marginBottom: "var(--spacing-0-5)" }}>
-            AZTU · M416a1
-          </Text>
-          <Text type="large" style={{ display: "block", fontWeight: "var(--font-weight-semibold)", color: "var(--color-text-primary)" }}>
+        <div style={{ padding: "var(--spacing-3) var(--spacing-4)", display: "flex", alignItems: "center", gap: "var(--spacing-2)" }}>
+          <Text type="label" style={{ fontWeight: "var(--font-weight-semibold)", color: "var(--color-text-primary)" }}>
             Dərs Cədvəli
           </Text>
+          <Badge variant="neutral" label="M416a1" />
         </div>
       }
       footer={<DarkModeToggle isDark={isDark} onToggle={onToggleDark} />}
@@ -562,30 +560,46 @@ export default function App() {
   return (
     <AppShell
       sideNav={sideNavEl}
-      mobileNav={{ hasToggle: true }}
+      mobileNav={{ content: sideNavEl, hasToggle: true }}
       style={{ height: "100dvh" }}
     >
       <div className="app-content-column">
-        {/* ── Sticky header (desktop only) ── */}
-        {!isMobile && (
-          <div className="page-header">
-            <div style={{ marginBottom: "var(--spacing-3)" }}>
-              <Text type="large" style={{ display: "block", fontSize: "var(--font-size-xl)", fontWeight: "var(--font-weight-semibold)" }}>Semestr 1</Text>
-            </div>
-            <TabList value={tab} onChange={v => setTab(v as WeekFilter)} layout="hug">
-              <Tab value="ust" label="Üst həftə" endContent={cw === "ust" ? <Badge variant="orange" label="Cari" /> : undefined} />
-              <Tab value="alt" label="Alt həftə" endContent={cw === "alt" ? <Badge variant="purple" label="Cari" /> : undefined} />
-            </TabList>
-          </div>
-        )}
-
-        {/* ── Mobile sticky context header ── */}
-        {isMobile && (
-          <div className="mobile-context-strip">
-            <span className="mobile-context-strip__label">Semestr 1</span>
-            <span className="mobile-context-strip__week">{tab === "ust" ? "Üst həftə" : "Alt həftə"}</span>
-          </div>
-        )}
+        {/* ── Sticky header ── */}
+        <div className={isMobile ? "page-header page-header--mobile" : "page-header"}>
+          {isMobile ? (
+            /* Mobile: compact header — title + current week indicator only */
+            <HStack gap={3} style={{ alignItems: "center", justifyContent: "space-between" }}>
+              <div>
+                <Text type="supporting" style={{ display: "block", color: "var(--color-text-secondary)", fontSize: "var(--font-size-xs)", textTransform: "uppercase", letterSpacing: "0.08em", marginBottom: 2 }}>
+                  {tab === "ust" ? "Üst həftə" : "Alt həftə"}
+                  {cw === tab ? " · Cari" : ""}
+                </Text>
+                <Text type="large" style={{ display: "block", fontWeight: "var(--font-weight-semibold)" }}>
+                  Semestr 1
+                </Text>
+              </div>
+            </HStack>
+          ) : (
+            /* Desktop: full header with view toggle + week tabs */
+            <>
+              <div style={{ marginBottom: "var(--spacing-3)" }}>
+                <Text type="large" style={{ display: "block", fontSize: "var(--font-size-xl)", fontWeight: "var(--font-weight-semibold)" }}>Semestr 1</Text>
+              </div>
+              <TabList value={tab} onChange={v => setTab(v as WeekFilter)} layout="hug">
+                <Tab
+                  value="ust"
+                  label="Üst həftə"
+                  endContent={cw === "ust" ? <Badge variant="orange" label="Cari" /> : undefined}
+                />
+                <Tab
+                  value="alt"
+                  label="Alt həftə"
+                  endContent={cw === "alt" ? <Badge variant="purple" label="Cari" /> : undefined}
+                />
+              </TabList>
+            </>
+          )}
+        </div>
 
         {/* ── Scrollable content ── */}
         <div className={isMobile ? "content-scroll content-scroll--mobile" : "content-scroll"}>
