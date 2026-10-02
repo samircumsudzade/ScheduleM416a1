@@ -564,13 +564,11 @@ function SideNavContent({ isDark, onToggleDark }: {
   return (
     <SideNav
       header={
-        <div style={{ padding: "var(--spacing-4) var(--spacing-4) var(--spacing-3)" }}>
-          <Text type="supporting" style={{ display: "block", color: "var(--color-text-secondary)", textTransform: "uppercase", letterSpacing: "0.08em", marginBottom: "var(--spacing-1)", fontSize: "var(--font-size-xs)" }}>
-            AZTU · M416a1
-          </Text>
-          <Text type="large" style={{ display: "block", color: "var(--color-text-primary)", fontWeight: "var(--font-weight-semibold)" }}>
+        <div style={{ padding: "var(--spacing-3) var(--spacing-4)", display: "flex", alignItems: "center", gap: "var(--spacing-2)" }}>
+          <Text type="label" style={{ fontWeight: "var(--font-weight-semibold)", color: "var(--color-text-primary)" }}>
             Dərs Cədvəli
           </Text>
+          <Badge variant="neutral" label="M416a1" />
         </div>
       }
       footer={<DarkModeToggle isDark={isDark} onToggle={onToggleDark} />}
@@ -623,14 +621,12 @@ function IconMoon() {
 
 // ── Mobile bottom navigation bar — two floating pills ─────────────────
 function MobileBottomNav({
-  tab, onTabChange, view, onViewChange, isDark, onToggleDark,
+  tab, onTabChange, view, onViewChange,
 }: {
   tab: WeekFilter;
   onTabChange: (t: WeekFilter) => void;
   view: "list" | "cal";
   onViewChange: (v: "list" | "cal") => void;
-  isDark: boolean;
-  onToggleDark: () => void;
 }) {
   const cw = getCurrentWeek();
   return (
@@ -659,14 +655,6 @@ function MobileBottomNav({
           aria-label={view === "list" ? "Cədvəl görünüşü" : "Siyahı görünüşü"}
         >
           {view === "list" ? <IconCal /> : <IconList />}
-        </button>
-        <div className="fnav__sep" />
-        <button
-          className="fnav__btn fnav__btn--icon"
-          onClick={onToggleDark}
-          aria-label={isDark ? "Açıq rejim" : "Tünd rejim"}
-        >
-          {isDark ? <IconSun /> : <IconMoon />}
         </button>
       </div>
     </nav>
@@ -703,7 +691,7 @@ export default function App() {
   return (
     <AppShell
       sideNav={sideNavEl}
-      mobileNav={isMobile ? undefined : { content: sideNavEl, hasToggle: true }}
+      mobileNav={{ content: sideNavEl, hasToggle: true }}
       style={{ height: "100dvh" }}
     >
       <div className="app-content-column">
@@ -775,7 +763,6 @@ export default function App() {
           <MobileBottomNav
             tab={tab} onTabChange={setTab}
             view={view} onViewChange={setView}
-            isDark={isDark} onToggleDark={handleToggleDark}
           />
         )}
 
