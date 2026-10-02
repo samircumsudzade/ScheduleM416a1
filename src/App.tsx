@@ -644,7 +644,7 @@ function MobileBottomNav({
             onClick={() => onTabChange(w)}
             aria-pressed={tab === w}
           >
-            <span className="fnav__label fnav__label--week">{w === "ust" ? "Üst həftə" : "Alt həftə"}</span>
+            <span className="fnav__label">{w === "ust" ? "Üst həftə" : "Alt həftə"}</span>
             {cw === w && <span className="fnav__dot" />}
           </button>
         ))}
