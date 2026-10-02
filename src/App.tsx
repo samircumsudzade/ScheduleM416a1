@@ -428,14 +428,6 @@ function DetailSheet({ lesson, onClose }: { lesson: Lesson | null; onClose: () =
                       {row.value}
                     </p>
                   </div>
-                  {row.label === "Vaxt" && (
-                    <div
-                      className="px-3 py-1.5 rounded-full text-[13px] font-medium tabular-nums flex-none"
-                      style={{ background: tc.bg, color: tc.fg, fontFamily: "var(--md-font-mono)" }}
-                    >
-                      {fmtMin(start)}
-                    </div>
-                  )}
                 </div>
               ))}
             </div>
