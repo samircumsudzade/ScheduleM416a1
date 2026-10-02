@@ -406,8 +406,7 @@ function ListView({ tab, onOpen }: { tab: WeekFilter; onOpen: (l: Lesson) => voi
 }
 
 // ── Calendar view ──────────────────────────────────────────────────────
-function CalendarView({ tab, onOpen }: { tab: WeekFilter; onOpen: (l: Lesson) => void }) {
-  const isMobile = useIsMobile();
+function CalendarView({ tab, onOpen, isMobile }: { tab: WeekFilter; onOpen: (l: Lesson) => void; isMobile?: boolean }) {
   const days = isMobile ? DAY_META_MOBILE : DAY_META_ALL;
   const lessons = filterLessons(LESSONS, tab);
   const totalPx = (CAL_END - CAL_START + 1) * SLOT_H;
@@ -705,7 +704,7 @@ export default function App() {
   return (
     <AppShell
       sideNav={sideNavEl}
-      mobileNav={isMobile ? { content: sideNavEl, hasToggle: false } : { content: sideNavEl, hasToggle: true }}
+      mobileNav={isMobile ? undefined : { content: sideNavEl, hasToggle: true }}
       style={{ height: "100dvh" }}
     >
       <div className="app-content-column">
@@ -755,14 +754,20 @@ export default function App() {
         </div>
 
         {/* ── Scrollable content ── */}
-        <div className={isMobile ? "content-scroll content-scroll--mobile" : "content-scroll"}>
+        <div className={
+          view === "cal"
+            ? "content-scroll content-scroll--cal"
+            : isMobile
+              ? "content-scroll content-scroll--mobile"
+              : "content-scroll"
+        }>
           {view === "list" ? (
             <>
               <NextClassBanner tab={tab} onOpen={handleOpen} />
               <ListView tab={tab} onOpen={handleOpen} />
             </>
           ) : (
-            <CalendarView tab={tab} onOpen={handleOpen} />
+            <CalendarView tab={tab} onOpen={handleOpen} isMobile={isMobile} />
           )}
         </div>
 
