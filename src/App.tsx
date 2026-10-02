@@ -463,7 +463,7 @@ function SideNavContent({ isDark, onToggleDark }: {
   return (
     <SideNav
       header={
-        <div style={{ padding: "var(--spacing-3) 0", marginLeft: "calc(0px - var(--spacing-2))", display: "flex", alignItems: "center", gap: "var(--spacing-2)" }}>
+        <div style={{ display: "flex", alignItems: "center", gap: "var(--spacing-2)" }}>
           <Text type="label" style={{ fontWeight: "var(--font-weight-semibold)", color: "var(--color-text-primary)" }}>
             Dərs Cədvəli
           </Text>
