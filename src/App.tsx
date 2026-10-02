@@ -439,6 +439,7 @@ function DetailModal({ lesson, onClose, isMobile }: { lesson: Lesson | null; onC
       isOpen={isOpen}
       onOpenChange={open => { if (!open) onClose(); }}
       width={480}
+      aria-label={lesson?.subject ?? "Dərs detalları"}
     >
       {lesson && (
         <>
