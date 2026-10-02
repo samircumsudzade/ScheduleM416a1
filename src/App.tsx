@@ -238,6 +238,7 @@ function LessonDetail({ lesson }: { lesson: Lesson }) {
 // ── Next class banner ──────────────────────────────────────────────────
 function NextClassBanner({ tab, onOpen }: { tab: WeekFilter; onOpen: (l: Lesson) => void }) {
   useTick(30000);
+  const isMobile = useIsMobile();
   const nc = getNextClass(filterLessons(LESSONS, tab));
   if (!nc) return null;
 
@@ -260,6 +261,30 @@ function NextClassBanner({ tab, onOpen }: { tab: WeekFilter; onOpen: (l: Lesson)
             </Text>
           </div>
         </HStack>
+      </div>
+    );
+  }
+
+  if (isMobile) {
+    return (
+      <div className="next-class-upcoming" onClick={() => onOpen(nc.lesson)} role="button" tabIndex={0} onKeyDown={e => e.key === "Enter" && onOpen(nc.lesson)}>
+        <div style={{ display: "flex", alignItems: "center", gap: "var(--spacing-2)", marginBottom: "var(--spacing-2)" }}>
+          <Text type="supporting" style={{ color: "var(--color-accent)", textTransform: "uppercase", letterSpacing: "0.07em", fontSize: "var(--font-size-xs)", fontWeight: "var(--font-weight-bold)" }}>
+            Növbəti dərs
+          </Text>
+          <Badge variant="orange" label={`${fmtCountdown(nc.minutesAway)} sonra`} />
+        </div>
+        <Text type="label" style={{ display: "block", overflow: "hidden", WebkitLineClamp: 2, WebkitBoxOrient: "vertical", marginBottom: "var(--spacing-1-5)" } as React.CSSProperties}>
+          {nc.lesson.subject}
+        </Text>
+        <div style={{ display: "flex", gap: "var(--spacing-2)", alignItems: "center" }}>
+          <Text type="supporting" style={{ color: "var(--color-text-secondary)" }}>{nc.lesson.time}</Text>
+          <Text type="supporting" style={{ color: "var(--color-text-disabled)" }}>·</Text>
+          <Text type="supporting" style={{ color: "var(--color-text-secondary)" }}>{nc.lesson.room}</Text>
+          <div style={{ marginLeft: "auto" }}>
+            <Badge variant={typeBadgeVariant(nc.lesson.type)} label={nc.lesson.type} />
+          </div>
+        </div>
       </div>
     );
   }
@@ -299,7 +324,30 @@ function NextClassBanner({ tab, onOpen }: { tab: WeekFilter; onOpen: (l: Lesson)
 }
 
 // ── Lesson card ────────────────────────────────────────────────────────
-function LessonCard({ lesson, delay, onOpen }: { lesson: Lesson; delay: number; onOpen: (l: Lesson) => void }) {
+function LessonCard({ lesson, delay, onOpen, isMobile }: { lesson: Lesson; delay: number; onOpen: (l: Lesson) => void; isMobile: boolean }) {
+  if (isMobile) {
+    return (
+      <div className="lesson-card-mobile fade-up" style={{ animationDelay: `${delay}s` }}
+        onClick={() => onOpen(lesson)} role="button" tabIndex={0}
+        onKeyDown={e => e.key === "Enter" && onOpen(lesson)}>
+        <div className="lesson-card-mobile__stripe"
+          style={{ background: lesson.type === "Mühazirə" ? "var(--color-background-blue)" : "var(--color-background-green)",
+                   borderLeft: `4px solid ${lesson.type === "Mühazirə" ? "var(--color-border-blue)" : "var(--color-border-green)"}` }} />
+        <div className="lesson-card-mobile__body">
+          <div className="lesson-card-mobile__row1">
+            <span className="lesson-card-mobile__time">{lesson.time}</span>
+            <Badge variant={typeBadgeVariant(lesson.type)} label={lesson.type} />
+          </div>
+          <p className="lesson-card-mobile__subject">{lesson.subject}</p>
+          <div className="lesson-card-mobile__row2">
+            <span className="lesson-card-mobile__teacher">{lesson.teacher}</span>
+            <span className="lesson-card-mobile__room">{lesson.room}</span>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
   return (
     <div className="fade-up lesson-card-anim" style={{ animationDelay: `${delay}s` }}>
       <ClickableCard label={lesson.subject} onClick={() => onOpen(lesson)} elevation="low" padding={3}>
@@ -325,6 +373,7 @@ function LessonCard({ lesson, delay, onOpen }: { lesson: Lesson; delay: number; 
 
 // ── List view ──────────────────────────────────────────────────────────
 function ListView({ tab, onOpen }: { tab: WeekFilter; onOpen: (l: Lesson) => void }) {
+  const isMobile = useIsMobile();
   const groups = groupByDay(filterLessons(LESSONS, tab));
 
   if (groups.length === 0) {
@@ -347,7 +396,7 @@ function ListView({ tab, onOpen }: { tab: WeekFilter; onOpen: (l: Lesson) => voi
           <VStack gap={2}>
             {items.map((lesson) => {
               const delay = cardIndex++ * 0.05;
-              return <LessonCard key={lesson.id} lesson={lesson} delay={delay} onOpen={onOpen} />;
+              return <LessonCard key={lesson.id} lesson={lesson} delay={delay} onOpen={onOpen} isMobile={isMobile} />;
             })}
           </VStack>
         </div>
