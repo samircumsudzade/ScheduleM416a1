@@ -579,23 +579,16 @@ export default function App() {
           </div>
         )}
 
+        {/* ── Mobile sticky context header ── */}
+        {isMobile && (
+          <div className="mobile-context-strip">
+            <span className="mobile-context-strip__label">Semestr 1</span>
+            <span className="mobile-context-strip__week">{tab === "ust" ? "Üst həftə" : "Alt həftə"}</span>
+          </div>
+        )}
+
         {/* ── Scrollable content ── */}
         <div className={isMobile ? "content-scroll content-scroll--mobile" : "content-scroll"}>
-          {/* Mobile week/semester context strip */}
-          {isMobile && (
-            <div className="mobile-context-strip">
-              <div className="mobile-context-strip__left">
-                <span className="mobile-context-strip__semester">Semestr 1</span>
-                <span className="mobile-context-strip__week">
-                  {tab === "ust" ? "Üst həftə" : "Alt həftə"}
-                  {cw === tab && <span className="mobile-context-strip__dot" />}
-                </span>
-              </div>
-              <div className="mobile-context-strip__right">
-                {cw === tab && <Badge variant={tab === "ust" ? "orange" : "purple"} label="Bu həftə" />}
-              </div>
-            </div>
-          )}
           <NextClassBanner tab={tab} onOpen={handleOpen} />
           <ListView tab={tab} onOpen={handleOpen} />
         </div>
