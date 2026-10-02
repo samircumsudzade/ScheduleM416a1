@@ -103,100 +103,87 @@ body {
   padding: var(--spacing-3) var(--spacing-4);
 }
 
-/* ── Mobile content scroll — extra bottom padding for bottom nav ── */
+/* ── Mobile content scroll ──────────────────────────────────────── */
 .content-scroll--mobile {
   padding: var(--spacing-3);
-  padding-bottom: calc(72px + env(safe-area-inset-bottom));
+  padding-bottom: calc(96px + env(safe-area-inset-bottom));
 }
 
-/* ── Mobile bottom navigation bar ───────────────────────────────── */
-.mobile-bottom-nav {
+/* ── Floating pill nav ──────────────────────────────────────────── */
+.fnav {
   position: fixed;
-  bottom: 0; left: 0; right: 0;
+  bottom: calc(16px + env(safe-area-inset-bottom));
+  left: 0; right: 0;
   z-index: 50;
   display: flex;
-  align-items: stretch;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  pointer-events: none;
+}
+
+.fnav__pill {
+  pointer-events: all;
+  display: flex;
+  align-items: center;
   background: var(--color-background-surface);
-  border-top: 1px solid var(--color-border);
-  height: calc(60px + env(safe-area-inset-bottom));
-  padding-bottom: env(safe-area-inset-bottom);
-  box-shadow: 0 -4px 20px rgba(0,0,0,0.06);
+  border: 1px solid var(--color-border);
+  border-radius: 100px;
+  padding: 4px;
+  gap: 2px;
+  box-shadow:
+    0 8px 32px rgba(0,0,0,0.12),
+    0 2px 8px rgba(0,0,0,0.08),
+    0 0 0 0.5px rgba(0,0,0,0.04);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
 }
 
-.mobile-bottom-nav__tabs {
+.fnav__btn {
   display: flex;
-  flex: 1;
-}
-
-.mobile-bottom-nav__tab {
-  flex: 1;
-  display: flex;
-  flex-direction: column;
   align-items: center;
-  justify-content: center;
-  gap: 3px;
+  gap: 5px;
   background: none;
   border: none;
-  cursor: pointer;
-  color: var(--color-text-disabled);
-  font-family: var(--font-family-body);
-  padding: var(--spacing-2) var(--spacing-1);
-  transition: color 0.15s, background 0.15s;
-  position: relative;
-  -webkit-tap-highlight-color: transparent;
-}
-.mobile-bottom-nav__tab:active { background: var(--color-overlay-pressed); }
-.mobile-bottom-nav__tab--active { color: var(--color-accent); }
-.mobile-bottom-nav__tab--active::before {
-  content: "";
-  position: absolute;
-  top: 0; left: 20%; right: 20%;
-  height: 2px;
-  background: var(--color-accent);
-  border-radius: 0 0 2px 2px;
-}
-
-.mobile-bottom-nav__tab-label {
-  font-size: 10px;
-  font-weight: 500;
-  letter-spacing: 0.02em;
-  line-height: 1;
-  white-space: nowrap;
-}
-
-.mobile-bottom-nav__badge {
-  position: absolute;
-  top: 10px; right: calc(50% - 20px);
-  width: 6px; height: 6px;
-  background: var(--color-accent);
-  border-radius: 50%;
-}
-
-.mobile-bottom-nav__divider {
-  width: 1px;
-  margin: 10px 0;
-  background: var(--color-border);
-  flex-shrink: 0;
-}
-
-.mobile-bottom-nav__view-btn {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 3px;
-  background: none;
-  border: none;
+  border-radius: 100px;
   cursor: pointer;
   color: var(--color-text-secondary);
   font-family: var(--font-family-body);
-  padding: var(--spacing-2) var(--spacing-4);
-  transition: color 0.15s, background 0.15s;
+  padding: 8px 14px;
+  transition: background 0.18s ease, color 0.18s ease, transform 0.12s ease;
   -webkit-tap-highlight-color: transparent;
+  white-space: nowrap;
+  position: relative;
 }
-.mobile-bottom-nav__view-btn:active {
-  background: var(--color-overlay-pressed);
-  color: var(--color-accent);
+.fnav__btn:active { transform: scale(0.91); }
+.fnav__btn--active {
+  background: var(--color-accent);
+  color: var(--color-on-accent);
+}
+.fnav__btn--icon { padding: 8px 12px; }
+
+.fnav__label {
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  line-height: 1;
+}
+
+.fnav__dot {
+  display: inline-block;
+  width: 5px; height: 5px;
+  border-radius: 50%;
+  background: currentColor;
+  opacity: 0.55;
+  flex-shrink: 0;
+}
+
+.fnav__sep {
+  width: 1px;
+  height: 20px;
+  background: var(--color-border);
+  flex-shrink: 0;
+  margin: 0 2px;
 }
 
 /* ── Lesson card overrides ──────────────────────────────────────── */

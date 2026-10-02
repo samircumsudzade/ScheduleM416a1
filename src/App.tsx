@@ -588,7 +588,41 @@ function SideNavContent({ isDark, onToggleDark }: {
   );
 }
 
-// ── Mobile bottom navigation bar ──────────────────────────────────────
+// ── SVG icon helpers ───────────────────────────────────────────────────
+function IconList() {
+  return (
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+      <line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/>
+      <circle cx="3" cy="6" r="1.2" fill="currentColor" stroke="none"/><circle cx="3" cy="12" r="1.2" fill="currentColor" stroke="none"/><circle cx="3" cy="18" r="1.2" fill="currentColor" stroke="none"/>
+    </svg>
+  );
+}
+function IconCal() {
+  return (
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+      <rect x="3" y="4" width="18" height="18" rx="2.5"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/>
+    </svg>
+  );
+}
+function IconSun() {
+  return (
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+      <circle cx="12" cy="12" r="4"/><line x1="12" y1="2" x2="12" y2="4"/><line x1="12" y1="20" x2="12" y2="22"/>
+      <line x1="4.93" y1="4.93" x2="6.34" y2="6.34"/><line x1="17.66" y1="17.66" x2="19.07" y2="19.07"/>
+      <line x1="2" y1="12" x2="4" y2="12"/><line x1="20" y1="12" x2="22" y2="12"/>
+      <line x1="4.93" y1="19.07" x2="6.34" y2="17.66"/><line x1="17.66" y1="6.34" x2="19.07" y2="4.93"/>
+    </svg>
+  );
+}
+function IconMoon() {
+  return (
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+      <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
+    </svg>
+  );
+}
+
+// ── Mobile bottom navigation bar — two floating pills ─────────────────
 function MobileBottomNav({
   tab, onTabChange, view, onViewChange, isDark, onToggleDark,
 }: {
@@ -601,70 +635,42 @@ function MobileBottomNav({
 }) {
   const cw = getCurrentWeek();
   return (
-    <nav className="mobile-bottom-nav" aria-label="Alt naviqasiya">
-      {/* Week tabs */}
-      <div className="mobile-bottom-nav__tabs">
+    <nav className="fnav" aria-label="Alt naviqasiya">
+      {/* Pill 1 — week selector */}
+      <div className="fnav__pill">
         {(["ust", "alt"] as WeekFilter[]).map(w => (
           <button
             key={w}
-            className={`mobile-bottom-nav__tab${tab === w ? " mobile-bottom-nav__tab--active" : ""}`}
+            className={`fnav__btn${tab === w ? " fnav__btn--active" : ""}`}
             onClick={() => onTabChange(w)}
             aria-pressed={tab === w}
           >
-            <span className="mobile-bottom-nav__tab-label">
-              {w === "ust" ? "Üst həftə" : "Alt həftə"}
-            </span>
-            {cw === w && (
-              <span className="mobile-bottom-nav__badge">
-                {w === "ust" ? "U" : "A"}
-              </span>
-            )}
+            <span className="fnav__label">{w === "ust" ? "Üst" : "Alt"}</span>
+            {cw === w && <span className="fnav__dot" />}
           </button>
         ))}
       </div>
 
-      {/* Divider */}
-      <div className="mobile-bottom-nav__divider" />
-
-      {/* View toggle */}
-      <button
-        className="mobile-bottom-nav__view-btn"
-        onClick={() => onViewChange(view === "list" ? "cal" : "list")}
-        aria-label={view === "list" ? "Cədvəl görünüşü" : "Siyahı görünüşü"}
-      >
-        {view === "list" ? (
-          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-            <rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/>
-          </svg>
-        ) : (
-          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-            <line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/>
-            <circle cx="3" cy="6" r="1" fill="currentColor"/><circle cx="3" cy="12" r="1" fill="currentColor"/><circle cx="3" cy="18" r="1" fill="currentColor"/>
-          </svg>
-        )}
-        <span className="mobile-bottom-nav__tab-label">{view === "list" ? "Cədvəl" : "Siyahı"}</span>
-      </button>
-
-      {/* Dark mode */}
-      <button
-        className="mobile-bottom-nav__view-btn"
-        onClick={onToggleDark}
-        aria-label={isDark ? "Açıq rejim" : "Tünd rejim"}
-      >
-        {isDark ? (
-          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-            <circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/>
-            <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/>
-            <line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/>
-            <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/>
-          </svg>
-        ) : (
-          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
-          </svg>
-        )}
-        <span className="mobile-bottom-nav__tab-label">{isDark ? "Açıq" : "Tünd"}</span>
-      </button>
+      {/* Pill 2 — view + dark mode */}
+      <div className="fnav__pill">
+        <button
+          className={`fnav__btn fnav__btn--icon${view === "cal" ? " fnav__btn--active" : ""}`}
+          onClick={() => onViewChange(view === "list" ? "cal" : "list")}
+          aria-label={view === "list" ? "Cədvəl görünüşü" : "Siyahı görünüşü"}
+        >
+          {view === "list" ? <IconCal /> : <IconList />}
+          <span className="fnav__label">{view === "list" ? "Cədvəl" : "Siyahı"}</span>
+        </button>
+        <div className="fnav__sep" />
+        <button
+          className="fnav__btn fnav__btn--icon"
+          onClick={onToggleDark}
+          aria-label={isDark ? "Açıq rejim" : "Tünd rejim"}
+        >
+          {isDark ? <IconSun /> : <IconMoon />}
+          <span className="fnav__label">{isDark ? "Açıq" : "Tünd"}</span>
+        </button>
+      </div>
     </nav>
   );
 }
