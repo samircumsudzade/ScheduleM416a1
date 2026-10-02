@@ -164,7 +164,7 @@ body {
   background: var(--color-accent);
   color: var(--color-on-accent);
 }
-.fnav__btn--icon { padding: 9px 12px; }
+.fnav__btn--icon { padding: 9px 10px; }
 .fnav__btn--week { padding: 9px 16px; }
 
 .fnav__label {

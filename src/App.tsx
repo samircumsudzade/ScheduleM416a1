@@ -659,7 +659,6 @@ function MobileBottomNav({
           aria-label={view === "list" ? "Cədvəl görünüşü" : "Siyahı görünüşü"}
         >
           {view === "list" ? <IconCal /> : <IconList />}
-          <span className="fnav__label">{view === "list" ? "Cədvəl" : "Siyahı"}</span>
         </button>
         <div className="fnav__sep" />
         <button
@@ -668,7 +667,6 @@ function MobileBottomNav({
           aria-label={isDark ? "Açıq rejim" : "Tünd rejim"}
         >
           {isDark ? <IconSun /> : <IconMoon />}
-          <span className="fnav__label">{isDark ? "Açıq" : "Tünd"}</span>
         </button>
       </div>
     </nav>
