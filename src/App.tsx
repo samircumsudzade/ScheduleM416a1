@@ -635,8 +635,8 @@ function MobileBottomNav({
   const cw = getCurrentWeek();
   return (
     <nav className="fnav" aria-label="Alt naviqasiya">
-      {/* Pill 1 — week selector */}
       <div className="fnav__pill">
+        {/* Section 1 — week selector */}
         {(["ust", "alt"] as WeekFilter[]).map(w => (
           <button
             key={w}
@@ -648,10 +648,11 @@ function MobileBottomNav({
             {cw === w && <span className="fnav__dot" />}
           </button>
         ))}
-      </div>
 
-      {/* Pill 2 — view + dark mode */}
-      <div className="fnav__pill">
+        {/* Section divider */}
+        <div className="fnav__sep" />
+
+        {/* Section 2 — view + dark mode */}
         <button
           className={`fnav__btn fnav__btn--icon${view === "cal" ? " fnav__btn--active" : ""}`}
           onClick={() => onViewChange(view === "list" ? "cal" : "list")}
