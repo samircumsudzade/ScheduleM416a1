@@ -105,7 +105,7 @@ body {
 
 /* ── Mobile page header ─────────────────────────────────────────── */
 .page-header--mobile {
-  padding: var(--spacing-3) var(--spacing-4);
+  padding: var(--spacing-4) var(--spacing-3);
 }
 
 /* ── Mobile content scroll ──────────────────────────────────────── */
