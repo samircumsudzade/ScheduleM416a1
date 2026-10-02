@@ -1,207 +1,278 @@
+@import url('https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700&family=Roboto+Mono:wght@400;500&display=swap');
 @import 'tailwindcss';
 
-/* ── Astryx Design System Tokens ───────────────────────────────── */
+/* ══════════════════════════════════════════════════════════════════
+   Material Design 3 — Baseline Tokens (Light Scheme)
+   Source: m3.material.io/styles/color/the-color-system/key-colors-tones
+   ══════════════════════════════════════════════════════════════════ */
 :root {
-  /* Color — Astryx neutral theme (light) */
-  --color-accent:                #0064E0;
-  --color-accent-muted:          rgba(0, 130, 251, 0.20);
-  --color-on-accent:             #FFFFFF;
-  --color-background-body:       #F1F4F7;
-  --color-background-surface:    #FFFFFF;
-  --color-background-card:       #FFFFFF;
-  --color-background-popover:    #FFFFFF;
-  --color-background-muted:      rgba(5, 54, 89, 0.047);
-  --color-background-inverted:   #0A1317;
-  --color-text-primary:          #0A1317;
-  --color-text-secondary:        #4E606F;
-  --color-text-disabled:         #A4B0BC;
-  --color-text-accent:           #0064E0;
-  --color-border:                rgba(5, 54, 89, 0.098);
-  --color-border-emphasized:     #CCD3DB;
-  --color-overlay:               rgba(1, 18, 40, 0.40);
-  --color-overlay-hover:         rgba(5, 54, 89, 0.047);
-  --color-overlay-pressed:       rgba(5, 54, 89, 0.098);
-  --color-shadow:                rgba(5, 54, 89, 0.10);
-  --color-neutral:               rgba(5, 54, 89, 0.10);
-  --color-tint-hover:            black;
+  /* ── Key colors ── */
+  --md-primary:                  #6750A4;
+  --md-on-primary:               #FFFFFF;
+  --md-primary-container:        #EADDFF;
+  --md-on-primary-container:     #21005D;
 
-  /* Semantic */
-  --color-success:               #0D8626;
-  --color-success-muted:         rgba(11, 153, 31, 0.20);
-  --color-on-success:            #FFFFFF;
-  --color-error:                 #E3193B;
-  --color-error-muted:           rgba(227, 25, 59, 0.20);
-  --color-on-error:              #FFFFFF;
-  --color-warning:               #E9AF08;
-  --color-warning-muted:         rgba(226, 164, 0, 0.20);
-  --color-on-warning:            #0A1317;
+  --md-secondary:                #625B71;
+  --md-on-secondary:             #FFFFFF;
+  --md-secondary-container:      #E8DEF8;
+  --md-on-secondary-container:   #1D192B;
 
-  /* Purple/Violet category */
-  --color-background-purple:     rgba(121, 82, 255, 0.20);
-  --color-text-purple:           #3E0697;
-  --color-border-purple:         #9081FF;
+  --md-tertiary:                 #7D5260;
+  --md-on-tertiary:              #FFFFFF;
+  --md-tertiary-container:       #FFD8E4;
+  --md-on-tertiary-container:    #31111D;
 
-  /* Typography */
-  --font-family-body:    -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-  --font-family-heading: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-  --font-family-code:    "SF Mono", Monaco, Consolas, monospace;
+  --md-error:                    #B3261E;
+  --md-on-error:                 #FFFFFF;
+  --md-error-container:          #F9DEDC;
+  --md-on-error-container:       #410E0B;
 
-  /* Font sizes */
-  --font-size-xs:   0.625rem;
-  --font-size-sm:   0.75rem;
-  --font-size-base: 0.875rem;
-  --font-size-lg:   1.0625rem;
-  --font-size-xl:   1.25rem;
-  --font-size-2xl:  1.5rem;
+  /* ── Neutral surfaces ── */
+  --md-background:               #FFFBFE;
+  --md-on-background:            #1C1B1F;
+  --md-surface:                  #FFFBFE;
+  --md-on-surface:               #1C1B1F;
+  --md-surface-variant:          #E7E0EC;
+  --md-on-surface-variant:       #49454F;
 
-  /* Font weights */
-  --font-weight-normal:   400;
-  --font-weight-medium:   500;
-  --font-weight-semibold: 600;
-  --font-weight-bold:     700;
+  --md-surface-container-lowest: #FFFFFF;
+  --md-surface-container-low:    #F7F2FA;
+  --md-surface-container:        #F3EDF7;
+  --md-surface-container-high:   #ECE6F0;
+  --md-surface-container-highest:#E6E0E9;
 
-  /* Border radius */
-  --radius-inner:     4px;
-  --radius-element:   8px;
-  --radius-container: 12px;
-  --radius-page:      28px;
-  --radius-full:      9999px;
+  --md-inverse-surface:          #313033;
+  --md-inverse-on-surface:       #F4EFF4;
+  --md-inverse-primary:          #D0BCFF;
+
+  /* ── Outlines ── */
+  --md-outline:                  #79747E;
+  --md-outline-variant:          #CAC4D0;
+
+  /* ── Scrim / shadow ── */
+  --md-scrim:                    #000000;
+  --md-shadow:                   #000000;
+  --md-surface-tint:             #6750A4;
+
+  /* ── Custom tonal — used for 4th semantic slot (alt week) ── */
+  --md-custom-teal:              #006B5E;
+  --md-custom-teal-container:    #9EF2E4;
+
+  /* ── Elevation overlays (primary tint over surface) ── */
+  --md-elevation-1: rgba(103, 80, 164, 0.05);   /* 1dp  */
+  --md-elevation-2: rgba(103, 80, 164, 0.08);   /* 3dp  */
+  --md-elevation-3: rgba(103, 80, 164, 0.11);   /* 6dp  */
+
+  /* ── Shape tokens ── */
+  --md-shape-extra-small:  4px;
+  --md-shape-small:        8px;
+  --md-shape-medium:       12px;
+  --md-shape-large:        16px;
+  --md-shape-extra-large:  28px;
+  --md-shape-full:         9999px;
+
+  /* ── Typography — Roboto ── */
+  --md-font-plain:         'Roboto', sans-serif;
+  --md-font-brand:         'Roboto', sans-serif;
+  --md-font-mono:          'Roboto Mono', 'SF Mono', monospace;
+
+  /* ── Motion ── */
+  --md-ease-standard:           cubic-bezier(0.2, 0.0, 0, 1.0);
+  --md-ease-emphasized:         cubic-bezier(0.2, 0.0, 0, 1.0);
+  --md-ease-emphasized-decel:   cubic-bezier(0.05, 0.7, 0.1, 1.0);
+  --md-ease-emphasized-accel:   cubic-bezier(0.3, 0.0, 0.8, 0.15);
+  --md-duration-short2: 100ms;
+  --md-duration-short3: 150ms;
+  --md-duration-short4: 200ms;
+  --md-duration-medium1: 250ms;
+  --md-duration-medium2: 300ms;
+  --md-duration-medium3: 350ms;
+  --md-duration-medium4: 400ms;
+  --md-duration-long1:  450ms;
+
+  /* ── Elevation shadows ── */
+  --md-shadow-1: 0px 1px 2px rgba(0,0,0,0.30), 0px 1px 3px 1px rgba(0,0,0,0.15);
+  --md-shadow-2: 0px 1px 2px rgba(0,0,0,0.30), 0px 2px 6px 2px rgba(0,0,0,0.15);
+  --md-shadow-3: 0px 4px 8px 3px rgba(0,0,0,0.15), 0px 1px 3px rgba(0,0,0,0.30);
+  --md-shadow-4: 0px 6px 10px 4px rgba(0,0,0,0.15), 0px 2px 3px rgba(0,0,0,0.30);
+
+  /* ══ Alias map — keeps App.tsx var() calls working ══ */
+
+  /* Lecture (Mühazirə) → primary purple */
+  --blue:        var(--md-primary);
+  --blue-dim:    var(--md-primary-container);
+
+  /* Seminar → tertiary pink */
+  --green:       var(--md-tertiary);
+  --green-dim:   var(--md-tertiary-container);
+
+  /* Ust week → secondary purple-gray */
+  --amber:       var(--md-secondary);
+  --amber-dim:   var(--md-secondary-container);
+
+  /* Alt week → custom teal */
+  --violet:      var(--md-custom-teal);
+  --violet-dim:  var(--md-custom-teal-container);
+
+  /* Status */
+  --red:         var(--md-error);
+
+  /* Text hierarchy */
+  --ink:         var(--md-on-background);
+  --ink-2:       var(--md-on-surface-variant);
+  --ink-3:       var(--md-outline);
+  --ink-4:       var(--md-outline-variant);
+
+  /* Surfaces */
+  --bg:          var(--md-background);
+  --surface:     var(--md-surface-container-lowest);
+  --surface-2:   var(--md-surface-container);
+
+  /* Dividers */
+  --rule:        rgba(202, 196, 208, 0.5);
+  --rule-strong: var(--md-outline-variant);
 
   /* Shadows */
-  --shadow-low:  0px 1px 1px rgba(5, 54, 89, 0.10), 0px 2px 8px rgba(5, 54, 89, 0.10);
-  --shadow-med:  0px 1px 2px rgba(5, 54, 89, 0.10), 0px 2px 12px rgba(5, 54, 89, 0.10);
-  --shadow-high: 0px 2px 2px rgba(5, 54, 89, 0.10), 0px 8px 24px rgba(5, 54, 89, 0.12);
-  --shadow-inset-hover:    inset 0px 0px 0px 2px rgba(5, 54, 89, 0.15);
-  --shadow-inset-selected: inset 0px 0px 0px 2px rgba(1, 113, 227, 0.5);
+  --shadow-sm:   var(--md-shadow-1);
+  --shadow-md:   var(--md-shadow-3);
 
-  /* Motion */
-  --duration-fast:   175ms;
-  --duration-medium: 410ms;
-  --ease-standard:   cubic-bezier(0.24, 1, 0.4, 1);
+  /* Radii */
+  --r-card:      var(--md-shape-medium);
+  --r-pill:      var(--md-shape-full);
+  --r-sm:        var(--md-shape-extra-small);
 
-  /* Element sizes */
-  --size-element-sm: 28px;
-  --size-element-md: 32px;
-  --size-element-lg: 36px;
-
-  /* Spacing */
-  --spacing-1: 4px;
-  --spacing-2: 8px;
-  --spacing-3: 12px;
-  --spacing-4: 16px;
-  --spacing-5: 20px;
-  --spacing-6: 24px;
-
-  /* Border */
-  --border-width: 1px;
-
-  /* ── Mapped aliases (used in App.tsx via var()) ── */
-  --bg:           var(--color-background-body);
-  --surface:      var(--color-background-surface);
-  --surface-2:    var(--color-background-muted);
-  --blue:         var(--color-accent);
-  --blue-dim:     var(--color-accent-muted);
-  --green:        var(--color-success);
-  --green-dim:    var(--color-success-muted);
-  --amber:        var(--color-warning);
-  --amber-dim:    var(--color-warning-muted);
-  --violet:       var(--color-border-purple);
-  --violet-dim:   var(--color-background-purple);
-  --red:          var(--color-error);
-  --ink:          var(--color-text-primary);
-  --ink-2:        var(--color-text-secondary);
-  --ink-3:        #7A8D9A;
-  --ink-4:        var(--color-text-disabled);
-  --rule:         var(--color-border);
-  --rule-strong:  var(--color-border-emphasized);
-  --shadow-sm:    var(--shadow-low);
-  --shadow-md:    var(--shadow-high);
-  --r-card:       var(--radius-container);
-  --r-pill:       var(--radius-full);
-  --r-sm:         var(--radius-inner);
-  --font-mono:    var(--font-family-code);
+  /* Mono font */
+  --font-mono:   var(--md-font-mono);
 }
 
+/* ── Base ──────────────────────────────────────────────────────── */
 html, body {
-  background: var(--color-background-body);
-  color: var(--color-text-primary);
-  font-family: var(--font-family-body);
-  font-size: var(--font-size-base);
+  background: var(--md-background);
+  color: var(--md-on-background);
+  font-family: var(--md-font-plain);
+  font-size: 14px;
+  font-weight: 400;
+  line-height: 1.4286;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
 
 /* ── Scrollbars ────────────────────────────────────────────────── */
-* { scrollbar-width: thin; scrollbar-color: var(--color-border-emphasized) transparent; }
+* { scrollbar-width: thin; scrollbar-color: var(--md-outline-variant) transparent; }
 *::-webkit-scrollbar { width: 4px; height: 4px; }
 *::-webkit-scrollbar-track { background: transparent; }
-*::-webkit-scrollbar-thumb { background: var(--color-border-emphasized); border-radius: 99px; }
+*::-webkit-scrollbar-thumb { background: var(--md-outline-variant); border-radius: 99px; }
 .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
 .no-scrollbar::-webkit-scrollbar { display: none; }
 
-/* ── Lesson card ───────────────────────────────────────────────── */
+/* ── MD3 Elevated Card — lesson card ──────────────────────────── */
 .lesson-card {
-  background: var(--color-background-card);
-  border: var(--border-width) solid var(--color-border-emphasized);
-  border-radius: var(--radius-container);
-  box-shadow: var(--shadow-low);
+  background: var(--md-surface-container-lowest);
+  border: none;
+  border-radius: var(--md-shape-medium);
+  box-shadow: var(--md-shadow-1);
   cursor: pointer;
   transition:
-    box-shadow var(--duration-fast) var(--ease-standard),
-    transform var(--duration-fast) var(--ease-standard);
+    box-shadow var(--md-duration-short4) var(--md-ease-standard),
+    transform var(--md-duration-short3) var(--md-ease-standard);
   overflow: hidden;
   position: relative;
 }
+.lesson-card::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: var(--md-elevation-1);
+  pointer-events: none;
+  border-radius: inherit;
+}
 .lesson-card:hover {
-  box-shadow: var(--shadow-high);
+  box-shadow: var(--md-shadow-2);
   transform: translateY(-1px);
 }
-.lesson-card:active { transform: scale(0.99); }
+.lesson-card:hover::before {
+  background: color-mix(in srgb, var(--md-on-surface) 8%, transparent);
+}
+.lesson-card:active {
+  transform: scale(0.99);
+  box-shadow: var(--md-shadow-1);
+}
+.lesson-card:active::before {
+  background: color-mix(in srgb, var(--md-on-surface) 12%, transparent);
+}
 .lesson-card .card-accent {
   position: absolute;
   left: 0; top: 0; bottom: 0;
-  width: 3px;
+  width: 4px;
+  border-radius: 0 0 0 var(--md-shape-medium);
 }
 
-/* ── Segmented control ─────────────────────────────────────────── */
+/* ── MD3 Segmented Button ──────────────────────────────────────── */
 .seg-wrap {
-  background: var(--color-neutral);
-  border-radius: var(--radius-element);
-  padding: var(--spacing-1);
+  background: transparent;
+  border: 1px solid var(--md-outline);
+  border-radius: var(--md-shape-full);
+  padding: 0;
   display: inline-flex;
+  overflow: hidden;
 }
 .seg-btn {
-  font-size: var(--font-size-sm);
-  font-weight: var(--font-weight-medium);
-  color: var(--color-text-secondary);
-  border-radius: var(--radius-inner);
-  padding: 5px 12px;
-  transition: all var(--duration-fast) var(--ease-standard);
+  font-family: var(--md-font-plain);
+  font-size: 14px;
+  font-weight: 500;
+  letter-spacing: 0.006em;
+  color: var(--md-on-surface);
+  border-radius: 0;
+  padding: 6px 16px;
+  height: 40px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition:
+    background var(--md-duration-short4) var(--md-ease-standard),
+    color var(--md-duration-short3) var(--md-ease-standard);
   white-space: nowrap;
+  position: relative;
+  border-right: 1px solid var(--md-outline);
+}
+.seg-btn:last-child { border-right: none; }
+.seg-btn::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: transparent;
+  transition: background var(--md-duration-short4) var(--md-ease-standard);
+}
+.seg-btn:hover::before {
+  background: color-mix(in srgb, var(--md-on-surface) 8%, transparent);
 }
 .seg-btn.active {
-  background: var(--color-background-surface);
-  color: var(--color-text-primary);
-  font-weight: var(--font-weight-semibold);
-  box-shadow: var(--shadow-low);
+  background: var(--md-secondary-container);
+  color: var(--md-on-secondary-container);
+  font-weight: 500;
+}
+.seg-btn.active:hover::before {
+  background: color-mix(in srgb, var(--md-on-secondary-container) 8%, transparent);
 }
 .seg-icon {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  padding: 6px 10px;
+  padding: 0 12px;
+  height: 40px;
 }
-.seg-icon.active { color: var(--color-accent); }
+.seg-icon.active {
+  color: var(--md-on-secondary-container);
+}
 
-/* ── Bottom sheet ──────────────────────────────────────────────── */
+/* ── MD3 Modal Bottom Sheet ────────────────────────────────────── */
 .sheet-overlay {
   position: fixed;
   inset: 0;
-  background: var(--color-overlay);
-  backdrop-filter: blur(4px);
+  background: rgba(0, 0, 0, 0.32);
   z-index: 60;
   opacity: 0;
-  transition: opacity var(--duration-fast) var(--ease-standard);
+  transition: opacity var(--md-duration-medium2) var(--md-ease-standard);
   pointer-events: none;
 }
 .sheet-overlay.open { opacity: 1; pointer-events: auto; }
@@ -210,12 +281,12 @@ html, body {
   position: fixed;
   left: 0; right: 0; bottom: 0;
   z-index: 61;
-  background: var(--color-background-card);
-  border-radius: var(--radius-page) var(--radius-page) 0 0;
+  background: var(--md-surface-container-low);
+  border-radius: var(--md-shape-extra-large) var(--md-shape-extra-large) 0 0;
   padding: 0 0 env(safe-area-inset-bottom, 16px);
-  box-shadow: var(--shadow-high);
+  box-shadow: var(--md-shadow-4);
   transform: translateY(100%);
-  transition: transform var(--duration-medium) var(--ease-standard);
+  transition: transform var(--md-duration-medium4) var(--md-ease-emphasized-decel);
   max-height: 80dvh;
   overflow-y: auto;
 }
@@ -229,12 +300,12 @@ html, body {
     top: 50%;
     width: 480px;
     max-height: 72dvh;
-    border-radius: var(--radius-container);
-    transform: translate(-50%, -48%) scale(0.96);
+    border-radius: var(--md-shape-extra-large);
+    transform: translate(-50%, -46%) scale(0.95);
     opacity: 0;
     transition:
-      transform var(--duration-medium) var(--ease-standard),
-      opacity var(--duration-fast) var(--ease-standard);
+      transform var(--md-duration-medium4) var(--md-ease-emphasized-decel),
+      opacity var(--md-duration-medium1) var(--md-ease-standard);
   }
   .sheet-panel.open {
     transform: translate(-50%, -50%) scale(1);
@@ -255,61 +326,79 @@ html, body {
 .cal-colhead {
   position: sticky;
   top: 0; z-index: 30;
-  border-left: var(--border-width) solid var(--color-border);
-  border-bottom: var(--border-width) solid var(--color-border-emphasized);
-  background: rgba(255, 255, 255, 0.92);
+  border-left: 1px solid var(--md-outline-variant);
+  border-bottom: 1px solid var(--md-outline-variant);
+  background: color-mix(in srgb, var(--md-surface-container-low) 96%, transparent);
   backdrop-filter: blur(16px);
 }
 .cal-corner {
   position: sticky; top: 0; left: 0; z-index: 40;
-  border-bottom: var(--border-width) solid var(--color-border-emphasized);
-  background: rgba(255, 255, 255, 0.96);
+  border-bottom: 1px solid var(--md-outline-variant);
+  background: color-mix(in srgb, var(--md-surface-container-low) 98%, transparent);
   backdrop-filter: blur(16px);
 }
 .cal-gutter {
   position: sticky;
   left: 0; z-index: 25;
-  background: var(--color-background-surface);
-  border-right: var(--border-width) solid var(--color-border);
+  background: var(--md-surface-container-low);
+  border-right: 1px solid var(--md-outline-variant);
 }
-.cal-col { border-left: var(--border-width) solid var(--color-border); }
+.cal-col { border-left: 1px solid var(--md-outline-variant); }
 
 .cal-event {
   position: absolute;
-  border-radius: var(--radius-element);
+  border-radius: var(--md-shape-small);
   overflow: hidden;
   cursor: pointer;
   transition:
-    filter var(--duration-fast) var(--ease-standard),
-    transform var(--duration-fast) var(--ease-standard);
+    filter var(--md-duration-short4) var(--md-ease-standard),
+    transform var(--md-duration-short3) var(--md-ease-standard),
+    box-shadow var(--md-duration-short4) var(--md-ease-standard);
 }
-.cal-event:hover { filter: brightness(0.96); transform: scale(1.015); }
+.cal-event:hover {
+  filter: brightness(0.96);
+  transform: scale(1.015);
+  box-shadow: var(--md-shadow-2);
+}
 .cal-event:active { transform: scale(0.99); }
 
-/* ── Sidebar ───────────────────────────────────────────────────── */
+/* ── MD3 Navigation Drawer — Sidebar ──────────────────────────── */
 .side-item {
   display: flex;
   align-items: center;
-  gap: var(--spacing-3);
-  padding: 8px var(--spacing-3);
-  border-radius: var(--radius-element);
-  font-size: var(--font-size-base);
-  font-weight: var(--font-weight-medium);
-  color: var(--color-text-secondary);
+  gap: 12px;
+  padding: 0 24px 0 16px;
+  border-radius: var(--md-shape-full);
+  font-family: var(--md-font-plain);
+  font-size: 14px;
+  font-weight: 500;
+  letter-spacing: 0.006em;
+  color: var(--md-on-surface-variant);
   width: 100%;
+  height: 56px;
   text-align: left;
+  position: relative;
   transition:
-    background var(--duration-fast) var(--ease-standard),
-    color var(--duration-fast) var(--ease-standard);
+    background var(--md-duration-short4) var(--md-ease-standard),
+    color var(--md-duration-short3) var(--md-ease-standard);
 }
-.side-item:hover {
-  background: var(--color-overlay-hover);
-  color: var(--color-text-primary);
+.side-item::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: transparent;
+  transition: background var(--md-duration-short4) var(--md-ease-standard);
+}
+.side-item:hover::before {
+  background: color-mix(in srgb, var(--md-on-surface-variant) 8%, transparent);
 }
 .side-item.active {
-  background: var(--color-accent-muted);
-  color: var(--color-accent);
-  font-weight: var(--font-weight-semibold);
+  background: var(--md-secondary-container);
+  color: var(--md-on-secondary-container);
+}
+.side-item.active:hover::before {
+  background: color-mix(in srgb, var(--md-on-secondary-container) 8%, transparent);
 }
 
 /* ── Layout ────────────────────────────────────────────────────── */
@@ -324,10 +413,12 @@ html, body {
 
 /* ── Animations ────────────────────────────────────────────────── */
 @keyframes fadeUp {
-  from { opacity: 0; transform: translateY(var(--spacing-2)); }
+  from { opacity: 0; transform: translateY(8px); }
   to   { opacity: 1; transform: translateY(0); }
 }
-.fade-up { animation: fadeUp var(--duration-fast) var(--ease-standard) both; }
+.fade-up {
+  animation: fadeUp var(--md-duration-short4) var(--md-ease-emphasized-decel) both;
+}
 
 @keyframes pulseDot {
   0%, 100% { opacity: 1; transform: scale(1); }

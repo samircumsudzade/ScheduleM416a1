@@ -165,11 +165,13 @@ function TypeBadge({ type, small }: { type: ClassType; small?: boolean }) {
   const c = TYPE_COLOR[type];
   return (
     <span
-      className="inline-flex items-center rounded-full font-semibold tracking-wide"
+      className="inline-flex items-center rounded-full font-medium"
       style={{
         background: c.bg, color: c.fg,
-        fontSize: small ? 10 : 11,
-        padding: small ? "1px 7px" : "2px 9px",
+        fontSize: small ? 11 : 12,
+        fontFamily: "var(--md-font-plain)",
+        letterSpacing: "0.006em",
+        padding: small ? "2px 8px" : "4px 12px",
       }}
     >
       {type}
@@ -182,8 +184,8 @@ function WeekPill({ week }: { week: LessonWeek }) {
   const c = WEEK_COLOR[week];
   return (
     <span
-      className="inline-flex items-center rounded font-semibold"
-      style={{ background: c.bg, color: c.fg, fontSize: 10, padding: "1px 6px" }}
+      className="inline-flex items-center rounded-full font-medium"
+      style={{ background: c.bg, color: c.fg, fontSize: 11, padding: "2px 8px", fontFamily: "var(--md-font-plain)", letterSpacing: "0.006em" }}
     >
       {week === "ust" ? "Üst" : "Alt"}
     </span>
@@ -205,15 +207,15 @@ function Countdown({ startMin, endMin, isNow }: { startMin: number; endMin: numb
     return (
       <div className="mt-3">
         <div className="flex items-center justify-between mb-1.5">
-          <span className="text-[11px] font-semibold uppercase tracking-wide" style={{ color: "var(--green)" }}>
+          <span style={{ fontSize: 11, fontWeight: 500, letterSpacing: "0.05em", textTransform: "uppercase", color: "var(--md-tertiary)", fontFamily: "var(--md-font-plain)" }}>
             İndi davam edir
           </span>
-          <span className="text-[11px] font-medium" style={{ color: "var(--ink-3)" }}>{remStr} qalır</span>
+          <span style={{ fontSize: 12, fontWeight: 400, color: "var(--md-on-surface-variant)", fontFamily: "var(--md-font-plain)" }}>{remStr} qalır</span>
         </div>
-        <div className="h-1.5 rounded-full overflow-hidden" style={{ background: "var(--color-neutral)" }}>
+        <div className="h-1.5 rounded-full overflow-hidden" style={{ background: "var(--md-surface-container-highest)" }}>
           <div
             className="h-full rounded-full progress-stripe"
-            style={{ width: `${pct}%`, background: "var(--green)", transition: "width 1s ease" }}
+            style={{ width: `${pct}%`, background: "var(--md-tertiary)", transition: "width 1s ease" }}
           />
         </div>
       </div>
@@ -228,10 +230,10 @@ function Countdown({ startMin, endMin, isNow }: { startMin: number; endMin: numb
 
   return (
     <div className="mt-2.5 flex items-center gap-1.5">
-      <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" style={{ color: "var(--ink-3)", flexShrink: 0 }}>
+      <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" style={{ color: "var(--md-on-surface-variant)", flexShrink: 0 }}>
         <circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/>
       </svg>
-      <span className="text-[12px] font-medium" style={{ color: "var(--ink-3)" }}>
+      <span style={{ fontSize: 12, fontWeight: 400, color: "var(--md-on-surface-variant)", fontFamily: "var(--md-font-plain)" }}>
         {label} qalır
       </span>
     </div>
@@ -248,13 +250,13 @@ function NextClassBanner({ lessons }: { lessons: Lesson[] }) {
 
   return (
     <div
-      className="rounded-xl p-4 mb-5 fade-up"
-      style={{ background: c.bg, border: `1px solid ${c.fg}30` }}
+      className="p-4 mb-5 fade-up"
+      style={{ background: c.bg, border: `1px solid ${c.fg}30`, borderRadius: "var(--md-shape-extra-large)" }}
     >
-      {/* Label row */}
+      {/* MD3 Label Small row */}
       <div className="flex items-center gap-2 mb-3">
         <span className="pulse-dot w-1.5 h-1.5 rounded-full flex-none" style={{ background: c.fg }} />
-        <span className="text-[11px] font-semibold uppercase tracking-wider" style={{ color: c.fg }}>
+        <span style={{ fontSize: 11, fontWeight: 500, letterSpacing: "0.05em", textTransform: "uppercase", color: c.fg, fontFamily: "var(--md-font-plain)" }}>
           {isNow ? "İndi davam edir" : isToday ? "Bu gün növbəti" : `${dayName} — növbəti`}
         </span>
       </div>
@@ -262,23 +264,25 @@ function NextClassBanner({ lessons }: { lessons: Lesson[] }) {
       {/* Subject + meta */}
       <div className="flex items-start justify-between gap-3">
         <div className="flex-1 min-w-0">
-          <p className="text-[16px] font-semibold leading-snug" style={{ color: "var(--ink)" }}>
+          {/* MD3 Title Large */}
+          <p style={{ fontSize: 22, fontWeight: 400, lineHeight: 1.2727, color: "var(--md-on-surface)", fontFamily: "var(--md-font-plain)" }}>
             {lesson.subject}
           </p>
-          <p className="text-[13px] mt-1" style={{ color: "var(--ink-2)" }}>
+          {/* MD3 Body Medium */}
+          <p className="mt-1" style={{ fontSize: 14, fontWeight: 400, color: "var(--md-on-surface-variant)", fontFamily: "var(--md-font-plain)" }}>
             {lesson.teacher}
           </p>
         </div>
         <div className="flex flex-col items-end gap-1.5 flex-shrink-0">
           <span
-            className="text-[15px] font-bold tabular-nums"
-            style={{ fontFamily: "var(--font-mono)", color: c.fg }}
+            className="tabular-nums"
+            style={{ fontSize: 16, fontWeight: 500, fontFamily: "var(--md-font-mono)", color: c.fg }}
           >
             {fmtMin(startMin)}
           </span>
           <span
-            className="text-[12px] font-semibold px-2 py-0.5 rounded-md"
-            style={{ background: "var(--color-neutral)", color: "var(--ink-2)", fontFamily: "var(--font-mono)" }}
+            className="tabular-nums"
+            style={{ fontSize: 12, fontWeight: 500, padding: "2px 10px", borderRadius: "var(--md-shape-full)", background: "rgba(0,0,0,0.08)", color: "var(--md-on-surface-variant)", fontFamily: "var(--md-font-mono)" }}
           >
             {lesson.room}
           </span>
@@ -358,62 +362,67 @@ function DetailSheet({ lesson, onClose }: { lesson: Lesson | null; onClose: () =
       <div className={`sheet-panel ${open ? "open" : ""}`} role="dialog" aria-modal="true">
         {l && (
           <div>
-            {/* Handle */}
-            <div className="flex justify-center pt-3 pb-1">
-              <div className="w-10 h-1 rounded-full" style={{ background: "var(--color-border-emphasized)" }} />
+            {/* MD3 drag handle */}
+            <div className="flex justify-center pt-4 pb-2">
+              <div className="w-8 rounded-full" style={{ height: 4, background: "var(--md-on-surface-variant)", opacity: 0.4 }} />
             </div>
 
             {/* Header */}
-            <div className="px-5 pt-3 pb-5" style={{ borderBottom: "1px solid var(--rule)" }}>
+            <div className="px-5 pt-3 pb-5" style={{ borderBottom: "1px solid var(--md-outline-variant)" }}>
               <div className="flex items-start justify-between gap-3 mb-3">
                 <div className="flex items-center gap-2 flex-wrap">
                   <TypeBadge type={l.type} />
                   <WeekPill week={l.week} />
                   {l.week === "her" && (
-                    <span className="text-[10px] font-semibold px-1.5 py-0.5 rounded" style={{ background: "var(--color-neutral)", color: "var(--ink-3)" }}>
+                    <span className="rounded-full" style={{ fontSize: 11, fontWeight: 500, padding: "2px 8px", background: "var(--md-surface-container-highest)", color: "var(--md-on-surface-variant)", fontFamily: "var(--md-font-plain)" }}>
                       Hər həftə
                     </span>
                   )}
                 </div>
+                {/* MD3 Icon Button */}
                 <button
                   onClick={onClose}
-                  className="w-7 h-7 rounded-full flex items-center justify-center flex-none"
-                  style={{ background: "var(--color-neutral)", color: "var(--ink-2)" }}
+                  className="w-8 h-8 rounded-full flex items-center justify-center flex-none"
+                  style={{ background: "var(--md-surface-container-highest)", color: "var(--md-on-surface-variant)" }}
                   aria-label="Bağla"
                 >
-                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round">
                     <line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>
                   </svg>
                 </button>
               </div>
-              <h2 className="text-[19px] font-semibold leading-snug" style={{ color: "var(--ink)" }}>
+              {/* MD3 Headline Small */}
+              <h2 style={{ fontSize: 24, fontWeight: 400, lineHeight: 1.3333, color: "var(--md-on-surface)", fontFamily: "var(--md-font-plain)" }}>
                 {l.subject}
               </h2>
-              <p className="text-[13px] mt-1" style={{ color: "var(--ink-3)" }}>
+              <p className="mt-1" style={{ fontSize: 12, fontWeight: 400, color: "var(--md-on-surface-variant)", fontFamily: "var(--md-font-plain)" }}>
                 {duration} dəqiqə · {l.type}
               </p>
             </div>
 
-            {/* Detail rows */}
+            {/* Detail rows — MD3 List Items */}
             <div className="px-5 py-4 space-y-4">
               {rows.map((row) => (
                 <div key={row.label} className="flex items-center gap-3">
                   <div
-                    className="w-8 h-8 rounded-lg flex items-center justify-center flex-none"
-                    style={{ background: "var(--surface-2)", color: "var(--ink-3)" }}
+                    className="w-10 h-10 rounded-full flex items-center justify-center flex-none"
+                    style={{ background: "var(--md-secondary-container)", color: "var(--md-on-secondary-container)" }}
                   >
                     {row.icon}
                   </div>
                   <div className="flex-1 min-w-0">
-                    <p className="text-[11px] font-semibold uppercase tracking-wide" style={{ color: "var(--ink-4)" }}>
+                    {/* MD3 Label Small */}
+                    <p style={{ fontSize: 11, fontWeight: 500, letterSpacing: "0.05em", textTransform: "uppercase", color: "var(--md-on-surface-variant)", fontFamily: "var(--md-font-plain)" }}>
                       {row.label}
                     </p>
+                    {/* MD3 Body Large */}
                     <p
-                      className="text-[15px] font-semibold mt-0.5"
+                      className="mt-0.5"
                       style={{
-                        color: "var(--ink)",
-                        fontFamily: row.mono ? "var(--font-mono)" : undefined,
-                        fontSize: row.mono ? 14 : 15,
+                        fontSize: 16,
+                        fontWeight: 400,
+                        color: "var(--md-on-surface)",
+                        fontFamily: row.mono ? "var(--md-font-mono)" : "var(--md-font-plain)",
                       }}
                     >
                       {row.value}
@@ -421,8 +430,8 @@ function DetailSheet({ lesson, onClose }: { lesson: Lesson | null; onClose: () =
                   </div>
                   {row.label === "Vaxt" && (
                     <div
-                      className="px-2.5 py-1 rounded-lg text-[13px] font-bold tabular-nums flex-none"
-                      style={{ background: tc.bg, color: tc.fg, fontFamily: "var(--font-mono)" }}
+                      className="px-3 py-1.5 rounded-full text-[13px] font-medium tabular-nums flex-none"
+                      style={{ background: tc.bg, color: tc.fg, fontFamily: "var(--md-font-mono)" }}
                     >
                       {fmtMin(start)}
                     </div>
@@ -460,38 +469,44 @@ function LessonCard({ lesson, delay = 0, onTap }: { lesson: Lesson; delay?: numb
 
       <div className="pl-5 pr-4 py-3.5">
         <div className="flex items-start gap-3">
-          {/* Time column */}
+          {/* Time column — MD3 Label Large */}
           <div className="flex-none pt-0.5 w-[52px]">
             <div
-              className="text-[16px] font-bold tabular-nums leading-none"
-              style={{ fontFamily: "var(--font-mono)", color: c.fg }}
+              className="tabular-nums leading-none"
+              style={{ fontSize: 16, fontWeight: 500, fontFamily: "var(--md-font-mono)", color: c.fg }}
             >
               {fmtMin(start)}
             </div>
             <div
-              className="text-[11px] mt-1 tabular-nums"
-              style={{ fontFamily: "var(--font-mono)", color: "var(--ink-4)" }}
+              className="mt-1 tabular-nums"
+              style={{ fontSize: 11, fontFamily: "var(--md-font-mono)", color: "var(--md-outline)" }}
             >
               {lesson.time.split("–")[1]?.trim()}
             </div>
           </div>
 
-          {/* Hairline divider */}
-          <div className="w-px self-stretch flex-none" style={{ background: "var(--rule-strong)", marginTop: 2, marginBottom: 2 }} />
+          {/* MD3 divider */}
+          <div className="w-px self-stretch flex-none" style={{ background: "var(--md-outline-variant)", marginTop: 2, marginBottom: 2 }} />
 
           {/* Content */}
           <div className="flex-1 min-w-0">
             <div className="flex items-start justify-between gap-2">
-              <p className="text-[14px] font-semibold leading-snug flex-1" style={{ color: "var(--ink)" }}>
+              {/* MD3 Body Large */}
+              <p className="flex-1 leading-snug" style={{ fontSize: 14, fontWeight: 500, color: "var(--md-on-surface)", fontFamily: "var(--md-font-plain)" }}>
                 {lesson.subject}
               </p>
+              {/* MD3 Label Medium — room chip */}
               <span
-                className="text-[12px] font-semibold px-2 py-0.5 rounded flex-none mt-0.5"
+                className="flex-none mt-0.5 tabular-nums"
                 style={{
-                  background: "var(--surface-2)",
-                  color: "var(--ink-2)",
-                  fontFamily: "var(--font-mono)",
-                  border: "1px solid var(--rule)",
+                  fontSize: 11,
+                  fontWeight: 500,
+                  padding: "2px 8px",
+                  borderRadius: "var(--md-shape-full)",
+                  background: "var(--md-surface-container-high)",
+                  color: "var(--md-on-surface-variant)",
+                  fontFamily: "var(--md-font-mono)",
+                  border: "1px solid var(--md-outline-variant)",
                 }}
               >
                 {lesson.room}
@@ -500,8 +515,8 @@ function LessonCard({ lesson, delay = 0, onTap }: { lesson: Lesson; delay?: numb
             <div className="flex items-center gap-1.5 mt-2 flex-wrap">
               <TypeBadge type={lesson.type} small />
               <WeekPill week={lesson.week} />
-              <span style={{ color: "var(--ink-4)", fontSize: 11 }}>·</span>
-              <span className="text-[12px]" style={{ color: "var(--ink-3)" }}>{lesson.teacher}</span>
+              <span style={{ color: "var(--md-outline-variant)", fontSize: 11 }}>·</span>
+              <span style={{ fontSize: 12, color: "var(--md-on-surface-variant)", fontFamily: "var(--md-font-plain)" }}>{lesson.teacher}</span>
             </div>
           </div>
         </div>
@@ -587,7 +602,7 @@ function CalendarView({ lessons, tab, onEventTap }: { lessons: Lesson[]; tab: We
   const showNow  = isCurrent && nowMin >= CAL_START && nowMin <= CAL_END;
 
   return (
-    <div ref={scrollRef} className="h-full overflow-auto no-scrollbar" style={{ background: "var(--surface)" }}>
+    <div ref={scrollRef} className="h-full overflow-auto no-scrollbar" style={{ background: "var(--md-background)" }}>
       <div
         className="cal-grid"
         style={{ gridTemplateRows: `50px ${gridHeight}px` }}
@@ -603,24 +618,24 @@ function CalendarView({ lessons, tab, onEventTap }: { lessons: Lesson[]; tab: We
           return (
             <div key={`h-${d.name}`} className="cal-colhead flex flex-col items-center justify-center py-2 px-1">
               <span
-                className="text-[10px] font-bold uppercase tracking-wider"
-                style={{ color: isToday ? "var(--blue)" : "var(--ink-3)" }}
+                className="uppercase"
+                style={{ fontSize: 10, fontWeight: 500, letterSpacing: "0.1em", color: isToday ? "var(--md-primary)" : "var(--md-on-surface-variant)", fontFamily: "var(--md-font-plain)" }}
               >
                 {d.short}
               </span>
               <div className="mt-0.5 flex items-center gap-1">
                 <span
-                  className="inline-flex items-center justify-center text-[14px] font-bold"
+                  className="inline-flex items-center justify-center"
                   style={
                     isToday
-                      ? { width: 26, height: 26, borderRadius: 999, background: "var(--blue)", color: "#fff" }
-                      : { color: hasClass ? "var(--ink)" : "var(--ink-4)" }
+                      ? { width: 28, height: 28, borderRadius: 9999, background: "var(--md-primary)", color: "var(--md-on-primary)", fontSize: 14, fontWeight: 500, fontFamily: "var(--md-font-plain)" }
+                      : { fontSize: 14, fontWeight: 400, color: hasClass ? "var(--md-on-surface)" : "var(--md-outline)", fontFamily: "var(--md-font-plain)" }
                   }
                 >
                   {date.getDate()}
                 </span>
                 {hasClass && !isToday && (
-                  <span className="w-1 h-1 rounded-full flex-none" style={{ background: "var(--blue)", opacity: 0.5 }} />
+                  <span className="w-1 h-1 rounded-full flex-none" style={{ background: "var(--md-primary)", opacity: 0.5 }} />
                 )}
               </div>
             </div>
@@ -633,7 +648,7 @@ function CalendarView({ lessons, tab, onEventTap }: { lessons: Lesson[]; tab: We
             <div
               key={m}
               className="absolute right-2 text-[9px] font-medium select-none"
-              style={{ top: (m - CAL_START) * pxPerMin - 6, color: "var(--ink-4)", fontFamily: "var(--font-mono)" }}
+              style={{ top: (m - CAL_START) * pxPerMin - 6, color: "var(--md-outline)", fontFamily: "var(--md-font-mono)", fontSize: 9 }}
             >
               {fmtMin(m)}
             </div>
@@ -648,14 +663,14 @@ function CalendarView({ lessons, tab, onEventTap }: { lessons: Lesson[]; tab: We
             <div
               key={d.name}
               className="cal-col relative"
-              style={{ background: isToday ? "rgba(0,113,227,0.025)" : undefined }}
+              style={{ background: isToday ? "rgba(103, 80, 164, 0.06)" : undefined }}
             >
               {/* Hour grid lines */}
               {hourMarks.map((m) => (
                 <div
                   key={m}
                   className="absolute left-0 right-0 pointer-events-none"
-                  style={{ top: (m - CAL_START) * pxPerMin, borderTop: "1px solid var(--rule)" }}
+                  style={{ top: (m - CAL_START) * pxPerMin, borderTop: "1px solid var(--md-outline-variant)" }}
                 />
               ))}
 
@@ -667,7 +682,7 @@ function CalendarView({ lessons, tab, onEventTap }: { lessons: Lesson[]; tab: We
                   <div
                     key={`h${m}`}
                     className="absolute left-0 right-0 pointer-events-none"
-                    style={{ top: (half - CAL_START) * pxPerMin, borderTop: "1px dashed var(--color-border)" }}
+                    style={{ top: (half - CAL_START) * pxPerMin, borderTop: "1px dashed var(--rule)" }}
                   />
                 );
               })}
@@ -680,9 +695,9 @@ function CalendarView({ lessons, tab, onEventTap }: { lessons: Lesson[]; tab: We
                 >
                   <div
                     className="absolute"
-                    style={{ left: -1, top: -3, width: 6, height: 6, borderRadius: 999, background: "var(--red)" }}
+                    style={{ left: -1, top: -3, width: 6, height: 6, borderRadius: 999, background: "var(--md-error)" }}
                   />
-                  <div style={{ borderTop: `1.5px solid var(--red)`, marginLeft: 4 }} />
+                  <div style={{ borderTop: `1.5px solid var(--md-error)`, marginLeft: 4 }} />
                 </div>
               )}
 
@@ -713,8 +728,8 @@ function CalendarView({ lessons, tab, onEventTap }: { lessons: Lesson[]; tab: We
                   >
                     {tall && (
                       <div
-                        className="text-[9px] font-bold tabular-nums mb-0.5 truncate"
-                        style={{ color: c.fg, fontFamily: "var(--font-mono)" }}
+                        className="tabular-nums mb-0.5 truncate"
+                        style={{ fontSize: 9, fontWeight: 500, color: c.fg, fontFamily: "var(--md-font-mono)" }}
                       >
                         {fmtMin(ev.start)}
                         {ev.week !== "her" && (
@@ -725,9 +740,11 @@ function CalendarView({ lessons, tab, onEventTap }: { lessons: Lesson[]; tab: We
                       </div>
                     )}
                     <p
-                      className="font-semibold leading-tight"
+                      className="leading-tight"
                       style={{
-                        color: "var(--ink)",
+                        fontFamily: "var(--md-font-plain)",
+                        fontWeight: 500,
+                        color: "var(--md-on-surface)",
                         fontSize: isMobile ? 9 : 10,
                         display: "-webkit-box",
                         WebkitLineClamp: tall ? (veryTall ? 3 : 2) : 1,
@@ -739,8 +756,8 @@ function CalendarView({ lessons, tab, onEventTap }: { lessons: Lesson[]; tab: We
                     </p>
                     {veryTall && (
                       <p
-                        className="text-[9px] mt-1 truncate"
-                        style={{ color: "var(--ink-3)", fontFamily: "var(--font-mono)" }}
+                        className="mt-1 truncate"
+                        style={{ fontSize: 9, color: "var(--md-on-surface-variant)", fontFamily: "var(--md-font-mono)" }}
                       >
                         {ev.room}
                       </p>
@@ -765,8 +782,8 @@ function WeekIndicator({ compact = false }: { compact?: boolean }) {
   if (compact) {
     return (
       <div
-        className="flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-semibold"
-        style={{ background: c.bg, color: c.fg }}
+        className="flex items-center gap-1.5 rounded-full"
+        style={{ padding: "6px 12px", background: c.bg, color: c.fg, fontSize: 12, fontWeight: 500, fontFamily: "var(--md-font-plain)", letterSpacing: "0.006em" }}
       >
         <span className="w-1.5 h-1.5 rounded-full flex-shrink-0 pulse-dot" style={{ background: c.fg }} />
         {isUst ? "Üst həftə" : "Alt həftə"}
@@ -776,11 +793,11 @@ function WeekIndicator({ compact = false }: { compact?: boolean }) {
 
   return (
     <div
-      className="flex items-center gap-2 px-3 py-2 rounded-xl text-[13px] font-medium"
-      style={{ background: c.bg, color: c.fg }}
+      className="flex items-center gap-2 rounded-full"
+      style={{ padding: "10px 16px", background: c.bg, color: c.fg, fontSize: 14, fontWeight: 500, fontFamily: "var(--md-font-plain)" }}
     >
       <span className="w-2 h-2 rounded-full flex-shrink-0" style={{ background: c.fg }} />
-      <span><span className="font-semibold">Bu həftə:</span> {isUst ? "Üst həftə" : "Alt həftə"}</span>
+      <span><span style={{ fontWeight: 600 }}>Bu həftə:</span> {isUst ? "Üst həftə" : "Alt həftə"}</span>
     </div>
   );
 }
@@ -844,26 +861,26 @@ function Sidebar({ activeTab, setActiveTab }: { activeTab: WeekFilter; setActive
   return (
     <aside
       className="desktop-only fixed top-0 left-0 bottom-0 w-[220px] flex flex-col z-30"
-      style={{ background: "rgba(255,255,255,0.92)", backdropFilter: "blur(24px)", borderRight: "1px solid var(--rule-strong)" }}
+      style={{ background: "var(--md-surface-container-low)", borderRight: "1px solid var(--md-outline-variant)" }}
     >
       <div className="flex-1 overflow-y-auto px-3 pt-14 pb-6">
-        {/* Brand */}
-        <div className="px-3 mb-7">
+        {/* Brand — MD3 Navigation Drawer headline */}
+        <div className="px-4 mb-6">
           <h2
-            className="text-[24px] leading-none"
-            style={{ color: "var(--ink)" }}
+            className="leading-none"
+            style={{ color: "var(--md-on-surface)", fontFamily: "var(--md-font-plain)", fontSize: 22, fontWeight: 400, letterSpacing: 0 }}
           >
             M416a1
           </h2>
-          <p className="text-[12px] mt-1.5 font-medium" style={{ color: "var(--ink-3)" }}>
+          <p className="mt-1" style={{ fontFamily: "var(--md-font-plain)", fontSize: 12, color: "var(--md-on-surface-variant)", fontWeight: 400 }}>
             AZTU · Dərs Cədvəli
           </p>
         </div>
-        {/* Nav */}
-        <p className="text-[10px] font-bold uppercase tracking-widest px-3 mb-2" style={{ color: "var(--ink-4)" }}>
+        {/* Section label — MD3 Label Small */}
+        <p className="px-4 mb-1" style={{ fontSize: 11, fontWeight: 500, letterSpacing: "0.05em", color: "var(--md-on-surface-variant)", fontFamily: "var(--md-font-plain)", textTransform: "uppercase" }}>
           Həftə
         </p>
-        <div className="space-y-0.5">
+        <div className="space-y-0.5 px-3">
           {TABS.map((t) => (
             <button
               key={t.key}
@@ -875,14 +892,14 @@ function Sidebar({ activeTab, setActiveTab }: { activeTab: WeekFilter; setActive
               {t.key === currentWeek && (
                 <span
                   className="w-1.5 h-1.5 rounded-full flex-none"
-                  style={{ background: activeTab === t.key ? "var(--blue)" : "var(--ink-3)" }}
+                  style={{ background: activeTab === t.key ? "var(--md-primary)" : "var(--md-on-surface-variant)" }}
                 />
               )}
             </button>
           ))}
         </div>
       </div>
-      <div className="px-4 py-4" style={{ borderTop: "1px solid var(--rule)" }}>
+      <div className="px-4 py-4" style={{ borderTop: "1px solid var(--md-outline-variant)" }}>
         <WeekIndicator />
       </div>
     </aside>
@@ -896,22 +913,23 @@ function DayHeader({ day, count }: { day: string; count: number }) {
   const isToday = day === todayAZ;
   return (
     <div className="flex items-center gap-3 mb-2.5">
+      {/* MD3 Title Small */}
       <h2
-        className="text-[15px] leading-none flex-none"
-        style={{ color: isToday ? "var(--blue)" : "var(--ink-2)" }}
+        className="flex-none"
+        style={{ fontSize: 14, fontWeight: 500, lineHeight: 1, letterSpacing: "0.006em", color: isToday ? "var(--md-primary)" : "var(--md-on-surface-variant)", fontFamily: "var(--md-font-plain)" }}
       >
         {day}
       </h2>
       {isToday && (
         <span
-          className="text-[10px] font-bold uppercase tracking-wide px-1.5 py-0.5 rounded"
-          style={{ background: "var(--blue-dim)", color: "var(--blue)" }}
+          className="rounded-full"
+          style={{ fontSize: 11, fontWeight: 500, padding: "2px 8px", background: "var(--md-primary-container)", color: "var(--md-on-primary-container)", fontFamily: "var(--md-font-plain)" }}
         >
           Bu gün
         </span>
       )}
-      <div className="flex-1 h-px" style={{ background: "var(--rule)" }} />
-      <span className="text-[11px] font-medium flex-none" style={{ color: "var(--ink-4)" }}>
+      <div className="flex-1 h-px" style={{ background: "var(--md-outline-variant)" }} />
+      <span className="flex-none" style={{ fontSize: 11, fontWeight: 500, color: "var(--md-outline)", fontFamily: "var(--md-font-plain)" }}>
         {count}
       </span>
     </div>
@@ -922,16 +940,19 @@ function DayHeader({ day, count }: { day: string; count: number }) {
 function EmptyState() {
   return (
     <div className="flex flex-col items-center py-16 text-center">
+      {/* MD3 icon container */}
       <div
-        className="w-11 h-11 rounded-xl flex items-center justify-center mb-4"
-        style={{ background: "var(--surface-2)", border: "1px solid var(--rule)" }}
+        className="w-14 h-14 rounded-full flex items-center justify-center mb-4"
+        style={{ background: "var(--md-secondary-container)" }}
       >
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--ink-4)" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="var(--md-on-secondary-container)" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
           <rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/>
         </svg>
       </div>
-      <p className="text-[14px] font-semibold" style={{ color: "var(--ink-3)" }}>Bu həftə dərs yoxdur</p>
-      <p className="text-[12px] mt-1" style={{ color: "var(--ink-4)" }}>Seçilmiş filtrə görə cədvəl boşdur</p>
+      {/* MD3 Body Large */}
+      <p style={{ fontSize: 16, fontWeight: 400, color: "var(--md-on-surface-variant)", fontFamily: "var(--md-font-plain)" }}>Bu həftə dərs yoxdur</p>
+      {/* MD3 Body Medium */}
+      <p className="mt-1" style={{ fontSize: 14, fontWeight: 400, color: "var(--md-outline)", fontFamily: "var(--md-font-plain)" }}>Seçilmiş filtrə görə cədvəl boşdur</p>
     </div>
   );
 }
@@ -994,24 +1015,25 @@ export default function App() {
         className="main-area"
         style={isCal ? { height: "100dvh", display: "flex", flexDirection: "column", overflow: "hidden" } : undefined}
       >
-        {/* Mobile header */}
+        {/* Mobile header — MD3 Top App Bar (Medium) */}
         <header
           className="mobile-only flex-none sticky top-0 z-30"
           style={{
-            background: "rgba(255,255,255,0.92)",
-            backdropFilter: "blur(24px)",
-            borderBottom: "1px solid var(--rule-strong)",
+            background: "color-mix(in srgb, var(--md-surface-container-low) 96%, transparent)",
+            backdropFilter: "blur(20px)",
+            borderBottom: "1px solid var(--md-outline-variant)",
           }}
         >
           <div className="flex items-center justify-between px-4 pt-12 pb-2">
             <div>
+              {/* MD3 Headline Small */}
               <h1
-                className="text-[22px] leading-none"
-                style={{ color: "var(--ink)" }}
+                style={{ fontSize: 24, fontWeight: 400, lineHeight: 1.3333, color: "var(--md-on-surface)", fontFamily: "var(--md-font-plain)" }}
               >
                 Dərs Cədvəli
               </h1>
-              <p className="text-[11px] mt-1 font-medium" style={{ color: "var(--ink-3)" }}>
+              {/* MD3 Body Small */}
+              <p className="mt-0.5" style={{ fontSize: 12, fontWeight: 400, color: "var(--md-on-surface-variant)", fontFamily: "var(--md-font-plain)" }}>
                 M416a1 · AZTU
               </p>
             </div>
@@ -1029,7 +1051,7 @@ export default function App() {
                     {t.key === currentWeek && (
                       <span
                         className="w-1.5 h-1.5 rounded-full flex-none"
-                        style={{ background: activeTab === t.key ? "var(--blue)" : "var(--ink-3)" }}
+                        style={{ background: activeTab === t.key ? "var(--md-primary)" : "var(--md-on-surface-variant)" }}
                       />
                     )}
                     {t.label}
@@ -1044,25 +1066,29 @@ export default function App() {
         {/* Desktop header */}
         <div className="desktop-only flex-none px-8 pt-12 pb-5 flex items-end justify-between">
           <div>
-            <div className="flex items-center gap-2 mb-1">
-              <p className="text-[11px] font-bold uppercase tracking-widest" style={{ color: "var(--ink-4)" }}>
+            <div className="flex items-center gap-2 mb-2">
+              {/* MD3 Label Medium */}
+              <p style={{ fontSize: 12, fontWeight: 500, letterSpacing: "0.05em", textTransform: "uppercase", color: "var(--md-on-surface-variant)", fontFamily: "var(--md-font-plain)" }}>
                 {activeTab === "ust" ? "Üst həftə" : "Alt həftə"}
               </p>
               {activeTab === currentWeek && (
-                <span className="text-[10px] font-semibold px-1.5 py-0.5 rounded"
-                  style={{ background: "var(--blue-dim)", color: "var(--blue)" }}>
+                <span
+                  className="rounded-full"
+                  style={{ fontSize: 11, fontWeight: 500, padding: "2px 8px", background: "var(--md-primary-container)", color: "var(--md-on-primary-container)", fontFamily: "var(--md-font-plain)" }}
+                >
                   Bu həftə
                 </span>
               )}
             </div>
-            <h1 className="text-[32px] font-bold leading-none" style={{ color: "var(--ink)" }}>
+            {/* MD3 Display Small */}
+            <h1 style={{ fontSize: 36, fontWeight: 400, lineHeight: 1.2222, color: "var(--md-on-surface)", fontFamily: "var(--md-font-plain)" }}>
               {activeTab === "ust" ? "Üst Həftə" : "Alt Həftə"}
             </h1>
           </div>
           <div className="flex flex-col items-end gap-2 mb-0.5">
             <ViewToggle view={view} setView={setView} />
             {filtered.length > 0 && (
-              <span className="text-[12px]" style={{ color: "var(--ink-4)" }}>
+              <span style={{ fontSize: 12, fontWeight: 400, color: "var(--md-on-surface-variant)", fontFamily: "var(--md-font-plain)" }}>
                 {filtered.length} dərs
               </span>
             )}
@@ -1077,7 +1103,7 @@ export default function App() {
           <>
             <div className="px-4 md:px-8 pt-4 pb-4">{listContent}</div>
             <div className="flex justify-center py-6 px-4">
-              <span className="text-[11px] select-none" style={{ color: "var(--ink-4)" }}>
+              <span className="select-none" style={{ fontSize: 12, fontWeight: 400, color: "var(--md-on-surface-variant)", fontFamily: "var(--md-font-plain)" }}>
                 © 2026 AZTU M416a1 · Samir Jumshudzada
               </span>
             </div>
