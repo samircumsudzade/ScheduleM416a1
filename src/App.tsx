@@ -556,7 +556,7 @@ export default function App() {
       const next = !d;
       const el = document.querySelector("[data-astryx-theme=\"neutral\"]");
       if (el instanceof HTMLElement) {
-        el.style.colorScheme = next ? "dark" : "light";
+        el.classList.toggle("dark-mode", next);
       }
       return next;
     });
