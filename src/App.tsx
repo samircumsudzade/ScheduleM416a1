@@ -539,6 +539,87 @@ function SideNavContent({ isDark, onToggleDark }: {
   );
 }
 
+// ── Mobile bottom navigation bar ──────────────────────────────────────
+function MobileBottomNav({
+  tab, onTabChange, view, onViewChange, isDark, onToggleDark,
+}: {
+  tab: WeekFilter;
+  onTabChange: (t: WeekFilter) => void;
+  view: "list" | "cal";
+  onViewChange: (v: "list" | "cal") => void;
+  isDark: boolean;
+  onToggleDark: () => void;
+}) {
+  const cw = getCurrentWeek();
+  return (
+    <nav className="mobile-bottom-nav" aria-label="Alt naviqasiya">
+      {/* Week tabs */}
+      <div className="mobile-bottom-nav__tabs">
+        {(["ust", "alt"] as WeekFilter[]).map(w => (
+          <button
+            key={w}
+            className={`mobile-bottom-nav__tab${tab === w ? " mobile-bottom-nav__tab--active" : ""}`}
+            onClick={() => onTabChange(w)}
+            aria-pressed={tab === w}
+          >
+            <span className="mobile-bottom-nav__tab-label">
+              {w === "ust" ? "Üst həftə" : "Alt həftə"}
+            </span>
+            {cw === w && (
+              <span className="mobile-bottom-nav__badge">
+                {w === "ust" ? "U" : "A"}
+              </span>
+            )}
+          </button>
+        ))}
+      </div>
+
+      {/* Divider */}
+      <div className="mobile-bottom-nav__divider" />
+
+      {/* View toggle */}
+      <button
+        className="mobile-bottom-nav__view-btn"
+        onClick={() => onViewChange(view === "list" ? "cal" : "list")}
+        aria-label={view === "list" ? "Cədvəl görünüşü" : "Siyahı görünüşü"}
+      >
+        {view === "list" ? (
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+            <rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/>
+          </svg>
+        ) : (
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+            <line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/>
+            <circle cx="3" cy="6" r="1" fill="currentColor"/><circle cx="3" cy="12" r="1" fill="currentColor"/><circle cx="3" cy="18" r="1" fill="currentColor"/>
+          </svg>
+        )}
+        <span className="mobile-bottom-nav__tab-label">{view === "list" ? "Cədvəl" : "Siyahı"}</span>
+      </button>
+
+      {/* Dark mode */}
+      <button
+        className="mobile-bottom-nav__view-btn"
+        onClick={onToggleDark}
+        aria-label={isDark ? "Açıq rejim" : "Tünd rejim"}
+      >
+        {isDark ? (
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+            <circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/>
+            <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/>
+            <line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/>
+            <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/>
+          </svg>
+        ) : (
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
+          </svg>
+        )}
+        <span className="mobile-bottom-nav__tab-label">{isDark ? "Açıq" : "Tünd"}</span>
+      </button>
+    </nav>
+  );
+}
+
 // ── App ────────────────────────────────────────────────────────────────
 export default function App() {
   const [tab, setTab]           = useState<WeekFilter>(getCurrentWeek);
@@ -569,52 +650,78 @@ export default function App() {
   return (
     <AppShell
       sideNav={sideNavEl}
-      mobileNav={{ content: sideNavEl, hasToggle: true }}
+      mobileNav={isMobile ? { content: sideNavEl, hasToggle: false } : { content: sideNavEl, hasToggle: true }}
       style={{ height: "100dvh" }}
     >
       <div className="app-content-column">
-      {/* ── Sticky header inside main content ── */}
-      <div className="page-header">
-        <HStack gap={4} style={{ alignItems: "center", justifyContent: "space-between", marginBottom: "var(--spacing-3)" }}>
-          <div>
-            <Text type="large" style={{ display: "block", fontSize: "var(--font-size-xl)", fontWeight: "var(--font-weight-semibold)" }}>Semestr 1</Text>
-          </div>
-          <Button
-            label={view === "list" ? "Cədvəl" : "Siyahı"}
-            variant="secondary"
-            onClick={() => setView(v => v === "list" ? "cal" : "list")}
-          />
-        </HStack>
+        {/* ── Sticky header ── */}
+        <div className={isMobile ? "page-header page-header--mobile" : "page-header"}>
+          {isMobile ? (
+            /* Mobile: compact header — title + current week indicator only */
+            <HStack gap={3} style={{ alignItems: "center", justifyContent: "space-between" }}>
+              <div>
+                <Text type="supporting" style={{ display: "block", color: "var(--color-text-secondary)", fontSize: "var(--font-size-xs)", textTransform: "uppercase", letterSpacing: "0.08em", marginBottom: 2 }}>
+                  {tab === "ust" ? "Üst həftə" : "Alt həftə"}
+                  {cw === tab ? " · Cari" : ""}
+                </Text>
+                <Text type="large" style={{ display: "block", fontWeight: "var(--font-weight-semibold)" }}>
+                  Semestr 1
+                </Text>
+              </div>
+              <Badge variant={view === "list" ? "neutral" : "blue"} label={view === "list" ? "Siyahı" : "Cədvəl"} />
+            </HStack>
+          ) : (
+            /* Desktop: full header with view toggle + week tabs */
+            <>
+              <HStack gap={4} style={{ alignItems: "center", justifyContent: "space-between", marginBottom: "var(--spacing-3)" }}>
+                <div>
+                  <Text type="large" style={{ display: "block", fontSize: "var(--font-size-xl)", fontWeight: "var(--font-weight-semibold)" }}>Semestr 1</Text>
+                </div>
+                <Button
+                  label={view === "list" ? "Cədvəl" : "Siyahı"}
+                  variant="secondary"
+                  onClick={() => setView(v => v === "list" ? "cal" : "list")}
+                />
+              </HStack>
+              <TabList value={tab} onChange={v => setTab(v as WeekFilter)} layout="hug">
+                <Tab
+                  value="ust"
+                  label="Üst həftə"
+                  endContent={cw === "ust" ? <Badge variant="orange" label="Cari" /> : undefined}
+                />
+                <Tab
+                  value="alt"
+                  label="Alt həftə"
+                  endContent={cw === "alt" ? <Badge variant="purple" label="Cari" /> : undefined}
+                />
+              </TabList>
+            </>
+          )}
+        </div>
 
-        {/* Week filter tabs */}
-        <TabList value={tab} onChange={v => setTab(v as WeekFilter)} layout="hug">
-          <Tab
-            value="ust"
-            label="Üst həftə"
-            endContent={cw === "ust" ? <Badge variant="orange" label="Cari" /> : undefined}
-          />
-          <Tab
-            value="alt"
-            label="Alt həftə"
-            endContent={cw === "alt" ? <Badge variant="purple" label="Cari" /> : undefined}
-          />
-        </TabList>
-      </div>
+        {/* ── Scrollable content ── */}
+        <div className={isMobile ? "content-scroll content-scroll--mobile" : "content-scroll"}>
+          {view === "list" ? (
+            <>
+              <NextClassBanner tab={tab} onOpen={handleOpen} />
+              <ListView tab={tab} onOpen={handleOpen} />
+            </>
+          ) : (
+            <CalendarView tab={tab} onOpen={handleOpen} />
+          )}
+        </div>
 
-      {/* ── Scrollable content ── */}
-      <div className="content-scroll">
-        {view === "list" ? (
-          <>
-            <NextClassBanner tab={tab} onOpen={handleOpen} />
-            <ListView tab={tab} onOpen={handleOpen} />
-          </>
-        ) : (
-          <CalendarView tab={tab} onOpen={handleOpen} />
+        {/* ── Mobile bottom nav ── */}
+        {isMobile && (
+          <MobileBottomNav
+            tab={tab} onTabChange={setTab}
+            view={view} onViewChange={setView}
+            isDark={isDark} onToggleDark={handleToggleDark}
+          />
         )}
-      </div>
 
-      {/* ── Detail modal ── */}
-      <DetailModal lesson={selected} onClose={handleClose} isMobile={isMobile} />
+        {/* ── Detail modal ── */}
+        <DetailModal lesson={selected} onClose={handleClose} isMobile={isMobile} />
       </div>
     </AppShell>
   );
