@@ -9,48 +9,48 @@
 @import "@astryxdesign/core/tailwind-theme.css";
 @import "tailwindcss/utilities.css" layer(utilities);
 
-/* ── Explicit light/dark mode tokens — bypasses light-dark() OS dependency ── */
+/* ── Explicit light/dark mode tokens ── */
+/* !important is required to beat @scope specificity inside @layer astryx-theme */
 [data-astryx-theme="neutral"] {
-  color-scheme: light;
-  --color-text-primary: #000000;
-  --color-text-secondary: #474747;
-  --color-text-disabled: #919191;
-  --color-text-accent: #1b1b1b;
-  --color-icon-primary: #000000;
-  --color-icon-accent: #1b1b1b;
-  --color-background-body: #f1f1f1;
-  --color-background-surface: #ffffff;
-  --color-background-muted: #f1f1f1;
-  --color-background-card: #ffffff;
-  --color-accent: #1b1b1b;
-  --color-accent-muted: #f1f1f1;
-  --color-on-accent: #ffffff;
-  --color-border: rgba(0,0,0,0.08);
-  --color-border-emphasized: rgba(0,0,0,0.18);
-  --color-overlay: rgba(0,0,0,0.5);
-  --color-overlay-hover: rgba(0,0,0,0.05);
-  --color-overlay-pressed: rgba(0,0,0,0.10);
+  color-scheme: light !important;
+  --color-text-primary: #000000 !important;
+  --color-text-secondary: #474747 !important;
+  --color-text-disabled: #919191 !important;
+  --color-text-accent: #1b1b1b !important;
+  --color-icon-primary: #000000 !important;
+  --color-icon-accent: #1b1b1b !important;
+  --color-background-body: #f1f1f1 !important;
+  --color-background-surface: #ffffff !important;
+  --color-background-muted: #f1f1f1 !important;
+  --color-background-card: #ffffff !important;
+  --color-accent: #1b1b1b !important;
+  --color-accent-muted: #f1f1f1 !important;
+  --color-on-accent: #ffffff !important;
+  --color-border: rgba(0,0,0,0.08) !important;
+  --color-border-emphasized: rgba(0,0,0,0.18) !important;
+  /* Astryx internal SideNavItem tokens */
+  --_item-label-color: #000000;
+  --_item-description-color: #474747;
 }
 [data-astryx-theme="neutral"].dark-mode {
-  color-scheme: dark;
-  --color-text-primary: #ffffff;
-  --color-text-secondary: #9e9e9e;
-  --color-text-disabled: #525252;
-  --color-text-accent: #f1f1f1;
-  --color-icon-primary: #ffffff;
-  --color-icon-accent: #f1f1f1;
-  --color-background-body: #1b1b1b;
-  --color-background-surface: #262626;
-  --color-background-muted: #1b1b1b;
-  --color-background-card: #1b1b1b;
-  --color-accent: #f1f1f1;
-  --color-accent-muted: #262626;
-  --color-on-accent: #111111;
-  --color-border: rgba(255,255,255,0.10);
-  --color-border-emphasized: rgba(255,255,255,0.20);
-  --color-overlay: rgba(0,0,0,0.8);
-  --color-overlay-hover: rgba(255,255,255,0.05);
-  --color-overlay-pressed: rgba(255,255,255,0.10);
+  color-scheme: dark !important;
+  --color-text-primary: #ffffff !important;
+  --color-text-secondary: #9e9e9e !important;
+  --color-text-disabled: #525252 !important;
+  --color-text-accent: #f1f1f1 !important;
+  --color-icon-primary: #ffffff !important;
+  --color-icon-accent: #f1f1f1 !important;
+  --color-background-body: #1b1b1b !important;
+  --color-background-surface: #262626 !important;
+  --color-background-muted: #1b1b1b !important;
+  --color-background-card: #1b1b1b !important;
+  --color-accent: #f1f1f1 !important;
+  --color-accent-muted: #262626 !important;
+  --color-on-accent: #111111 !important;
+  --color-border: rgba(255,255,255,0.10) !important;
+  --color-border-emphasized: rgba(255,255,255,0.20) !important;
+  --_item-label-color: #ffffff;
+  --_item-description-color: #9e9e9e;
 }
 
 html, body, #root {
