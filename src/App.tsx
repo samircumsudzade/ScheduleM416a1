@@ -640,11 +640,11 @@ function MobileBottomNav({
         {(["ust", "alt"] as WeekFilter[]).map(w => (
           <button
             key={w}
-            className={`fnav__btn${tab === w ? " fnav__btn--active" : ""}`}
+            className={`fnav__btn fnav__btn--week${tab === w ? " fnav__btn--active" : ""}`}
             onClick={() => onTabChange(w)}
             aria-pressed={tab === w}
           >
-            <span className="fnav__label">{w === "ust" ? "Üst" : "Alt"}</span>
+            <span className="fnav__label fnav__label--week">{w === "ust" ? "Üst həftə" : "Alt həftə"}</span>
             {cw === w && <span className="fnav__dot" />}
           </button>
         ))}
@@ -654,7 +654,7 @@ function MobileBottomNav({
 
         {/* Section 2 — view + dark mode */}
         <button
-          className={`fnav__btn fnav__btn--icon${view === "cal" ? " fnav__btn--active" : ""}`}
+          className="fnav__btn fnav__btn--icon"
           onClick={() => onViewChange(view === "list" ? "cal" : "list")}
           aria-label={view === "list" ? "Cədvəl görünüşü" : "Siyahı görünüşü"}
         >

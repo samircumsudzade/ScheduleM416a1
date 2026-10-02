@@ -162,10 +162,17 @@ body {
 .fnav__btn--icon { padding: 10px 14px; }
 
 .fnav__label {
-  font-size: 15px;
-  font-weight: 600;
+  font-size: 14px;
+  font-weight: 500;
   letter-spacing: -0.01em;
   line-height: 1;
+}
+.fnav__label--week {
+  font-size: 16px;
+  font-weight: 700;
+}
+.fnav__btn--week {
+  padding: 11px 20px;
 }
 
 .fnav__dot {
