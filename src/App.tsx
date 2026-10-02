@@ -210,7 +210,7 @@ function Countdown({ startMin, endMin, isNow }: { startMin: number; endMin: numb
           </span>
           <span className="text-[11px] font-medium" style={{ color: "var(--ink-3)" }}>{remStr} qalır</span>
         </div>
-        <div className="h-1.5 rounded-full overflow-hidden" style={{ background: "rgba(0,0,0,0.07)" }}>
+        <div className="h-1.5 rounded-full overflow-hidden" style={{ background: "var(--color-neutral)" }}>
           <div
             className="h-full rounded-full progress-stripe"
             style={{ width: `${pct}%`, background: "var(--green)", transition: "width 1s ease" }}
@@ -278,7 +278,7 @@ function NextClassBanner({ lessons }: { lessons: Lesson[] }) {
           </span>
           <span
             className="text-[12px] font-semibold px-2 py-0.5 rounded-md"
-            style={{ background: "rgba(0,0,0,0.07)", color: "var(--ink-2)", fontFamily: "var(--font-mono)" }}
+            style={{ background: "var(--color-neutral)", color: "var(--ink-2)", fontFamily: "var(--font-mono)" }}
           >
             {lesson.room}
           </span>
@@ -360,7 +360,7 @@ function DetailSheet({ lesson, onClose }: { lesson: Lesson | null; onClose: () =
           <div>
             {/* Handle */}
             <div className="flex justify-center pt-3 pb-1">
-              <div className="w-10 h-1 rounded-full" style={{ background: "rgba(0,0,0,0.12)" }} />
+              <div className="w-10 h-1 rounded-full" style={{ background: "var(--color-border-emphasized)" }} />
             </div>
 
             {/* Header */}
@@ -370,7 +370,7 @@ function DetailSheet({ lesson, onClose }: { lesson: Lesson | null; onClose: () =
                   <TypeBadge type={l.type} />
                   <WeekPill week={l.week} />
                   {l.week === "her" && (
-                    <span className="text-[10px] font-semibold px-1.5 py-0.5 rounded" style={{ background: "rgba(0,0,0,0.06)", color: "var(--ink-3)" }}>
+                    <span className="text-[10px] font-semibold px-1.5 py-0.5 rounded" style={{ background: "var(--color-neutral)", color: "var(--ink-3)" }}>
                       Hər həftə
                     </span>
                   )}
@@ -378,7 +378,7 @@ function DetailSheet({ lesson, onClose }: { lesson: Lesson | null; onClose: () =
                 <button
                   onClick={onClose}
                   className="w-7 h-7 rounded-full flex items-center justify-center flex-none"
-                  style={{ background: "rgba(0,0,0,0.07)", color: "var(--ink-2)" }}
+                  style={{ background: "var(--color-neutral)", color: "var(--ink-2)" }}
                   aria-label="Bağla"
                 >
                   <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round">
@@ -667,7 +667,7 @@ function CalendarView({ lessons, tab, onEventTap }: { lessons: Lesson[]; tab: We
                   <div
                     key={`h${m}`}
                     className="absolute left-0 right-0 pointer-events-none"
-                    style={{ top: (half - CAL_START) * pxPerMin, borderTop: "1px dashed rgba(0,0,0,0.04)" }}
+                    style={{ top: (half - CAL_START) * pxPerMin, borderTop: "1px dashed var(--color-border)" }}
                   />
                 );
               })}
@@ -844,7 +844,7 @@ function Sidebar({ activeTab, setActiveTab }: { activeTab: WeekFilter; setActive
   return (
     <aside
       className="desktop-only fixed top-0 left-0 bottom-0 w-[220px] flex flex-col z-30"
-      style={{ background: "rgba(242,242,244,0.93)", backdropFilter: "blur(24px)", borderRight: "1px solid var(--rule-strong)" }}
+      style={{ background: "rgba(255,255,255,0.92)", backdropFilter: "blur(24px)", borderRight: "1px solid var(--rule-strong)" }}
     >
       <div className="flex-1 overflow-y-auto px-3 pt-14 pb-6">
         {/* Brand */}
@@ -998,7 +998,7 @@ export default function App() {
         <header
           className="mobile-only flex-none sticky top-0 z-30"
           style={{
-            background: "rgba(242,242,244,0.94)",
+            background: "rgba(255,255,255,0.92)",
             backdropFilter: "blur(24px)",
             borderBottom: "1px solid var(--rule-strong)",
           }}

@@ -1,62 +1,159 @@
 @import 'tailwindcss';
 
-/* ── Design tokens ─────────────────────────────────────────────── */
+/* ── Astryx Design System Tokens ───────────────────────────────── */
 :root {
-  --bg:            #f2f2f4;
-  --surface:       #ffffff;
-  --surface-2:     #f7f7f8;
-  --blue:          #0071e3;
-  --blue-dim:      rgba(0,113,227,0.10);
-  --green:         #1d8348;
-  --green-dim:     rgba(29,131,72,0.10);
-  --amber:         #b45309;
-  --amber-dim:     rgba(180,83,9,0.09);
-  --violet:        #5b21b6;
-  --violet-dim:    rgba(91,33,182,0.09);
-  --red:           #dc2626;
-  --ink:           #111112;
-  --ink-2:         #48484a;
-  --ink-3:         #8a8a8e;
-  --ink-4:         #c4c4c6;
-  --rule:          rgba(0,0,0,0.07);
-  --rule-strong:   rgba(0,0,0,0.11);
-  --shadow-sm:     0 1px 3px rgba(0,0,0,0.07), 0 1px 2px rgba(0,0,0,0.05);
-  --shadow-md:     0 4px 16px rgba(0,0,0,0.09), 0 1px 4px rgba(0,0,0,0.06);
-  --r-card:        10px;
-  --r-pill:        999px;
-  --r-sm:          6px;
-  --font-mono:     ui-monospace, "SF Mono", Menlo, monospace;
+  /* Color — Astryx neutral theme (light) */
+  --color-accent:                #0064E0;
+  --color-accent-muted:          rgba(0, 130, 251, 0.20);
+  --color-on-accent:             #FFFFFF;
+  --color-background-body:       #F1F4F7;
+  --color-background-surface:    #FFFFFF;
+  --color-background-card:       #FFFFFF;
+  --color-background-popover:    #FFFFFF;
+  --color-background-muted:      rgba(5, 54, 89, 0.047);
+  --color-background-inverted:   #0A1317;
+  --color-text-primary:          #0A1317;
+  --color-text-secondary:        #4E606F;
+  --color-text-disabled:         #A4B0BC;
+  --color-text-accent:           #0064E0;
+  --color-border:                rgba(5, 54, 89, 0.098);
+  --color-border-emphasized:     #CCD3DB;
+  --color-overlay:               rgba(1, 18, 40, 0.40);
+  --color-overlay-hover:         rgba(5, 54, 89, 0.047);
+  --color-overlay-pressed:       rgba(5, 54, 89, 0.098);
+  --color-shadow:                rgba(5, 54, 89, 0.10);
+  --color-neutral:               rgba(5, 54, 89, 0.10);
+  --color-tint-hover:            black;
+
+  /* Semantic */
+  --color-success:               #0D8626;
+  --color-success-muted:         rgba(11, 153, 31, 0.20);
+  --color-on-success:            #FFFFFF;
+  --color-error:                 #E3193B;
+  --color-error-muted:           rgba(227, 25, 59, 0.20);
+  --color-on-error:              #FFFFFF;
+  --color-warning:               #E9AF08;
+  --color-warning-muted:         rgba(226, 164, 0, 0.20);
+  --color-on-warning:            #0A1317;
+
+  /* Purple/Violet category */
+  --color-background-purple:     rgba(121, 82, 255, 0.20);
+  --color-text-purple:           #3E0697;
+  --color-border-purple:         #9081FF;
+
+  /* Typography */
+  --font-family-body:    -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  --font-family-heading: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  --font-family-code:    "SF Mono", Monaco, Consolas, monospace;
+
+  /* Font sizes */
+  --font-size-xs:   0.625rem;
+  --font-size-sm:   0.75rem;
+  --font-size-base: 0.875rem;
+  --font-size-lg:   1.0625rem;
+  --font-size-xl:   1.25rem;
+  --font-size-2xl:  1.5rem;
+
+  /* Font weights */
+  --font-weight-normal:   400;
+  --font-weight-medium:   500;
+  --font-weight-semibold: 600;
+  --font-weight-bold:     700;
+
+  /* Border radius */
+  --radius-inner:     4px;
+  --radius-element:   8px;
+  --radius-container: 12px;
+  --radius-page:      28px;
+  --radius-full:      9999px;
+
+  /* Shadows */
+  --shadow-low:  0px 1px 1px rgba(5, 54, 89, 0.10), 0px 2px 8px rgba(5, 54, 89, 0.10);
+  --shadow-med:  0px 1px 2px rgba(5, 54, 89, 0.10), 0px 2px 12px rgba(5, 54, 89, 0.10);
+  --shadow-high: 0px 2px 2px rgba(5, 54, 89, 0.10), 0px 8px 24px rgba(5, 54, 89, 0.12);
+  --shadow-inset-hover:    inset 0px 0px 0px 2px rgba(5, 54, 89, 0.15);
+  --shadow-inset-selected: inset 0px 0px 0px 2px rgba(1, 113, 227, 0.5);
+
+  /* Motion */
+  --duration-fast:   175ms;
+  --duration-medium: 410ms;
+  --ease-standard:   cubic-bezier(0.24, 1, 0.4, 1);
+
+  /* Element sizes */
+  --size-element-sm: 28px;
+  --size-element-md: 32px;
+  --size-element-lg: 36px;
+
+  /* Spacing */
+  --spacing-1: 4px;
+  --spacing-2: 8px;
+  --spacing-3: 12px;
+  --spacing-4: 16px;
+  --spacing-5: 20px;
+  --spacing-6: 24px;
+
+  /* Border */
+  --border-width: 1px;
+
+  /* ── Mapped aliases (used in App.tsx via var()) ── */
+  --bg:           var(--color-background-body);
+  --surface:      var(--color-background-surface);
+  --surface-2:    var(--color-background-muted);
+  --blue:         var(--color-accent);
+  --blue-dim:     var(--color-accent-muted);
+  --green:        var(--color-success);
+  --green-dim:    var(--color-success-muted);
+  --amber:        var(--color-warning);
+  --amber-dim:    var(--color-warning-muted);
+  --violet:       var(--color-border-purple);
+  --violet-dim:   var(--color-background-purple);
+  --red:          var(--color-error);
+  --ink:          var(--color-text-primary);
+  --ink-2:        var(--color-text-secondary);
+  --ink-3:        #7A8D9A;
+  --ink-4:        var(--color-text-disabled);
+  --rule:         var(--color-border);
+  --rule-strong:  var(--color-border-emphasized);
+  --shadow-sm:    var(--shadow-low);
+  --shadow-md:    var(--shadow-high);
+  --r-card:       var(--radius-container);
+  --r-pill:       var(--radius-full);
+  --r-sm:         var(--radius-inner);
+  --font-mono:    var(--font-family-code);
 }
 
 html, body {
-  background: var(--bg);
-  color: var(--ink);
-  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue", Arial, sans-serif;
+  background: var(--color-background-body);
+  color: var(--color-text-primary);
+  font-family: var(--font-family-body);
+  font-size: var(--font-size-base);
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
 
 /* ── Scrollbars ────────────────────────────────────────────────── */
-* { scrollbar-width: thin; scrollbar-color: rgba(0,0,0,0.12) transparent; }
+* { scrollbar-width: thin; scrollbar-color: var(--color-border-emphasized) transparent; }
 *::-webkit-scrollbar { width: 4px; height: 4px; }
 *::-webkit-scrollbar-track { background: transparent; }
-*::-webkit-scrollbar-thumb { background: rgba(0,0,0,0.12); border-radius: 99px; }
+*::-webkit-scrollbar-thumb { background: var(--color-border-emphasized); border-radius: 99px; }
 .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
 .no-scrollbar::-webkit-scrollbar { display: none; }
 
 /* ── Lesson card ───────────────────────────────────────────────── */
 .lesson-card {
-  background: var(--surface);
-  border: 1px solid var(--rule);
-  border-radius: var(--r-card);
-  box-shadow: var(--shadow-sm);
+  background: var(--color-background-card);
+  border: var(--border-width) solid var(--color-border-emphasized);
+  border-radius: var(--radius-container);
+  box-shadow: var(--shadow-low);
   cursor: pointer;
-  transition: box-shadow 0.18s ease, transform 0.15s ease;
+  transition:
+    box-shadow var(--duration-fast) var(--ease-standard),
+    transform var(--duration-fast) var(--ease-standard);
   overflow: hidden;
   position: relative;
 }
 .lesson-card:hover {
-  box-shadow: var(--shadow-md);
+  box-shadow: var(--shadow-high);
   transform: translateY(-1px);
 }
 .lesson-card:active { transform: scale(0.99); }
@@ -68,43 +165,43 @@ html, body {
 
 /* ── Segmented control ─────────────────────────────────────────── */
 .seg-wrap {
-  background: rgba(0,0,0,0.055);
-  border-radius: 9px;
-  padding: 3px;
+  background: var(--color-neutral);
+  border-radius: var(--radius-element);
+  padding: var(--spacing-1);
   display: inline-flex;
 }
 .seg-btn {
-  font-size: 13px;
-  font-weight: 500;
-  color: var(--ink-2);
-  border-radius: 7px;
-  padding: 6px 14px;
-  transition: all 0.18s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-medium);
+  color: var(--color-text-secondary);
+  border-radius: var(--radius-inner);
+  padding: 5px 12px;
+  transition: all var(--duration-fast) var(--ease-standard);
   white-space: nowrap;
 }
 .seg-btn.active {
-  background: var(--surface);
-  color: var(--ink);
-  font-weight: 600;
-  box-shadow: 0 1px 3px rgba(0,0,0,0.10), 0 0 0 0.5px rgba(0,0,0,0.06);
+  background: var(--color-background-surface);
+  color: var(--color-text-primary);
+  font-weight: var(--font-weight-semibold);
+  box-shadow: var(--shadow-low);
 }
 .seg-icon {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  padding: 7px 11px;
+  padding: 6px 10px;
 }
-.seg-icon.active { color: var(--blue); }
+.seg-icon.active { color: var(--color-accent); }
 
 /* ── Bottom sheet ──────────────────────────────────────────────── */
 .sheet-overlay {
   position: fixed;
   inset: 0;
-  background: rgba(0,0,0,0.35);
+  background: var(--color-overlay);
   backdrop-filter: blur(4px);
   z-index: 60;
   opacity: 0;
-  transition: opacity 0.25s ease;
+  transition: opacity var(--duration-fast) var(--ease-standard);
   pointer-events: none;
 }
 .sheet-overlay.open { opacity: 1; pointer-events: auto; }
@@ -113,18 +210,17 @@ html, body {
   position: fixed;
   left: 0; right: 0; bottom: 0;
   z-index: 61;
-  background: var(--surface);
-  border-radius: 20px 20px 0 0;
+  background: var(--color-background-card);
+  border-radius: var(--radius-page) var(--radius-page) 0 0;
   padding: 0 0 env(safe-area-inset-bottom, 16px);
-  box-shadow: 0 -4px 32px rgba(0,0,0,0.14);
+  box-shadow: var(--shadow-high);
   transform: translateY(100%);
-  transition: transform 0.32s cubic-bezier(0.32, 0.72, 0, 1);
+  transition: transform var(--duration-medium) var(--ease-standard);
   max-height: 80dvh;
   overflow-y: auto;
 }
 .sheet-panel.open { transform: translateY(0); }
 
-/* Desktop: sheet becomes a centered modal */
 @media (min-width: 768px) {
   .sheet-panel {
     left: 50%;
@@ -133,10 +229,12 @@ html, body {
     top: 50%;
     width: 480px;
     max-height: 72dvh;
-    border-radius: 16px;
+    border-radius: var(--radius-container);
     transform: translate(-50%, -48%) scale(0.96);
     opacity: 0;
-    transition: transform 0.26s cubic-bezier(0.32, 0.72, 0, 1), opacity 0.22s ease;
+    transition:
+      transform var(--duration-medium) var(--ease-standard),
+      opacity var(--duration-fast) var(--ease-standard);
   }
   .sheet-panel.open {
     transform: translate(-50%, -50%) scale(1);
@@ -147,7 +245,6 @@ html, body {
 /* ── Calendar ──────────────────────────────────────────────────── */
 .cal-grid {
   display: grid;
-  /* mobile: 4 class-day columns (Tue–Fri), fills screen without horizontal scroll */
   grid-template-columns: 40px repeat(4, minmax(0, 1fr));
 }
 @media (min-width: 768px) {
@@ -158,51 +255,62 @@ html, body {
 .cal-colhead {
   position: sticky;
   top: 0; z-index: 30;
-  border-left: 1px solid var(--rule);
-  border-bottom: 1px solid var(--rule-strong);
-  background: rgba(255,255,255,0.93);
+  border-left: var(--border-width) solid var(--color-border);
+  border-bottom: var(--border-width) solid var(--color-border-emphasized);
+  background: rgba(255, 255, 255, 0.92);
   backdrop-filter: blur(16px);
 }
 .cal-corner {
   position: sticky; top: 0; left: 0; z-index: 40;
-  border-bottom: 1px solid var(--rule-strong);
-  background: rgba(255,255,255,0.95);
+  border-bottom: var(--border-width) solid var(--color-border-emphasized);
+  background: rgba(255, 255, 255, 0.96);
   backdrop-filter: blur(16px);
 }
 .cal-gutter {
   position: sticky;
   left: 0; z-index: 25;
-  background: var(--surface);
-  border-right: 1px solid var(--rule);
+  background: var(--color-background-surface);
+  border-right: var(--border-width) solid var(--color-border);
 }
-.cal-col { border-left: 1px solid var(--rule); }
+.cal-col { border-left: var(--border-width) solid var(--color-border); }
 
 .cal-event {
   position: absolute;
-  border-radius: 7px;
+  border-radius: var(--radius-element);
   overflow: hidden;
   cursor: pointer;
-  transition: filter 0.15s ease, transform 0.15s ease;
+  transition:
+    filter var(--duration-fast) var(--ease-standard),
+    transform var(--duration-fast) var(--ease-standard);
 }
-.cal-event:hover { filter: brightness(0.95); transform: scale(1.015); }
+.cal-event:hover { filter: brightness(0.96); transform: scale(1.015); }
 .cal-event:active { transform: scale(0.99); }
 
 /* ── Sidebar ───────────────────────────────────────────────────── */
 .side-item {
   display: flex;
   align-items: center;
-  gap: 10px;
-  padding: 9px 13px;
-  border-radius: 8px;
-  font-size: 14px;
-  font-weight: 500;
-  color: var(--ink-2);
+  gap: var(--spacing-3);
+  padding: 8px var(--spacing-3);
+  border-radius: var(--radius-element);
+  font-size: var(--font-size-base);
+  font-weight: var(--font-weight-medium);
+  color: var(--color-text-secondary);
   width: 100%;
   text-align: left;
-  transition: background 0.13s, color 0.13s;
+  transition:
+    background var(--duration-fast) var(--ease-standard),
+    color var(--duration-fast) var(--ease-standard);
 }
-.side-item:hover { background: rgba(0,0,0,0.05); color: var(--ink); }
-.side-item.active { background: var(--blue-dim); color: var(--blue); font-weight: 600; }
+.side-item:hover {
+  background: var(--color-overlay-hover);
+  color: var(--color-text-primary);
+}
+.side-item.active {
+  background: var(--color-accent-muted);
+  color: var(--color-accent);
+  font-weight: var(--font-weight-semibold);
+}
 
 /* ── Layout ────────────────────────────────────────────────────── */
 @media (min-width: 768px) {
@@ -216,10 +324,10 @@ html, body {
 
 /* ── Animations ────────────────────────────────────────────────── */
 @keyframes fadeUp {
-  from { opacity: 0; transform: translateY(8px); }
+  from { opacity: 0; transform: translateY(var(--spacing-2)); }
   to   { opacity: 1; transform: translateY(0); }
 }
-.fade-up { animation: fadeUp 0.28s ease both; }
+.fade-up { animation: fadeUp var(--duration-fast) var(--ease-standard) both; }
 
 @keyframes pulseDot {
   0%, 100% { opacity: 1; transform: scale(1); }
@@ -236,8 +344,8 @@ html, body {
     -45deg,
     transparent,
     transparent 6px,
-    rgba(255,255,255,0.18) 6px,
-    rgba(255,255,255,0.18) 12px
+    rgba(255, 255, 255, 0.18) 6px,
+    rgba(255, 255, 255, 0.18) 12px
   );
   background-size: 28px 28px;
   animation: progressStripe 1.2s linear infinite;
