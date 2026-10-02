@@ -148,41 +148,6 @@ function weekLabel(week: LessonWeek): string {
   return week === "ust" ? "Üst həftə" : "Alt həftə";
 }
 
-// ── Calendar helpers ───────────────────────────────────────────────────
-const SLOT_H   = 64;
-const CAL_START = 18;
-const CAL_END   = 22;
-const HOURS = Array.from({ length: CAL_END - CAL_START + 1 }, (_, i) => CAL_START + i);
-
-const DAY_META_ALL = [
-  { name: "Bazar ertəsi",    short: "B.e" },
-  { name: "Çərşənbə axşamı", short: "Ç.a" },
-  { name: "Çərşənbə",        short: "Çər" },
-  { name: "Cümə axşamı",     short: "C.a" },
-  { name: "Cümə",            short: "Cüm" },
-  { name: "Şənbə",           short: "Şən" },
-  { name: "Bazar",           short: "Baz" },
-];
-const DAY_META_MOBILE = DAY_META_ALL.slice(1, 5);
-
-interface Placed { lesson: Lesson; col: number; cols: number; top: number; height: number; }
-
-function layoutDay(lessons: Lesson[]): Placed[] {
-  const parsed = lessons.map(l => {
-    const { start, end } = parseRange(l.time);
-    return { lesson: l, start: start / 60, end: end / 60 };
-  }).sort((a, b) => a.start - b.start);
-  const placed: Placed[] = [];
-  const colEnds: number[][] = [];
-  for (const ev of parsed) {
-    let col = 0;
-    while (colEnds[col] && colEnds[col].some(e => e > ev.start)) col++;
-    (colEnds[col] ??= []).push(ev.end);
-    placed.push({ lesson: ev.lesson, col, cols: 0, top: (ev.start - CAL_START) * SLOT_H, height: (ev.end - ev.start) * SLOT_H });
-  }
-  const totalCols = colEnds.length || 1;
-  return placed.map(p => ({ ...p, cols: totalCols }));
-}
 
 // ── Lesson detail content ──────────────────────────────────────────────
 function LessonDetail({ lesson }: { lesson: Lesson }) {
@@ -405,72 +370,6 @@ function ListView({ tab, onOpen }: { tab: WeekFilter; onOpen: (l: Lesson) => voi
   );
 }
 
-// ── Calendar view ──────────────────────────────────────────────────────
-function CalendarView({ tab, onOpen, isMobile }: { tab: WeekFilter; onOpen: (l: Lesson) => void; isMobile?: boolean }) {
-  const days = isMobile ? DAY_META_MOBILE : DAY_META_ALL;
-  const lessons = filterLessons(LESSONS, tab);
-  const totalPx = (CAL_END - CAL_START + 1) * SLOT_H;
-
-  const eventColors: Record<LessonType, { bg: string; border: string; text: string }> = {
-    Mühazirə: { bg: "var(--color-background-blue)", border: "var(--color-border-blue)", text: "var(--color-text-blue)" },
-    Seminar:  { bg: "var(--color-background-green)", border: "var(--color-border-green)", text: "var(--color-text-green)" },
-  };
-
-  return (
-    <div className="cal-wrap">
-      <div className="cal-grid" style={{ minWidth: isMobile ? 320 : 620 }}>
-        {/* Header */}
-        <div className="cal-corner" style={{ padding: "var(--spacing-2) 0" }} />
-        {days.map(d => (
-          <div key={d.name} className="cal-colhead">
-            <Text type="supporting" style={{ fontWeight: "var(--font-weight-semibold)", fontSize: "var(--font-size-xs)", letterSpacing: "0.07em", textTransform: "uppercase" }}>
-              {d.short}
-            </Text>
-          </div>
-        ))}
-
-        {/* Time gutter */}
-        <div style={{ gridColumn: 1, gridRow: 2, position: "relative", height: totalPx }}>
-          {HOURS.map(h => (
-            <div key={h} className="cal-gutter" style={{ position: "absolute", top: (h - CAL_START) * SLOT_H, left: 0, right: 0, height: SLOT_H, display: "flex", alignItems: "flex-start", paddingTop: "var(--spacing-1)" }}>
-              <span style={{ fontSize: "var(--font-size-xs)", color: "var(--color-text-disabled)", width: "100%", textAlign: "right", paddingRight: "var(--spacing-2)" }}>{h}:00</span>
-            </div>
-          ))}
-        </div>
-
-        {/* Day columns */}
-        {days.map((d, di) => {
-          const placed = layoutDay(lessons.filter(l => l.day === d.name));
-          return (
-            <div key={d.name} className="cal-col" style={{ gridColumn: di + 2, gridRow: 2, position: "relative", height: totalPx }}>
-              {HOURS.map(h => (
-                <div key={h} style={{ position: "absolute", top: (h - CAL_START) * SLOT_H, left: 0, right: 0, height: SLOT_H, borderBottom: "1px solid var(--color-border)" }} />
-              ))}
-              {placed.map((p, i) => {
-                const c = eventColors[p.lesson.type];
-                const w = 100 / p.cols;
-                return (
-                  <div key={i} className="cal-event" onClick={() => onOpen(p.lesson)} style={{
-                    top: p.top, height: p.height - 2,
-                    left: `${p.col * w + 1}%`, width: `calc(${w}% - 3px)`,
-                    background: c.bg,
-                    border: `1px solid ${c.border}`,
-                    padding: "var(--spacing-1) var(--spacing-1-5)",
-                  }}>
-                    <p style={{ fontSize: "var(--font-size-xs)", fontWeight: "var(--font-weight-semibold)", color: c.text, lineHeight: 1.3, overflow: "hidden", display: "-webkit-box", WebkitLineClamp: 2, WebkitBoxOrient: "vertical" }}>
-                      {p.lesson.subject}
-                    </p>
-                    <p style={{ fontSize: "var(--font-size-xs)", color: c.text, opacity: 0.7, marginTop: 2 }}>{p.lesson.time}</p>
-                  </div>
-                );
-              })}
-            </div>
-          );
-        })}
-      </div>
-    </div>
-  );
-}
 
 // ── Detail modal ───────────────────────────────────────────────────────
 function DetailModal({ lesson, onClose, isMobile }: { lesson: Lesson | null; onClose: () => void; isMobile: boolean }) {
@@ -586,21 +485,6 @@ function SideNavContent({ isDark, onToggleDark }: {
 }
 
 // ── SVG icon helpers ───────────────────────────────────────────────────
-function IconList() {
-  return (
-    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
-      <line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/>
-      <circle cx="3" cy="6" r="1.2" fill="currentColor" stroke="none"/><circle cx="3" cy="12" r="1.2" fill="currentColor" stroke="none"/><circle cx="3" cy="18" r="1.2" fill="currentColor" stroke="none"/>
-    </svg>
-  );
-}
-function IconCal() {
-  return (
-    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
-      <rect x="3" y="4" width="18" height="18" rx="2.5"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/>
-    </svg>
-  );
-}
 function IconSun() {
   return (
     <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
@@ -621,18 +505,16 @@ function IconMoon() {
 
 // ── Mobile bottom navigation bar — two floating pills ─────────────────
 function MobileBottomNav({
-  tab, onTabChange, view, onViewChange,
+  tab, onTabChange,
 }: {
   tab: WeekFilter;
   onTabChange: (t: WeekFilter) => void;
-  view: "list" | "cal";
-  onViewChange: (v: "list" | "cal") => void;
 }) {
   const cw = getCurrentWeek();
   return (
     <nav className="fnav" aria-label="Alt naviqasiya">
       <div className="fnav__pill">
-        {/* Section 1 — week selector */}
+        {/* Week selector */}
         {(["ust", "alt"] as WeekFilter[]).map(w => (
           <button
             key={w}
@@ -644,18 +526,6 @@ function MobileBottomNav({
             {cw === w && <span className="fnav__dot" />}
           </button>
         ))}
-
-        {/* Section divider */}
-        <div className="fnav__sep" />
-
-        {/* Section 2 — view + dark mode */}
-        <button
-          className="fnav__btn fnav__btn--icon"
-          onClick={() => onViewChange(view === "list" ? "cal" : "list")}
-          aria-label={view === "list" ? "Cədvəl görünüşü" : "Siyahı görünüşü"}
-        >
-          {view === "list" ? <IconCal /> : <IconList />}
-        </button>
       </div>
     </nav>
   );
@@ -664,7 +534,6 @@ function MobileBottomNav({
 // ── App ────────────────────────────────────────────────────────────────
 export default function App() {
   const [tab, setTab]           = useState<WeekFilter>(getCurrentWeek);
-  const [view, setView]         = useState<"list" | "cal">("list");
   const [selected, setSelected] = useState<Lesson | null>(null);
   const [isDark, setIsDark]     = useState(false);
   const isMobile                = useIsMobile();
@@ -709,21 +578,13 @@ export default function App() {
                   Semestr 1
                 </Text>
               </div>
-              <Badge variant={view === "list" ? "neutral" : "blue"} label={view === "list" ? "Siyahı" : "Cədvəl"} />
             </HStack>
           ) : (
             /* Desktop: full header with view toggle + week tabs */
             <>
-              <HStack gap={4} style={{ alignItems: "center", justifyContent: "space-between", marginBottom: "var(--spacing-3)" }}>
-                <div>
-                  <Text type="large" style={{ display: "block", fontSize: "var(--font-size-xl)", fontWeight: "var(--font-weight-semibold)" }}>Semestr 1</Text>
-                </div>
-                <Button
-                  label={view === "list" ? "Cədvəl" : "Siyahı"}
-                  variant="secondary"
-                  onClick={() => setView(v => v === "list" ? "cal" : "list")}
-                />
-              </HStack>
+              <div style={{ marginBottom: "var(--spacing-3)" }}>
+                <Text type="large" style={{ display: "block", fontSize: "var(--font-size-xl)", fontWeight: "var(--font-weight-semibold)" }}>Semestr 1</Text>
+              </div>
               <TabList value={tab} onChange={v => setTab(v as WeekFilter)} layout="hug">
                 <Tab
                   value="ust"
@@ -741,29 +602,14 @@ export default function App() {
         </div>
 
         {/* ── Scrollable content ── */}
-        <div className={
-          view === "cal"
-            ? "content-scroll content-scroll--cal"
-            : isMobile
-              ? "content-scroll content-scroll--mobile"
-              : "content-scroll"
-        }>
-          {view === "list" ? (
-            <>
-              <NextClassBanner tab={tab} onOpen={handleOpen} />
-              <ListView tab={tab} onOpen={handleOpen} />
-            </>
-          ) : (
-            <CalendarView tab={tab} onOpen={handleOpen} isMobile={isMobile} />
-          )}
+        <div className={isMobile ? "content-scroll content-scroll--mobile" : "content-scroll"}>
+          <NextClassBanner tab={tab} onOpen={handleOpen} />
+          <ListView tab={tab} onOpen={handleOpen} />
         </div>
 
         {/* ── Mobile bottom nav ── */}
         {isMobile && (
-          <MobileBottomNav
-            tab={tab} onTabChange={setTab}
-            view={view} onViewChange={setView}
-          />
+          <MobileBottomNav tab={tab} onTabChange={setTab} />
         )}
 
         {/* ── Detail modal ── */}
