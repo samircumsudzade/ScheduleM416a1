@@ -577,10 +577,7 @@ export default function App() {
       <div className="page-header">
         <HStack gap={4} style={{ alignItems: "center", justifyContent: "space-between", marginBottom: "var(--spacing-3)" }}>
           <div>
-            <Text type="supporting" style={{ display: "block", textTransform: "uppercase", letterSpacing: "0.08em", fontSize: "var(--font-size-xs)", marginBottom: "var(--spacing-0-5)" }}>
-              AZTU · M416a1
-            </Text>
-            <Text type="large" style={{ display: "block", fontSize: "var(--font-size-xl)", fontWeight: "var(--font-weight-semibold)" }}>Dərs Cədvəli</Text>
+            <Text type="large" style={{ display: "block", fontSize: "var(--font-size-xl)", fontWeight: "var(--font-weight-semibold)" }}>Semestr 1</Text>
           </div>
           <Button
             label={view === "list" ? "Cədvəl" : "Siyahı"}
