@@ -560,7 +560,7 @@ export default function App() {
   return (
     <AppShell
       sideNav={sideNavEl}
-      mobileNav={{ content: sideNavEl, hasToggle: true }}
+      mobileNav={{ hasToggle: true }}
       style={{ height: "100dvh" }}
     >
       <div className="app-content-column">
