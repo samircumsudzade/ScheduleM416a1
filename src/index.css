@@ -2,91 +2,154 @@
 @import 'tailwindcss';
 
 /* ══════════════════════════════════════════════════════════════════
-   Google Drive Design Language
+   Material Design 3 — Baseline Tokens (Light Scheme)
+   Source: m3.material.io/styles/color/the-color-system/key-colors-tones
    ══════════════════════════════════════════════════════════════════ */
 :root {
-  /* ── Google Brand Colors ── */
-  --g-blue:        #1A73E8;
-  --g-blue-dark:   #1967D2;
-  --g-blue-bg:     #E8F0FE;
-  --g-green:       #188038;
-  --g-green-dark:  #0D652D;
-  --g-green-bg:    #E6F4EA;
-  --g-yellow:      #F29900;
-  --g-yellow-dark: #B06000;
-  --g-yellow-bg:   #FEF7E0;
-  --g-red:         #D93025;
-  --g-red-dark:    #C5221F;
-  --g-red-bg:      #FCE8E6;
+  /* ── Key colors — Green seed ── */
+  --md-primary:                  #386A20;
+  --md-on-primary:               #FFFFFF;
+  --md-primary-container:        #B7F397;
+  --md-on-primary-container:     #062100;
 
-  /* ── Neutral surfaces ── */
-  --g-surface:     #FFFFFF;
-  --g-bg:          #F8F9FA;
-  --g-hover:       #F1F3F4;
-  --g-selected:    #E8F0FE;
-  --g-border:      #DADCE0;
-  --g-divider:     #E8EAED;
+  --md-secondary:                #54634D;
+  --md-on-secondary:             #FFFFFF;
+  --md-secondary-container:      #D7E8CD;
+  --md-on-secondary-container:   #121F0E;
 
-  /* ── Text ── */
-  --g-text:        #202124;
-  --g-text-2:      #3C4043;
-  --g-text-3:      #5F6368;
-  --g-text-4:      #80868B;
+  --md-tertiary:                 #386666;
+  --md-on-tertiary:              #FFFFFF;
+  --md-tertiary-container:       #BCEBEB;
+  --md-on-tertiary-container:    #002020;
 
-  /* ── Google's elevation shadows ── */
-  --g-shadow-1: 0 1px 2px 0 rgba(60,64,67,.30), 0 1px 3px 1px rgba(60,64,67,.15);
-  --g-shadow-2: 0 1px 3px 0 rgba(60,64,67,.30), 0 4px 8px 3px rgba(60,64,67,.15);
-  --g-shadow-dialog: 0 11px 15px -7px rgba(0,0,0,.20), 0 24px 38px 3px rgba(0,0,0,.14), 0 9px 46px 8px rgba(0,0,0,.12);
+  --md-error:                    #B3261E;
+  --md-on-error:                 #FFFFFF;
+  --md-error-container:          #F9DEDC;
+  --md-on-error-container:       #410E0B;
 
-  /* ── Shape ── */
-  --g-radius-sm:   4px;
-  --g-radius-md:   8px;
-  --g-radius-lg:   16px;
-  --g-radius-pill: 100px;
+  /* ── Neutral surfaces — green-neutral toned ── */
+  --md-background:               #FDFDF6;
+  --md-on-background:            #191D17;
+  --md-surface:                  #FDFDF6;
+  --md-on-surface:               #191D17;
+  --md-surface-variant:          #DEE5D8;
+  --md-on-surface-variant:       #424940;
+
+  --md-surface-container-lowest: #FFFFFF;
+  --md-surface-container-low:    #F7FAF0;
+  --md-surface-container:        #F1F4EB;
+  --md-surface-container-high:   #EBF0E5;
+  --md-surface-container-highest:#E5EBE0;
+
+  --md-inverse-surface:          #2E3229;
+  --md-inverse-on-surface:       #EFF2E9;
+  --md-inverse-primary:          #9CD67E;
+
+  /* ── Outlines ── */
+  --md-outline:                  #73796E;
+  --md-outline-variant:          #C3C9BC;
+
+  /* ── Scrim / shadow ── */
+  --md-scrim:                    #000000;
+  --md-shadow:                   #000000;
+  --md-surface-tint:             #386A20;
+
+  /* ── Custom tonal — 4th semantic slot (alt week) ── */
+  --md-custom-teal:              #6D5E0F;
+  --md-custom-teal-container:    #F8DF6B;
+
+  /* ── Elevation overlays (primary tint over surface) ── */
+  --md-elevation-1: rgba(56, 106, 32, 0.05);   /* 1dp  */
+  --md-elevation-2: rgba(56, 106, 32, 0.08);   /* 3dp  */
+  --md-elevation-3: rgba(56, 106, 32, 0.11);   /* 6dp  */
+
+  /* ── Shape tokens ── */
+  --md-shape-extra-small:  4px;
+  --md-shape-small:        8px;
+  --md-shape-medium:       12px;
+  --md-shape-large:        16px;
+  --md-shape-extra-large:  28px;
+  --md-shape-full:         9999px;
+
+  /* ── Typography — Roboto ── */
+  --md-font-plain:         'Roboto', sans-serif;
+  --md-font-brand:         'Roboto', sans-serif;
+  --md-font-mono:          'Roboto Mono', 'SF Mono', monospace;
 
   /* ── Motion ── */
-  --g-ease:        cubic-bezier(0.4, 0.0, 0.2, 1);
-  --g-ease-out:    cubic-bezier(0.0, 0.0, 0.2, 1);
-  --g-dur:         200ms;
-  --g-dur-lg:      300ms;
+  --md-ease-standard:           cubic-bezier(0.2, 0.0, 0, 1.0);
+  --md-ease-emphasized:         cubic-bezier(0.2, 0.0, 0, 1.0);
+  --md-ease-emphasized-decel:   cubic-bezier(0.05, 0.7, 0.1, 1.0);
+  --md-ease-emphasized-accel:   cubic-bezier(0.3, 0.0, 0.8, 0.15);
+  --md-duration-short2: 100ms;
+  --md-duration-short3: 150ms;
+  --md-duration-short4: 200ms;
+  --md-duration-medium1: 250ms;
+  --md-duration-medium2: 300ms;
+  --md-duration-medium3: 350ms;
+  --md-duration-medium4: 400ms;
+  --md-duration-long1:  450ms;
 
-  /* ── Alias map — keeps App.tsx var() calls intact ── */
-  --blue:       var(--g-blue-dark);
-  --blue-dim:   var(--g-blue-bg);
-  --green:      var(--g-green-dark);
-  --green-dim:  var(--g-green-bg);
-  --amber:      var(--g-yellow-dark);
-  --amber-dim:  var(--g-yellow-bg);
-  --violet:     var(--g-red-dark);
-  --violet-dim: var(--g-red-bg);
-  --red:        var(--g-red);
+  /* ── Elevation shadows ── */
+  --md-shadow-1: 0px 1px 2px rgba(0,0,0,0.30), 0px 1px 3px 1px rgba(0,0,0,0.15);
+  --md-shadow-2: 0px 1px 2px rgba(0,0,0,0.30), 0px 2px 6px 2px rgba(0,0,0,0.15);
+  --md-shadow-3: 0px 4px 8px 3px rgba(0,0,0,0.15), 0px 1px 3px rgba(0,0,0,0.30);
+  --md-shadow-4: 0px 6px 10px 4px rgba(0,0,0,0.15), 0px 2px 3px rgba(0,0,0,0.30);
 
-  --ink:        var(--g-text);
-  --ink-2:      var(--g-text-2);
-  --ink-3:      var(--g-text-3);
-  --ink-4:      var(--g-text-4);
+  /* ══ Alias map — keeps App.tsx var() calls working ══ */
 
-  --bg:         var(--g-bg);
-  --surface:    var(--g-surface);
-  --surface-2:  var(--g-hover);
+  /* Lecture (Mühazirə) → primary purple */
+  --blue:        var(--md-primary);
+  --blue-dim:    var(--md-primary-container);
 
-  --rule:       var(--g-divider);
-  --rule-strong:var(--g-border);
+  /* Seminar → tertiary pink */
+  --green:       var(--md-tertiary);
+  --green-dim:   var(--md-tertiary-container);
 
-  --shadow-sm:  var(--g-shadow-1);
-  --shadow-md:  var(--g-shadow-2);
+  /* Ust week → secondary purple-gray */
+  --amber:       var(--md-secondary);
+  --amber-dim:   var(--md-secondary-container);
 
-  --r-card:     var(--g-radius-md);
-  --r-pill:     var(--g-radius-pill);
-  --r-sm:       var(--g-radius-sm);
+  /* Alt week → custom teal */
+  --violet:      var(--md-custom-teal);
+  --violet-dim:  var(--md-custom-teal-container);
 
-  --font-mono:  'Roboto Mono', 'SF Mono', monospace;
+  /* Status */
+  --red:         var(--md-error);
+
+  /* Text hierarchy */
+  --ink:         var(--md-on-background);
+  --ink-2:       var(--md-on-surface-variant);
+  --ink-3:       var(--md-outline);
+  --ink-4:       var(--md-outline-variant);
+
+  /* Surfaces */
+  --bg:          var(--md-background);
+  --surface:     var(--md-surface-container-lowest);
+  --surface-2:   var(--md-surface-container);
+
+  /* Dividers */
+  --rule:        rgba(195, 201, 188, 0.5);
+  --rule-strong: var(--md-outline-variant);
+
+  /* Shadows */
+  --shadow-sm:   var(--md-shadow-1);
+  --shadow-md:   var(--md-shadow-3);
+
+  /* Radii */
+  --r-card:      var(--md-shape-medium);
+  --r-pill:      var(--md-shape-full);
+  --r-sm:        var(--md-shape-extra-small);
+
+  /* Mono font */
+  --font-mono:   var(--md-font-mono);
 }
 
+/* ── Base ──────────────────────────────────────────────────────── */
 html, body {
-  background: var(--g-bg);
-  color: var(--g-text);
-  font-family: 'Google Sans', Roboto, Arial, sans-serif;
+  background: var(--md-background);
+  color: var(--md-on-background);
+  font-family: var(--md-font-plain);
   font-size: 14px;
   font-weight: 400;
   line-height: 1.4286;
@@ -95,92 +158,120 @@ html, body {
 }
 
 /* ── Scrollbars ────────────────────────────────────────────────── */
-* { scrollbar-width: thin; scrollbar-color: #DADCE0 transparent; }
-*::-webkit-scrollbar { width: 8px; height: 8px; }
+* { scrollbar-width: thin; scrollbar-color: var(--md-outline-variant) transparent; }
+*::-webkit-scrollbar { width: 4px; height: 4px; }
 *::-webkit-scrollbar-track { background: transparent; }
-*::-webkit-scrollbar-thumb {
-  background: #DADCE0;
-  border-radius: 8px;
-  border: 2px solid transparent;
-  background-clip: content-box;
-}
-*::-webkit-scrollbar-thumb:hover { background: #BDC1C6; background-clip: content-box; }
+*::-webkit-scrollbar-thumb { background: var(--md-outline-variant); border-radius: 99px; }
 .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
 .no-scrollbar::-webkit-scrollbar { display: none; }
 
-/* ── Google Drive — Lesson card ────────────────────────────────── */
+/* ── MD3 Elevated Card — lesson card ──────────────────────────── */
 .lesson-card {
-  background: var(--g-surface);
-  border: 1px solid var(--g-border);
-  border-radius: var(--g-radius-md);
-  box-shadow: none;
+  /* MD3 Elevated: surface tinted with primary at 5% */
+  background: color-mix(in srgb, var(--md-primary) 5%, var(--md-surface));
+  border: none;
+  border-radius: var(--md-shape-medium);
+  box-shadow: var(--md-shadow-1);
   cursor: pointer;
   transition:
-    box-shadow var(--g-dur) var(--g-ease),
-    border-color var(--g-dur) var(--g-ease);
+    box-shadow var(--md-duration-medium1) var(--md-ease-standard),
+    background var(--md-duration-short4) var(--md-ease-standard);
   overflow: hidden;
   position: relative;
+  isolation: isolate;
+}
+/* State layer — sits on top of content */
+.lesson-card::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: transparent;
+  pointer-events: none;
+  transition: background var(--md-duration-short3) var(--md-ease-standard);
+  z-index: 1;
 }
 .lesson-card:hover {
-  box-shadow: var(--g-shadow-1);
-  border-color: rgba(60, 64, 67, 0.20);
+  box-shadow: var(--md-shadow-2);
 }
-.lesson-card:active { background: var(--g-hover); }
+.lesson-card:hover::after {
+  background: color-mix(in srgb, var(--md-on-surface) 8%, transparent);
+}
+.lesson-card:active::after {
+  background: color-mix(in srgb, var(--md-on-surface) 12%, transparent);
+}
 .lesson-card .card-accent {
   position: absolute;
   left: 0; top: 0; bottom: 0;
-  width: 3px;
+  width: 4px;
 }
 
-/* ── Google Drive — Segmented toggle ───────────────────────────── */
+/* ── MD3 Segmented Button ──────────────────────────────────────── */
 .seg-wrap {
   background: transparent;
-  border: 1px solid var(--g-border);
-  border-radius: var(--g-radius-pill);
+  border: 1px solid var(--md-outline);
+  border-radius: var(--md-shape-full);
   padding: 0;
   display: inline-flex;
   overflow: hidden;
 }
 .seg-btn {
-  font-family: 'Google Sans', Roboto, Arial, sans-serif;
+  font-family: var(--md-font-plain);
   font-size: 14px;
   font-weight: 500;
-  color: var(--g-text-3);
+  letter-spacing: 0.006em;
+  color: var(--md-on-surface);
   border-radius: 0;
-  padding: 0 18px;
-  height: 36px;
+  padding: 6px 16px;
+  height: 40px;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  transition: background var(--g-dur) var(--g-ease), color var(--g-dur) var(--g-ease);
+  transition:
+    background var(--md-duration-short4) var(--md-ease-standard),
+    color var(--md-duration-short3) var(--md-ease-standard);
   white-space: nowrap;
-  border-right: 1px solid var(--g-border);
-  letter-spacing: 0.01em;
+  position: relative;
+  border-right: 1px solid var(--md-outline);
 }
 .seg-btn:last-child { border-right: none; }
-.seg-btn:hover:not(.active) { background: var(--g-hover); }
-.seg-btn.active {
-  background: var(--g-blue-bg);
-  color: var(--g-blue-dark);
-  font-weight: 600;
+.seg-btn::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: transparent;
+  transition: background var(--md-duration-short4) var(--md-ease-standard);
 }
-.seg-btn.active:hover { background: #D2E3FC; }
+.seg-btn:hover::before {
+  background: color-mix(in srgb, var(--md-on-surface) 8%, transparent);
+}
+.seg-btn.active {
+  background: var(--md-secondary-container);
+  color: var(--md-on-secondary-container);
+  font-weight: 500;
+}
+.seg-btn.active:hover::before {
+  background: color-mix(in srgb, var(--md-on-secondary-container) 8%, transparent);
+}
 .seg-icon {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  padding: 0 10px;
-  height: 36px;
+  padding: 0 12px;
+  height: 40px;
 }
-.seg-icon.active { color: var(--g-blue); }
+.seg-icon.active {
+  color: var(--md-on-secondary-container);
+}
 
-/* ── Google Drive — Dialog / Modal sheet ───────────────────────── */
+/* ── MD3 Modal Bottom Sheet ────────────────────────────────────── */
 .sheet-overlay {
-  position: fixed; inset: 0;
-  background: rgba(32, 33, 36, 0.60);
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.32);
   z-index: 60;
   opacity: 0;
-  transition: opacity var(--g-dur) var(--g-ease);
+  transition: opacity var(--md-duration-medium2) var(--md-ease-standard);
   pointer-events: none;
 }
 .sheet-overlay.open { opacity: 1; pointer-events: auto; }
@@ -189,12 +280,12 @@ html, body {
   position: fixed;
   left: 0; right: 0; bottom: 0;
   z-index: 61;
-  background: var(--g-surface);
-  border-radius: 20px 20px 0 0;
+  background: var(--md-surface-container-low);
+  border-radius: var(--md-shape-extra-large) var(--md-shape-extra-large) 0 0;
   padding: 0 0 env(safe-area-inset-bottom, 16px);
-  box-shadow: var(--g-shadow-dialog);
+  box-shadow: var(--md-shadow-4);
   transform: translateY(100%);
-  transition: transform var(--g-dur-lg) var(--g-ease-out);
+  transition: transform var(--md-duration-medium4) var(--md-ease-emphasized-decel);
   max-height: 80dvh;
   overflow-y: auto;
 }
@@ -202,16 +293,23 @@ html, body {
 
 @media (min-width: 768px) {
   .sheet-panel {
-    left: 50%; right: auto; bottom: auto; top: 50%;
-    width: 480px; max-height: 72dvh;
-    border-radius: var(--g-radius-lg);
-    transform: translate(-50%, -46%) scale(0.97);
+    left: 50%;
+    right: auto;
+    bottom: auto;
+    top: 50%;
+    width: 480px;
+    max-height: 72dvh;
+    border-radius: var(--md-shape-extra-large);
+    transform: translate(-50%, -46%) scale(0.95);
     opacity: 0;
     transition:
-      transform var(--g-dur-lg) var(--g-ease-out),
-      opacity var(--g-dur) var(--g-ease);
+      transform var(--md-duration-medium4) var(--md-ease-emphasized-decel),
+      opacity var(--md-duration-medium1) var(--md-ease-standard);
   }
-  .sheet-panel.open { transform: translate(-50%, -50%) scale(1); opacity: 1; }
+  .sheet-panel.open {
+    transform: translate(-50%, -50%) scale(1);
+    opacity: 1;
+  }
 }
 
 /* ── Calendar ──────────────────────────────────────────────────── */
@@ -220,57 +318,87 @@ html, body {
   grid-template-columns: 40px repeat(4, minmax(0, 1fr));
 }
 @media (min-width: 768px) {
-  .cal-grid { grid-template-columns: 48px repeat(7, minmax(0, 1fr)); }
+  .cal-grid {
+    grid-template-columns: 48px repeat(7, minmax(0, 1fr));
+  }
 }
 .cal-colhead {
-  position: sticky; top: 0; z-index: 30;
-  border-left: 1px solid var(--g-divider);
-  border-bottom: 1px solid var(--g-border);
-  background: rgba(255,255,255,0.95);
-  backdrop-filter: blur(12px);
+  position: sticky;
+  top: 0; z-index: 30;
+  border-left: 1px solid var(--md-outline-variant);
+  border-bottom: 1px solid var(--md-outline-variant);
+  background: color-mix(in srgb, var(--md-surface-container-low) 96%, transparent);
+  backdrop-filter: blur(16px);
 }
 .cal-corner {
   position: sticky; top: 0; left: 0; z-index: 40;
-  border-bottom: 1px solid var(--g-border);
-  background: rgba(255,255,255,0.97);
-  backdrop-filter: blur(12px);
+  border-bottom: 1px solid var(--md-outline-variant);
+  background: color-mix(in srgb, var(--md-surface-container-low) 98%, transparent);
+  backdrop-filter: blur(16px);
 }
 .cal-gutter {
-  position: sticky; left: 0; z-index: 25;
-  background: var(--g-surface);
-  border-right: 1px solid var(--g-divider);
+  position: sticky;
+  left: 0; z-index: 25;
+  background: var(--md-surface-container-low);
+  border-right: 1px solid var(--md-outline-variant);
 }
-.cal-col { border-left: 1px solid var(--g-divider); }
+.cal-col { border-left: 1px solid var(--md-outline-variant); }
+
 .cal-event {
   position: absolute;
-  border-radius: var(--g-radius-sm);
+  border-radius: var(--md-shape-small);
   overflow: hidden;
   cursor: pointer;
-  transition: filter var(--g-dur) var(--g-ease), box-shadow var(--g-dur) var(--g-ease);
+  transition:
+    filter var(--md-duration-short4) var(--md-ease-standard),
+    transform var(--md-duration-short3) var(--md-ease-standard),
+    box-shadow var(--md-duration-short4) var(--md-ease-standard);
 }
-.cal-event:hover { filter: brightness(0.95); box-shadow: var(--g-shadow-1); }
-.cal-event:active { filter: brightness(0.90); }
+.cal-event:hover {
+  filter: brightness(0.96);
+  transform: scale(1.015);
+  box-shadow: var(--md-shadow-2);
+}
+.cal-event:active { transform: scale(0.99); }
 
-/* ── Google Drive — Left navigation ────────────────────────────── */
+/* ── MD3 Navigation Drawer — Sidebar ──────────────────────────── */
 .side-item {
   display: flex;
   align-items: center;
-  gap: 14px;
-  padding: 0 16px;
-  border-radius: var(--g-radius-pill);
-  font-family: 'Google Sans', Roboto, Arial, sans-serif;
+  gap: 12px;
+  padding: 0 24px 0 16px;
+  border-radius: var(--md-shape-full);
+  font-family: var(--md-font-plain);
   font-size: 14px;
   font-weight: 500;
-  color: var(--g-text);
+  letter-spacing: 0.006em;
+  color: var(--md-on-surface-variant);
   width: 100%;
-  height: 40px;
+  height: 56px;
   text-align: left;
-  letter-spacing: 0.01em;
-  transition: background var(--g-dur) var(--g-ease);
+  position: relative;
+  transition:
+    background var(--md-duration-short4) var(--md-ease-standard),
+    color var(--md-duration-short3) var(--md-ease-standard);
 }
-.side-item:hover:not(.active) { background: var(--g-hover); }
-.side-item.active { background: var(--g-blue-bg); color: var(--g-blue-dark); }
-.side-item.active:hover { background: #D2E3FC; }
+.side-item::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: transparent;
+  transition: background var(--md-duration-short4) var(--md-ease-standard);
+}
+.side-item:hover::before {
+  background: color-mix(in srgb, var(--md-on-surface-variant) 8%, transparent);
+}
+.side-item.active {
+  background: var(--md-secondary-container);
+  color: var(--md-on-secondary-container);
+}
+.side-item.active:hover::before {
+  background: color-mix(in srgb, var(--md-on-secondary-container) 8%, transparent);
+}
 
 /* ── Layout ────────────────────────────────────────────────────── */
 @media (min-width: 768px) {
@@ -284,10 +412,12 @@ html, body {
 
 /* ── Animations ────────────────────────────────────────────────── */
 @keyframes fadeUp {
-  from { opacity: 0; transform: translateY(6px); }
+  from { opacity: 0; transform: translateY(8px); }
   to   { opacity: 1; transform: translateY(0); }
 }
-.fade-up { animation: fadeUp 200ms var(--g-ease-out) both; }
+.fade-up {
+  animation: fadeUp var(--md-duration-short4) var(--md-ease-emphasized-decel) both;
+}
 
 @keyframes pulseDot {
   0%, 100% { opacity: 1; transform: scale(1); }
@@ -302,8 +432,10 @@ html, body {
 .progress-stripe {
   background-image: repeating-linear-gradient(
     -45deg,
-    transparent, transparent 6px,
-    rgba(255,255,255,0.22) 6px, rgba(255,255,255,0.22) 12px
+    transparent,
+    transparent 6px,
+    rgba(255, 255, 255, 0.18) 6px,
+    rgba(255, 255, 255, 0.18) 12px
   );
   background-size: 28px 28px;
   animation: progressStripe 1.2s linear infinite;
