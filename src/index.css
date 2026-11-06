@@ -1,79 +1,68 @@
-@import url('https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700&family=Roboto+Mono:wght@400;500&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Roboto+Mono:wght@400;500&display=swap');
 @import 'tailwindcss';
 
-/* ══════════════════════════════════════════════════════════════════
-   Material Design 3 — Baseline Tokens (Light Scheme)
-   Source: m3.material.io/styles/color/the-color-system/key-colors-tones
-   ══════════════════════════════════════════════════════════════════ */
+/* Academic schedule system — clean paper surfaces and classroom colors */
 :root {
-  /* ── Key colors — Green seed ── */
-  --md-primary:                  #386A20;
+  --md-primary:                  #365F78;
   --md-on-primary:               #FFFFFF;
-  --md-primary-container:        #B7F397;
-  --md-on-primary-container:     #062100;
+  --md-primary-container:        #DCEBF1;
+  --md-on-primary-container:     #173946;
 
-  --md-secondary:                #54634D;
+  --md-secondary:                #5C6670;
   --md-on-secondary:             #FFFFFF;
-  --md-secondary-container:      #D7E8CD;
-  --md-on-secondary-container:   #121F0E;
+  --md-secondary-container:      #E9EEF0;
+  --md-on-secondary-container:   #202B31;
 
-  --md-tertiary:                 #386666;
+  --md-tertiary:                 #9A5037;
   --md-on-tertiary:              #FFFFFF;
-  --md-tertiary-container:       #BCEBEB;
-  --md-on-tertiary-container:    #002020;
+  --md-tertiary-container:       #F5E4DC;
+  --md-on-tertiary-container:    #542313;
 
   --md-error:                    #B3261E;
   --md-on-error:                 #FFFFFF;
   --md-error-container:          #F9DEDC;
   --md-on-error-container:       #410E0B;
 
-  /* ── Neutral surfaces — green-neutral toned ── */
-  --md-background:               #FDFDF6;
-  --md-on-background:            #191D17;
-  --md-surface:                  #FDFDF6;
-  --md-on-surface:               #191D17;
-  --md-surface-variant:          #DEE5D8;
-  --md-on-surface-variant:       #424940;
+  --md-background:               #F7F7F3;
+  --md-on-background:            #1D2327;
+  --md-surface:                  #FFFFFF;
+  --md-on-surface:               #1D2327;
+  --md-surface-variant:          #E7EBEC;
+  --md-on-surface-variant:       #5F686D;
 
   --md-surface-container-lowest: #FFFFFF;
-  --md-surface-container-low:    #F7FAF0;
-  --md-surface-container:        #F1F4EB;
-  --md-surface-container-high:   #EBF0E5;
-  --md-surface-container-highest:#E5EBE0;
+  --md-surface-container-low:    #FBFBF8;
+  --md-surface-container:        #F1F3F2;
+  --md-surface-container-high:   #EAEEED;
+  --md-surface-container-highest:#E2E7E7;
 
-  --md-inverse-surface:          #2E3229;
-  --md-inverse-on-surface:       #EFF2E9;
-  --md-inverse-primary:          #9CD67E;
+  --md-inverse-surface:          #273035;
+  --md-inverse-on-surface:       #F4F6F5;
+  --md-inverse-primary:          #A9CDDC;
 
-  /* ── Outlines ── */
-  --md-outline:                  #73796E;
-  --md-outline-variant:          #C3C9BC;
+  --md-outline:                  #778186;
+  --md-outline-variant:          #CCD3D4;
 
-  /* ── Scrim / shadow ── */
   --md-scrim:                    #000000;
   --md-shadow:                   #000000;
-  --md-surface-tint:             #386A20;
+  --md-surface-tint:             #365F78;
 
-  /* ── Custom tonal — 4th semantic slot (alt week) ── */
-  --md-custom-teal:              #6D5E0F;
-  --md-custom-teal-container:    #F8DF6B;
+  --md-custom-teal:              #755A21;
+  --md-custom-teal-container:    #F1E8CB;
 
-  /* ── Elevation overlays (primary tint over surface) ── */
-  --md-elevation-1: rgba(56, 106, 32, 0.05);   /* 1dp  */
-  --md-elevation-2: rgba(56, 106, 32, 0.08);   /* 3dp  */
-  --md-elevation-3: rgba(56, 106, 32, 0.11);   /* 6dp  */
+  --md-elevation-1: rgba(29, 35, 39, 0.03);
+  --md-elevation-2: rgba(29, 35, 39, 0.05);
+  --md-elevation-3: rgba(29, 35, 39, 0.08);
 
-  /* ── Shape tokens ── */
-  --md-shape-extra-small:  4px;
-  --md-shape-small:        8px;
-  --md-shape-medium:       12px;
-  --md-shape-large:        16px;
-  --md-shape-extra-large:  28px;
+  --md-shape-extra-small:  3px;
+  --md-shape-small:        5px;
+  --md-shape-medium:       8px;
+  --md-shape-large:        12px;
+  --md-shape-extra-large:  18px;
   --md-shape-full:         9999px;
 
-  /* ── Typography — Roboto ── */
-  --md-font-plain:         'Roboto', sans-serif;
-  --md-font-brand:         'Roboto', sans-serif;
+  --md-font-plain:         'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --md-font-brand:         'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
   --md-font-mono:          'Roboto Mono', 'SF Mono', monospace;
 
   /* ── Motion ── */
@@ -90,11 +79,10 @@
   --md-duration-medium4: 400ms;
   --md-duration-long1:  450ms;
 
-  /* ── Elevation shadows ── */
-  --md-shadow-1: 0px 1px 2px rgba(0,0,0,0.30), 0px 1px 3px 1px rgba(0,0,0,0.15);
-  --md-shadow-2: 0px 1px 2px rgba(0,0,0,0.30), 0px 2px 6px 2px rgba(0,0,0,0.15);
-  --md-shadow-3: 0px 4px 8px 3px rgba(0,0,0,0.15), 0px 1px 3px rgba(0,0,0,0.30);
-  --md-shadow-4: 0px 6px 10px 4px rgba(0,0,0,0.15), 0px 2px 3px rgba(0,0,0,0.30);
+  --md-shadow-1: 0 1px 2px rgba(29,35,39,0.06);
+  --md-shadow-2: 0 6px 18px rgba(29,35,39,0.08);
+  --md-shadow-3: 0 12px 32px rgba(29,35,39,0.10);
+  --md-shadow-4: 0 20px 48px rgba(29,35,39,0.16);
 
   /* ══ Alias map — keeps App.tsx var() calls working ══ */
 
@@ -129,7 +117,7 @@
   --surface-2:   var(--md-surface-container);
 
   /* Dividers */
-  --rule:        rgba(195, 201, 188, 0.5);
+  --rule:        rgba(204, 211, 212, 0.65);
   --rule-strong: var(--md-outline-variant);
 
   /* Shadows */
@@ -157,6 +145,13 @@ html, body {
   -moz-osx-font-smoothing: grayscale;
 }
 
+body {
+  background-image:
+    linear-gradient(rgba(54, 95, 120, 0.035) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(54, 95, 120, 0.035) 1px, transparent 1px);
+  background-size: 28px 28px;
+}
+
 /* ── Scrollbars ────────────────────────────────────────────────── */
 * { scrollbar-width: thin; scrollbar-color: var(--md-outline-variant) transparent; }
 *::-webkit-scrollbar { width: 4px; height: 4px; }
@@ -167,9 +162,8 @@ html, body {
 
 /* ── MD3 Elevated Card — lesson card ──────────────────────────── */
 .lesson-card {
-  /* MD3 Elevated: surface tinted with primary at 5% */
-  background: color-mix(in srgb, var(--md-primary) 5%, var(--md-surface));
-  border: none;
+  background: var(--md-surface);
+  border: 1px solid var(--md-outline-variant);
   border-radius: var(--md-shape-medium);
   box-shadow: var(--md-shadow-1);
   cursor: pointer;
@@ -193,6 +187,8 @@ html, body {
 }
 .lesson-card:hover {
   box-shadow: var(--md-shadow-2);
+  border-color: var(--md-outline);
+  transform: translateY(-1px);
 }
 .lesson-card:hover::after {
   background: color-mix(in srgb, var(--md-on-surface) 8%, transparent);
@@ -203,14 +199,14 @@ html, body {
 .lesson-card .card-accent {
   position: absolute;
   left: 0; top: 0; bottom: 0;
-  width: 4px;
+  width: 3px;
 }
 
 /* ── MD3 Segmented Button ──────────────────────────────────────── */
 .seg-wrap {
-  background: transparent;
-  border: 1px solid var(--md-outline);
-  border-radius: var(--md-shape-full);
+  background: var(--md-surface);
+  border: 1px solid var(--md-outline-variant);
+  border-radius: var(--md-shape-small);
   padding: 0;
   display: inline-flex;
   overflow: hidden;
@@ -232,7 +228,7 @@ html, body {
     color var(--md-duration-short3) var(--md-ease-standard);
   white-space: nowrap;
   position: relative;
-  border-right: 1px solid var(--md-outline);
+  border-right: 1px solid var(--md-outline-variant);
 }
 .seg-btn:last-child { border-right: none; }
 .seg-btn::before {
@@ -246,9 +242,9 @@ html, body {
   background: color-mix(in srgb, var(--md-on-surface) 8%, transparent);
 }
 .seg-btn.active {
-  background: var(--md-secondary-container);
-  color: var(--md-on-secondary-container);
-  font-weight: 500;
+  background: var(--md-on-surface);
+  color: var(--md-surface);
+  font-weight: 600;
 }
 .seg-btn.active:hover::before {
   background: color-mix(in srgb, var(--md-on-secondary-container) 8%, transparent);
@@ -261,7 +257,7 @@ html, body {
   height: 40px;
 }
 .seg-icon.active {
-  color: var(--md-on-secondary-container);
+  color: var(--md-surface);
 }
 
 /* ── MD3 Modal Bottom Sheet ────────────────────────────────────── */
@@ -280,7 +276,7 @@ html, body {
   position: fixed;
   left: 0; right: 0; bottom: 0;
   z-index: 61;
-  background: var(--md-surface-container-low);
+  background: var(--md-surface);
   border-radius: var(--md-shape-extra-large) var(--md-shape-extra-large) 0 0;
   padding: 0 0 env(safe-area-inset-bottom, 16px);
   box-shadow: var(--md-shadow-4);
@@ -327,26 +323,26 @@ html, body {
   top: 0; z-index: 30;
   border-left: 1px solid var(--md-outline-variant);
   border-bottom: 1px solid var(--md-outline-variant);
-  background: color-mix(in srgb, var(--md-surface-container-low) 96%, transparent);
+  background: color-mix(in srgb, var(--md-surface) 94%, transparent);
   backdrop-filter: blur(16px);
 }
 .cal-corner {
   position: sticky; top: 0; left: 0; z-index: 40;
   border-bottom: 1px solid var(--md-outline-variant);
-  background: color-mix(in srgb, var(--md-surface-container-low) 98%, transparent);
+  background: color-mix(in srgb, var(--md-surface) 96%, transparent);
   backdrop-filter: blur(16px);
 }
 .cal-gutter {
   position: sticky;
   left: 0; z-index: 25;
-  background: var(--md-surface-container-low);
+  background: var(--md-surface);
   border-right: 1px solid var(--md-outline-variant);
 }
 .cal-col { border-left: 1px solid var(--md-outline-variant); }
 
 .cal-event {
   position: absolute;
-  border-radius: var(--md-shape-small);
+  border-radius: var(--md-shape-extra-small);
   overflow: hidden;
   cursor: pointer;
   transition:
@@ -367,7 +363,7 @@ html, body {
   align-items: center;
   gap: 12px;
   padding: 0 24px 0 16px;
-  border-radius: var(--md-shape-full);
+  border-radius: var(--md-shape-small);
   font-family: var(--md-font-plain);
   font-size: 14px;
   font-weight: 500;
@@ -393,8 +389,8 @@ html, body {
   background: color-mix(in srgb, var(--md-on-surface-variant) 8%, transparent);
 }
 .side-item.active {
-  background: var(--md-secondary-container);
-  color: var(--md-on-secondary-container);
+  background: var(--md-on-surface);
+  color: var(--md-surface);
 }
 .side-item.active:hover::before {
   background: color-mix(in srgb, var(--md-on-secondary-container) 8%, transparent);
@@ -439,4 +435,32 @@ html, body {
   );
   background-size: 28px 28px;
   animation: progressStripe 1.2s linear infinite;
+}
+
+/* Paper-like structure keeps the dense schedule calm and easy to scan. */
+.main-area {
+  background-image:
+    linear-gradient(rgba(54, 95, 120, 0.03) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(54, 95, 120, 0.03) 1px, transparent 1px);
+  background-size: 28px 28px;
+}
+
+aside.desktop-only {
+  background: var(--md-surface) !important;
+  border-right-color: var(--md-outline-variant) !important;
+}
+
+header.mobile-only {
+  background: color-mix(in srgb, var(--md-surface) 94%, transparent) !important;
+  border-bottom-color: var(--md-outline-variant) !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
 }
