@@ -560,19 +560,19 @@ function CalendarView({ lessons, tab, clock, onEventTap }: {
             <div
               key={`h-${d.name}`}
               aria-current={isToday ? "date" : undefined}
-              className={`cal-colhead flex flex-col items-center justify-center px-1 ${isToday ? "shadow-[inset_0_-2px_var(--color-atelier-blue)]" : ""}`}
+              className="cal-colhead flex flex-col items-center justify-center gap-0.5 px-1"
             >
               <div className="flex items-center gap-1">
                 <span className={`font-atelier-mono text-xs font-medium uppercase ${isToday ? "text-atelier-ink" : "text-atelier-body"}`}>{d.short}</span>
                 <time
                   dateTime={date.toISOString().slice(0, 10)}
-                  className={`inline-flex items-center justify-center text-sm ${isToday ? "h-5 min-w-6 rounded-full bg-atelier-blue px-1 font-semibold text-atelier-on-blue" : hasClass ? "text-atelier-ink" : "text-atelier-muted"}`}
+                  className={`text-sm ${isToday ? "font-semibold text-atelier-ink" : hasClass ? "text-atelier-ink" : "text-atelier-muted"}`}
                 >{date.getUTCDate()}</time>
                 {hasClass && !isToday && (
                   <span className="size-1 rounded-full flex-none bg-atelier-muted" />
                 )}
               </div>
-              {isToday && <span className="text-xs leading-4 font-semibold text-atelier-glow">Bu gün</span>}
+              {isToday && <span className="rounded-full bg-atelier-blue/10 px-1.5 text-xs leading-4 font-medium text-atelier-active">Bu gün</span>}
             </div>
           );
         })}
@@ -597,7 +597,7 @@ function CalendarView({ lessons, tab, clock, onEventTap }: {
           return (
             <div
               key={d.name}
-              className={`cal-col relative ${isToday ? "bg-atelier-panel ring-1 ring-inset ring-atelier-blue" : ""}`}
+              className={`cal-col relative ${isToday ? "bg-atelier-panel/45" : ""}`}
             >
               {/* Hour grid lines */}
               {hourMarks.map((m) => (
