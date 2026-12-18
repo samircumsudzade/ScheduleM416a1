@@ -330,7 +330,7 @@ function DetailSheet({ lesson, onClose }: { lesson: Lesson | null; onClose: () =
               >
                 <span className="h-1 w-8 rounded-full bg-atelier-muted" />
               </div>
-              <div className="px-4 pb-3 md:pt-2">
+              <div className="mx-auto max-w-6xl px-4 pb-3 md:pt-2">
               <div className="flex items-center justify-between gap-2">
                 <div className="flex items-center gap-2 flex-wrap">
                   <TypeBadge type={l.type} />
@@ -364,7 +364,7 @@ function DetailSheet({ lesson, onClose }: { lesson: Lesson | null; onClose: () =
 
             {/* Detail rows — MD3 List Items */}
             <div className="min-h-0 overflow-y-auto overscroll-contain">
-              <div className="grid grid-cols-2 gap-3 p-4 max-[340px]:grid-cols-1">
+              <div className="mx-auto grid max-w-6xl grid-cols-2 gap-3 p-4 max-[340px]:grid-cols-1 md:grid-cols-3">
               {rows.map((row) => (
                 <div key={row.label} className="flex min-w-0 items-center gap-2">
                   <div
@@ -502,19 +502,19 @@ function CalendarView({ lessons, tab, clock, overlayHeight, onEventTap }: {
   const { monday, isCurrent } = getDisplayWeek(tab, clock.date);
   const span = CAL_END - CAL_START;
 
-  const scrollRef = useRef<HTMLDivElement>(null);
+  const viewportRef = useRef<HTMLDivElement>(null);
   const headerHeight = 40;
   const [gridHeight, setGridHeight] = useState(span * 1.15);
 
   useLayoutEffect(() => {
-    const el = scrollRef.current;
+    const el = viewportRef.current;
     if (!el) return;
-    const measure = () => setGridHeight(Math.max(el.clientHeight - headerHeight, span * 1.15));
+    const measure = () => setGridHeight(Math.max(0, el.clientHeight - headerHeight - overlayHeight));
     measure();
     const ro = new ResizeObserver(measure);
     ro.observe(el);
     return () => ro.disconnect();
-  }, [span, headerHeight]);
+  }, [headerHeight, overlayHeight]);
 
   const pxPerMin = gridHeight / span;
   const hourMarks: number[] = [];
@@ -525,7 +525,7 @@ function CalendarView({ lessons, tab, clock, overlayHeight, onEventTap }: {
   const showNow  = isCurrent && nowMin >= CAL_START && nowMin <= CAL_END;
 
   return (
-    <div ref={scrollRef} className="h-full overflow-auto no-scrollbar" style={{ background: "var(--md-background)", scrollPaddingTop: headerHeight, scrollPaddingBottom: overlayHeight }}>
+    <div ref={viewportRef} className="h-full overflow-clip" style={{ background: "var(--md-background)" }}>
       <div
         className="cal-grid"
         style={{ gridTemplateRows: `${headerHeight}px ${gridHeight}px` }}
@@ -570,7 +570,7 @@ function CalendarView({ lessons, tab, clock, overlayHeight, onEventTap }: {
             <div
               key={m}
               className="absolute right-1 text-xs font-medium font-atelier-mono text-atelier-body select-none"
-              style={{ top: (m - CAL_START) * pxPerMin - 6 }}
+              style={{ top: Math.max(0, Math.min(gridHeight - 16, (m - CAL_START) * pxPerMin - 6)) }}
             >
               {fmtMin(m)}
             </div>
@@ -627,13 +627,13 @@ function CalendarView({ lessons, tab, clock, overlayHeight, onEventTap }: {
                 const gapPx   = 3;
                 const colW    = `calc((100% - ${gapPx * (ev.cols + 1)}px) / ${ev.cols})`;
                 const leftOff = `calc(${gapPx}px + ${ev.col} * (${colW} + ${gapPx}px))`;
-                const h       = Math.max((ev.end - ev.start) * pxPerMin - 4, 44);
+                const h       = Math.max(0, (ev.end - ev.start) * pxPerMin - 4);
                 const tall    = h >= 62;
                 const veryTall = h >= 96;
                 return (
                   <div
                     key={ev.id}
-                    className={`cal-event border p-1 sm:px-2 ${EVENT_TONE[ev.type]}`}
+                    className={`cal-event border px-1 sm:px-2 ${tall ? "py-1" : "flex items-center"} ${EVENT_TONE[ev.type]}`}
                     style={{
                       top: (ev.start - CAL_START) * pxPerMin + 2,
                       height: h,
@@ -692,7 +692,6 @@ function CalendarView({ lessons, tab, clock, overlayHeight, onEventTap }: {
           );
         })}
       </div>
-      {overlayHeight > 0 && <div aria-hidden="true" style={{ height: overlayHeight }} />}
     </div>
   );
 }
