@@ -33,6 +33,7 @@
 
 :root {
   color-scheme: dark;
+  background: var(--color-atelier-panel);
   --md-primary: var(--color-atelier-blue);
   --md-on-primary: var(--color-atelier-on-blue);
   --md-secondary-container: var(--color-atelier-elevated);
@@ -80,6 +81,20 @@ body {
   line-height: 1.4286;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+}
+
+@media (max-width: 767px) {
+  body { background: var(--color-atelier-panel); }
+
+  .mobile-safe-edges::after {
+    content: '';
+    position: absolute;
+    inset: auto 0 0;
+    z-index: 30;
+    height: env(safe-area-inset-bottom, 0px);
+    background: var(--color-atelier-panel);
+    pointer-events: none;
+  }
 }
 
 :focus-visible {

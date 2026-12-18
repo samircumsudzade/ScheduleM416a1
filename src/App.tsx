@@ -188,7 +188,7 @@ function ScheduleDock({ next, weekendWeek, activeTab, minute, onLesson, onWeek, 
   const remaining = next ? next.end - minute : 0;
   const when = next ? (next.isNow ? `${remaining} dəq` : fmtMin(next.start)) : "";
   return (
-    <div ref={dockRef} className="pointer-events-none absolute inset-x-0 bottom-0 z-50 mx-auto w-full max-w-md px-3 pt-2 pb-[max(--spacing(3),env(safe-area-inset-bottom))]">
+    <div ref={dockRef} className="pointer-events-none absolute inset-x-0 bottom-0 z-50 mx-auto w-full max-w-md px-3 pt-2 pb-[calc(--spacing(3)+env(safe-area-inset-bottom,0px))]">
       {next ? (
         <button type="button" aria-label={`${status} · ${when}${next.isNow ? " qalır" : ""} · ${next.lesson.subject} · Otaq: ${next.lesson.room}`} onClick={(event) => {
           event.currentTarget.focus({ preventScroll: true });
@@ -863,13 +863,11 @@ export default function App() {
 
   return (
     <div className="min-h-dvh bg-atelier-canvas">
-      <div className="relative flex h-dvh flex-col overflow-hidden">
+      <div className="mobile-safe-edges relative flex h-dvh flex-col overflow-hidden">
         {/* Mobile header — MD3 Top App Bar (Medium) */}
         <header
-          className="mobile-only flex-none sticky top-0 z-30"
+          className="mobile-only flex-none sticky top-0 z-30 bg-atelier-panel pt-[env(safe-area-inset-top,0px)]"
           style={{
-            background: "color-mix(in srgb, var(--md-surface-container-low) 96%, transparent)",
-            backdropFilter: "blur(20px)",
             borderBottom: "1px solid var(--md-outline-variant)",
           }}
         >
