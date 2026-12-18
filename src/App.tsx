@@ -896,7 +896,6 @@ export default function App() {
         {/* Desktop header */}
         <header className="desktop-only flex w-full flex-none flex-wrap items-center justify-between gap-3 border-b border-atelier-hairline bg-atelier-panel px-5 py-2">
           <div className="flex items-center gap-3">
-            <span aria-hidden="true" className="grid size-8 shrink-0 place-items-center rounded-atelier-control bg-atelier-blue font-atelier-mono text-sm font-medium text-atelier-on-blue">M</span>
             <div>
               <h1 className="text-atelier-compact font-medium text-atelier-ink">Dərs Cədvəli</h1>
               <p className="text-sm text-atelier-body">M416a1 · AZTU</p>
