@@ -51,7 +51,6 @@
   --md-shape-extra-large: var(--radius-atelier-frame);
   --md-font-plain: var(--font-atelier-sans);
   --md-font-mono: var(--font-atelier-mono);
-  --sidebar-width: 11rem;
 
   /* ── Motion ── */
   --md-ease-standard:           cubic-bezier(0.2, 0.0, 0, 1.0);
@@ -261,53 +260,12 @@ body {
 }
 .cal-event:active { transform: scale(0.99); }
 
-/* ── MD3 Navigation Drawer — Sidebar ──────────────────────────── */
-.side-item {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  padding: 0 12px;
-  border-radius: var(--radius-atelier-control);
-  font-family: var(--md-font-plain);
-  font-size: 14px;
-  font-weight: 500;
-  letter-spacing: 0.006em;
-  color: var(--md-on-surface-variant);
-  width: 100%;
-  min-height: 44px;
-  text-align: left;
-  position: relative;
-  transition:
-    background var(--md-duration-short4) var(--md-ease-standard),
-    color var(--md-duration-short3) var(--md-ease-standard);
-}
-.side-item::before {
-  content: '';
-  position: absolute;
-  inset: 0;
-  border-radius: inherit;
-  background: transparent;
-  transition: background var(--md-duration-short4) var(--md-ease-standard);
-}
-.side-item:hover::before {
-  background: color-mix(in srgb, var(--md-on-surface-variant) 8%, transparent);
-}
-.side-item.active {
-  background: var(--md-primary);
-  color: var(--md-on-primary);
-}
-.side-item.active:hover::before {
-  background: color-mix(in srgb, var(--md-on-secondary-container) 8%, transparent);
-}
-
 /* ── Layout ────────────────────────────────────────────────────── */
 @media (min-width: 768px) {
   .mobile-only { display: none !important; }
-  .main-area { margin-left: var(--sidebar-width); }
 }
 @media (max-width: 767px) {
   .desktop-only { display: none !important; }
-  .main-area { margin-left: 0; }
 }
 
 /* ── Animations ────────────────────────────────────────────────── */

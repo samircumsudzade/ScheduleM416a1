@@ -159,25 +159,40 @@ function WeekPill({ week }: { week: LessonWeek }) {
 }
 
 // ── Schedule dock ────────────────────────────────────────────────
-function ScheduleDock({ next, weekendWeek, activeTab, minute, onLesson, onWeek }: {
+function ScheduleDock({ next, weekendWeek, activeTab, minute, onLesson, onWeek, onResize }: {
   next: ReturnType<typeof getNextClass>;
   weekendWeek: WeekFilter | null;
   activeTab: WeekFilter;
   minute: number;
   onLesson: (lesson: Lesson) => void;
   onWeek: (week: WeekFilter) => void;
+  onResize: (height: number) => void;
 }) {
-  if (!next && !weekendWeek) return null;
+  const dockRef = useRef<HTMLDivElement>(null);
+  const visible = Boolean(next || weekendWeek);
+  useLayoutEffect(() => {
+    const dock = dockRef.current;
+    if (!dock || !visible) {
+      onResize(0);
+      return;
+    }
+    const measure = () => onResize(dock.offsetHeight);
+    measure();
+    const observer = new ResizeObserver(measure);
+    observer.observe(dock);
+    return () => observer.disconnect();
+  }, [visible, onResize]);
+  if (!visible) return null;
   const weekLabel = weekendWeek === "ust" ? "Üst həftə" : "Alt həftə";
   const status = next?.isNow ? "Dərs davam edir" : "Növbəti dərs";
   const remaining = next ? next.end - minute : 0;
   return (
-    <div className="mx-auto w-full max-w-xl shrink-0 px-3 pt-2 pb-[max(--spacing(3),env(safe-area-inset-bottom))]">
+    <div ref={dockRef} className="pointer-events-none absolute inset-x-0 bottom-0 z-50 mx-auto w-full max-w-md px-3 pt-2 pb-[max(--spacing(3),env(safe-area-inset-bottom))] md:ms-auto md:me-0">
       {next ? (
         <button type="button" onClick={(event) => {
           event.currentTarget.focus({ preventScroll: true });
           onLesson(next.lesson);
-        }} className="flex w-full items-center gap-3 rounded-atelier-card border border-atelier-hairline bg-atelier-panel p-3 text-left hover:bg-atelier-elevated">
+        }} className="pointer-events-auto flex w-full items-center gap-3 rounded-atelier-card border border-atelier-hairline bg-atelier-panel p-3 text-left hover:bg-atelier-elevated">
           <span aria-hidden="true" className="h-9 w-1 shrink-0 rounded-full bg-atelier-glow" />
           <span className="min-w-0 flex-1">
             <span className="block text-sm text-atelier-body">{status} · <span className="font-atelier-mono">{next.isNow ? `${remaining} dəq qalır` : fmtMin(next.start)}</span></span>
@@ -190,7 +205,7 @@ function ScheduleDock({ next, weekendWeek, activeTab, minute, onLesson, onWeek }
         <div className="flex min-h-12 flex-wrap items-center justify-between gap-x-3 rounded-atelier-card border border-atelier-hairline bg-atelier-panel px-3 py-2">
           <p className="text-sm text-atelier-body">Növbəti həftə: <strong className="font-semibold text-atelier-ink">{weekLabel}</strong></p>
           {weekendWeek !== null && weekendWeek !== activeTab && (
-            <button type="button" onClick={() => onWeek(weekendWeek)} className="min-h-11 rounded-atelier-control bg-atelier-elevated px-3 text-sm font-medium hover:bg-atelier-strong">Cədvəli göstər</button>
+            <button type="button" onClick={() => onWeek(weekendWeek)} className="pointer-events-auto min-h-11 rounded-atelier-control bg-atelier-elevated px-3 text-sm font-medium hover:bg-atelier-strong">Cədvəli göstər</button>
           )}
         </div>
       )}
@@ -479,8 +494,8 @@ function layoutDay(lessons: Lesson[]): Placed[] {
 }
 
 // ── Calendar view ─────────────────────────────────────────────────
-function CalendarView({ lessons, tab, clock, onEventTap }: {
-  lessons: Lesson[]; tab: WeekFilter; clock: ReturnType<typeof getScheduleClock>; onEventTap: (l: Lesson) => void;
+function CalendarView({ lessons, tab, clock, overlayHeight, onEventTap }: {
+  lessons: Lesson[]; tab: WeekFilter; clock: ReturnType<typeof getScheduleClock>; overlayHeight: number; onEventTap: (l: Lesson) => void;
 }) {
   const isMobile = useIsMobile();
   const dayMeta  = isMobile ? DAY_META_MOBILE : DAY_META_ALL;
@@ -510,7 +525,7 @@ function CalendarView({ lessons, tab, clock, onEventTap }: {
   const showNow  = isCurrent && nowMin >= CAL_START && nowMin <= CAL_END;
 
   return (
-    <div ref={scrollRef} className="h-full overflow-auto no-scrollbar" style={{ background: "var(--md-background)" }}>
+    <div ref={scrollRef} className="h-full overflow-auto no-scrollbar" style={{ background: "var(--md-background)", scrollPaddingTop: headerHeight, scrollPaddingBottom: overlayHeight }}>
       <div
         className="cal-grid"
         style={{ gridTemplateRows: `${headerHeight}px ${gridHeight}px` }}
@@ -677,14 +692,14 @@ function CalendarView({ lessons, tab, clock, onEventTap }: {
           );
         })}
       </div>
+      {overlayHeight > 0 && <div aria-hidden="true" style={{ height: overlayHeight }} />}
     </div>
   );
 }
 
 // ── Week indicator pill ────────────────────────────────────────────
-function WeekIndicator({ currentWeek, compact = false }: { currentWeek: WeekFilter; compact?: boolean }) {
-  const label = currentWeek === "ust" ? "Üst həftə" : "Alt həftə";
-  return <Badge>{compact ? label : `Bu həftə: ${label}`}</Badge>;
+function WeekIndicator({ currentWeek }: { currentWeek: WeekFilter }) {
+  return <Badge>{currentWeek === "ust" ? "Üst həftə" : "Alt həftə"}</Badge>;
 }
 
 // ── View toggle ───────────────────────────────────────────────────
@@ -729,62 +744,24 @@ function ViewToggle({ view, setView }: { view: ViewMode; setView: (v: ViewMode) 
   );
 }
 
-// ── Sidebar ───────────────────────────────────────────────────────
-function Sidebar({ currentWeek, activeTab, setActiveTab }: { currentWeek: WeekFilter; activeTab: WeekFilter; setActiveTab: (t: WeekFilter) => void }) {
-  const icons: Record<WeekFilter, React.ReactNode> = {
-    ust: (
-      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-        <polyline points="17 11 12 6 7 11"/><polyline points="17 18 12 13 7 18"/>
-      </svg>
-    ),
-    alt: (
-      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-        <polyline points="7 13 12 18 17 13"/><polyline points="7 6 12 11 17 6"/>
-      </svg>
-    ),
-  };
+// ── Week toggle ───────────────────────────────────────────────────
+function WeekToggle({ currentWeek, activeTab, setActiveTab }: { currentWeek: WeekFilter; activeTab: WeekFilter; setActiveTab: (t: WeekFilter) => void }) {
   return (
-    <aside
-      className="desktop-only fixed top-0 left-0 bottom-0 w-(--sidebar-width) flex flex-col z-30"
-      style={{ background: "var(--md-surface-container-low)", borderRight: "1px solid var(--md-outline-variant)" }}
-    >
-      <div className="flex-1 overflow-y-auto px-2 pt-4 pb-3">
-        {/* Brand — MD3 Navigation Drawer headline */}
-        <div className="mb-4 flex items-center gap-2 px-2">
-          <span aria-hidden="true" className="grid size-8 shrink-0 place-items-center rounded-atelier-control bg-atelier-blue font-atelier-mono text-sm font-medium text-atelier-ink">M</span>
-          <div>
-            <p className="font-atelier-mono text-sm font-medium text-atelier-ink">M416a1</p>
-            <p className="text-sm text-atelier-body">AZTU</p>
-          </div>
-        </div>
-        {/* Section label — MD3 Label Small */}
-        <p className="px-2 mb-1 text-sm font-medium text-atelier-body">
-          Həftə
-        </p>
-        <div className="space-y-1" role="group" aria-label="Həftə">
-          {TABS.map((t) => (
-            <button
-              key={t.key}
-              onClick={() => setActiveTab(t.key)}
-              className={`side-item ${activeTab === t.key ? "active" : ""}`}
-              aria-pressed={activeTab === t.key}
-            >
-              {icons[t.key]}
-              <span className="flex-1">{t.label}</span>
-              {t.key === currentWeek && (
-                <span
-                  className="w-1.5 h-1.5 rounded-full flex-none"
-                  style={{ background: "currentColor" }}
-                />
-              )}
-            </button>
-          ))}
-        </div>
-      </div>
-      <div className="border-t border-atelier-hairline p-3">
-        <WeekIndicator currentWeek={currentWeek} />
-      </div>
-    </aside>
+    <div className="seg-wrap flex-1" role="group" aria-label="Həftə">
+      {TABS.map((tab) => (
+        <button
+          key={tab.key}
+          type="button"
+          onClick={() => setActiveTab(tab.key)}
+          className={`seg-btn flex-1 gap-1.5 ${activeTab === tab.key ? "active" : ""}`}
+          aria-pressed={activeTab === tab.key}
+          aria-current={tab.key === currentWeek ? "true" : undefined}
+        >
+          {tab.key === currentWeek && <span aria-hidden="true" className="size-1.5 shrink-0 rounded-full bg-current" />}
+          {tab.label}
+        </button>
+      ))}
+    </div>
   );
 }
 
@@ -837,6 +814,7 @@ export default function App() {
   const activeTab = chosenTab ?? currentWeek;
   const [view, setView]               = useState<ViewMode>("calendar");
   const [selected, setSelected]       = useState<Lesson | null>(null);
+  const [overlayHeight, setOverlayHeight] = useState(0);
 
   const filtered = filterLessons(LESSONS, activeTab);
   const grouped  = groupByDay(filtered);
@@ -884,9 +862,7 @@ export default function App() {
 
   return (
     <div className="min-h-dvh bg-atelier-canvas">
-      <Sidebar currentWeek={currentWeek} activeTab={activeTab} setActiveTab={setActiveTab} />
-
-      <div className="main-area flex h-dvh flex-col overflow-hidden">
+      <div className="relative flex h-dvh flex-col overflow-hidden">
         {/* Mobile header — MD3 Top App Bar (Medium) */}
         <header
           className="mobile-only flex-none sticky top-0 z-30"
@@ -909,47 +885,22 @@ export default function App() {
                 M416a1 · AZTU
               </p>
             </div>
-            <WeekIndicator currentWeek={currentWeek} compact />
+            <WeekIndicator currentWeek={currentWeek} />
           </div>
           <div className="flex flex-wrap items-center gap-2 px-3 pb-2 pt-1">
-            <div className="seg-wrap flex-1" role="group" aria-label="Həftə">
-              {TABS.map((t) => (
-                <button
-                  key={t.key}
-                  onClick={() => setActiveTab(t.key)}
-                  className={`seg-btn flex-1 ${activeTab === t.key ? "active" : ""}`}
-                  aria-pressed={activeTab === t.key}
-                >
-                  <span className="flex items-center justify-center gap-1.5">
-                    {t.key === currentWeek && (
-                      <span
-                        className="w-1.5 h-1.5 rounded-full flex-none"
-                        style={{ background: "currentColor" }}
-                      />
-                    )}
-                    {t.label}
-                  </span>
-                </button>
-              ))}
-            </div>
+            <WeekToggle currentWeek={currentWeek} activeTab={activeTab} setActiveTab={setActiveTab} />
             <ViewToggle view={view} setView={setView} />
           </div>
         </header>
 
         {/* Desktop header */}
-        <div className="desktop-only mx-auto flex w-full max-w-6xl flex-none items-center justify-between gap-3 px-5 py-3">
-          <div>
-            <div className="flex items-center gap-2">
-              {/* MD3 Label Medium */}
-              <p className="text-sm font-medium text-atelier-body">Dərs cədvəli</p>
-              {activeTab === currentWeek && (
-                <Badge>Bu həftə</Badge>
-              )}
+        <header className="desktop-only flex w-full flex-none flex-wrap items-center justify-between gap-3 border-b border-atelier-hairline bg-atelier-panel px-5 py-2">
+          <div className="flex items-center gap-3">
+            <span aria-hidden="true" className="grid size-8 shrink-0 place-items-center rounded-atelier-control bg-atelier-blue font-atelier-mono text-sm font-medium text-atelier-ink">M</span>
+            <div>
+              <h1 className="text-atelier-compact font-medium text-atelier-ink">Dərs Cədvəli</h1>
+              <p className="text-sm text-atelier-body">M416a1 · AZTU</p>
             </div>
-            {/* MD3 Display Small */}
-            <h1 className="text-atelier-display font-medium text-atelier-ink">
-              {activeTab === "ust" ? "Üst Həftə" : "Alt Həftə"}
-            </h1>
           </div>
           <div className="flex items-center gap-3">
             {filtered.length > 0 && (
@@ -957,16 +908,17 @@ export default function App() {
                 <span className="font-atelier-mono">{filtered.length}</span> dərs
               </span>
             )}
+            <WeekToggle currentWeek={currentWeek} activeTab={activeTab} setActiveTab={setActiveTab} />
             <ViewToggle view={view} setView={setView} />
           </div>
-        </div>
+        </header>
 
         {isCal ? (
           <div className="flex-1 min-h-0">
-            <CalendarView lessons={filtered} tab={activeTab} clock={clock} onEventTap={setSelected} />
+            <CalendarView lessons={filtered} tab={activeTab} clock={clock} overlayHeight={overlayHeight} onEventTap={setSelected} />
           </div>
         ) : (
-          <div className="min-h-0 flex-1 overflow-y-auto">
+          <div className="min-h-0 flex-1 overflow-y-auto" style={{ paddingBottom: overlayHeight, scrollPaddingBottom: overlayHeight }}>
             <div className="mx-auto max-w-6xl px-3 pt-2 md:px-5">{listContent}</div>
             <div className="flex justify-center px-3 pb-3">
               <span className="text-center text-sm text-atelier-body">
@@ -975,7 +927,7 @@ export default function App() {
             </div>
           </div>
         )}
-        <ScheduleDock next={next} weekendWeek={weekendWeek} activeTab={activeTab} minute={clock.minute} onLesson={setSelected} onWeek={setActiveTab} />
+        <ScheduleDock next={next} weekendWeek={weekendWeek} activeTab={activeTab} minute={clock.minute} onLesson={setSelected} onWeek={setActiveTab} onResize={setOverlayHeight} />
       </div>
 
       {/* Detail sheet */}
