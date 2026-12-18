@@ -257,11 +257,13 @@ function DetailSheet({ lesson, onClose }: { lesson: Lesson | null; onClose: () =
     const dialog = dialogRef.current;
     if (!open || !dialog) return;
     const overflow = document.body.style.overflow;
+    const trigger = document.activeElement;
     dialog.showModal();
     document.body.style.overflow = "hidden";
     return () => {
       dialog.close();
       document.body.style.overflow = overflow;
+      if (trigger instanceof HTMLElement && trigger.isConnected) trigger.focus({ preventScroll: true });
     };
   }, [open]);
 
@@ -413,7 +415,10 @@ function LessonCard({ lesson, delay = 0, onTap }: { lesson: Lesson; delay?: numb
     <div
       className="lesson-card fade-up"
       style={{ animationDelay: `${delay}ms` }}
-      onClick={onTap}
+      onClick={(event) => {
+        event.currentTarget.focus({ preventScroll: true });
+        onTap();
+      }}
       role="button"
       tabIndex={0}
       onKeyDown={(e) => {
@@ -676,7 +681,10 @@ function CalendarView({ lessons, tab, onEventTap }: { lessons: Lesson[]; tab: We
                       left: leftOff,
                       width: colW,
                     }}
-                    onClick={() => onEventTap(ev)}
+                    onClick={(event) => {
+                      event.currentTarget.focus({ preventScroll: true });
+                      onEventTap(ev);
+                    }}
                     role="button"
                     tabIndex={0}
                     onKeyDown={(event) => {
