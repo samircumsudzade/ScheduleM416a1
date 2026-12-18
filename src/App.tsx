@@ -331,7 +331,7 @@ function DetailSheet({ lesson, onClose }: { lesson: Lesson | null; onClose: () =
               >
                 <span className="h-1 w-8 rounded-full bg-atelier-muted" />
               </div>
-              <div className="mx-auto max-w-6xl px-4 pb-3 md:pt-2">
+              <div className="mx-auto max-w-6xl px-4 pb-3 md:px-6 md:pt-4">
               <div className="flex items-center justify-between gap-2">
                 <div className="flex items-center gap-2 flex-wrap">
                   <TypeBadge type={l.type} />
@@ -365,7 +365,7 @@ function DetailSheet({ lesson, onClose }: { lesson: Lesson | null; onClose: () =
 
             {/* Detail rows — MD3 List Items */}
             <div className="min-h-0 overflow-y-auto overscroll-contain">
-              <div className="mx-auto grid max-w-6xl grid-cols-2 gap-3 p-4 max-[340px]:grid-cols-1 md:grid-cols-3">
+              <div className="mx-auto grid max-w-6xl grid-cols-2 gap-3 p-4 max-[340px]:grid-cols-1 md:gap-4 md:p-6">
               {rows.map((row) => (
                 <div key={row.label} className="flex min-w-0 items-center gap-2">
                   <div
