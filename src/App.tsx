@@ -805,6 +805,8 @@ function EmptyState() {
 }
 
 // ── App ───────────────────────────────────────────────────────────
+const SHOW_LIST_VIEW = false;
+
 export default function App() {
   useTick(1000);
   const clock = getScheduleClock();
@@ -813,11 +815,11 @@ export default function App() {
   const [chosenTab, setActiveTab]     = useState<WeekFilter | null>(null);
   const activeTab = chosenTab ?? currentWeek;
   const [view, setView]               = useState<ViewMode>("calendar");
+  const isCal = !SHOW_LIST_VIEW || view === "calendar";
   const [selected, setSelected]       = useState<Lesson | null>(null);
   const [overlayHeight, setOverlayHeight] = useState(0);
 
   const filtered = filterLessons(LESSONS, activeTab);
-  const grouped  = groupByDay(filtered);
 
   const isWeekend = clock.weekday === 0 || clock.weekday === 6;
   const weekendWeek = isWeekend ? getCurrentWeek(clock.date + 7 * DAY_MS) : null;
@@ -825,7 +827,8 @@ export default function App() {
 
   let delay = 0;
 
-  const listContent = (
+  const grouped = isCal ? {} : groupByDay(filtered);
+  const listContent = !isCal && (
     <div>
       {filtered.length === 0 ? (
         <EmptyState />
@@ -858,8 +861,6 @@ export default function App() {
     </div>
   );
 
-  const isCal = view === "calendar";
-
   return (
     <div className="min-h-dvh bg-atelier-canvas">
       <div className="relative flex h-dvh flex-col overflow-hidden">
@@ -889,7 +890,7 @@ export default function App() {
           </div>
           <div className="flex flex-wrap items-center gap-2 px-3 pb-2 pt-1">
             <WeekToggle currentWeek={currentWeek} activeTab={activeTab} setActiveTab={setActiveTab} />
-            <ViewToggle view={view} setView={setView} />
+            {SHOW_LIST_VIEW && <ViewToggle view={view} setView={setView} />}
           </div>
         </header>
 
@@ -909,7 +910,7 @@ export default function App() {
               </span>
             )}
             <WeekToggle currentWeek={currentWeek} activeTab={activeTab} setActiveTab={setActiveTab} />
-            <ViewToggle view={view} setView={setView} />
+            {SHOW_LIST_VIEW && <ViewToggle view={view} setView={setView} />}
           </div>
         </header>
 
