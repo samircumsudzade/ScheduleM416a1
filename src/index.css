@@ -209,23 +209,11 @@ body {
 }
 
 /* ── Calendar ──────────────────────────────────────────────────── */
-.calendar-dock {
-  /* Park in the free space beneath Friday's early lesson. */
-  width: calc((100% - 40px) / 4);
-  padding-inline: 3px;
-  padding-bottom: max(6px, env(safe-area-inset-bottom));
-}
 .cal-grid {
   display: grid;
   grid-template-columns: 40px repeat(4, minmax(0, 1fr));
 }
 @media (min-width: 768px) {
-  .calendar-dock {
-    /* Saturday and Sunday have no lessons. */
-    width: calc((100% - 48px) * 2 / 7);
-    padding-inline: 12px;
-    padding-bottom: max(12px, env(safe-area-inset-bottom));
-  }
   .cal-grid {
     grid-template-columns: 48px repeat(7, minmax(0, 1fr));
   }
