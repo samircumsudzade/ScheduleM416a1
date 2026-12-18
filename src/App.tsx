@@ -192,7 +192,7 @@ function ScheduleDock({ next, weekendWeek, activeTab, minute, onLesson, onWeek, 
         <button type="button" onClick={(event) => {
           event.currentTarget.focus({ preventScroll: true });
           onLesson(next.lesson);
-        }} className="pointer-events-auto flex w-full items-center gap-3 rounded-atelier-card border border-atelier-hairline bg-atelier-panel p-3 text-left hover:bg-atelier-elevated">
+        }} className="pointer-events-auto flex w-full items-center gap-3 rounded-atelier-card border border-atelier-hairline bg-atelier-panel p-3 text-left shadow-lg hover:bg-atelier-elevated">
           <span aria-hidden="true" className="h-9 w-1 shrink-0 rounded-full bg-atelier-glow" />
           <span className="min-w-0 flex-1">
             <span className="block text-sm text-atelier-body">{status} · <span className="font-atelier-mono">{next.isNow ? `${remaining} dəq qalır` : fmtMin(next.start)}</span></span>
@@ -202,7 +202,7 @@ function ScheduleDock({ next, weekendWeek, activeTab, minute, onLesson, onWeek, 
           <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="shrink-0 text-atelier-body"><path d="m9 6 6 6-6 6" /></svg>
         </button>
       ) : (
-        <div className="flex min-h-12 flex-wrap items-center justify-between gap-x-3 rounded-atelier-card border border-atelier-hairline bg-atelier-panel px-3 py-2">
+        <div className="flex min-h-12 flex-wrap items-center justify-between gap-x-3 rounded-atelier-card border border-atelier-hairline bg-atelier-panel px-3 py-2 shadow-lg">
           <p className="text-sm text-atelier-body">Növbəti həftə: <strong className="font-semibold text-atelier-ink">{weekLabel}</strong></p>
           {weekendWeek !== null && weekendWeek !== activeTab && (
             <button type="button" onClick={() => onWeek(weekendWeek)} className="pointer-events-auto min-h-11 rounded-atelier-control bg-atelier-elevated px-3 text-sm font-medium hover:bg-atelier-strong">Cədvəli göstər</button>
@@ -897,7 +897,7 @@ export default function App() {
         {/* Desktop header */}
         <header className="desktop-only flex w-full flex-none flex-wrap items-center justify-between gap-3 border-b border-atelier-hairline bg-atelier-panel px-5 py-2">
           <div className="flex items-center gap-3">
-            <span aria-hidden="true" className="grid size-8 shrink-0 place-items-center rounded-atelier-control bg-atelier-blue font-atelier-mono text-sm font-medium text-atelier-ink">M</span>
+            <span aria-hidden="true" className="grid size-8 shrink-0 place-items-center rounded-atelier-control bg-atelier-blue font-atelier-mono text-sm font-medium text-atelier-on-blue">M</span>
             <div>
               <h1 className="text-atelier-compact font-medium text-atelier-ink">Dərs Cədvəli</h1>
               <p className="text-sm text-atelier-body">M416a1 · AZTU</p>
