@@ -54,6 +54,16 @@ const CAL_END   = 22 * 60 + 10;
 
 const DAY_MS = 86_400_000;
 const UST_REF = Date.UTC(2026, 8, 14);
+const CLASS_BREAK_START = Date.UTC(2026, 11, 28);
+const EXAM_PERIOD_START = Date.UTC(2027, 0, 1);
+const EXAMS = [
+  { date: Date.UTC(2027, 0, 5), subject: "Bərk sənaye tullantıları" },
+  { date: Date.UTC(2027, 0, 12), subject: "Rektifikasiya və adsorbsiya prosesləri" },
+  { date: Date.UTC(2027, 0, 18), subject: "Tullantı sularının emalı və təkrar istifadəsi" },
+  { date: Date.UTC(2027, 0, 25), subject: "RME1 – Tədqiqat metodları" },
+  { date: Date.UTC(2027, 0, 29), subject: "Praktikum: Mühəndis hesablama və simulyasiya (MATLAB/Python)" },
+];
+const examDateFormat = new Intl.DateTimeFormat("az-AZ", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
 const bakuClock = new Intl.DateTimeFormat("en-GB", {
   timeZone: "Asia/Baku", year: "numeric", month: "numeric", day: "numeric",
   hour: "2-digit", minute: "2-digit", hourCycle: "h23",
@@ -820,6 +830,80 @@ function EmptyState() {
   );
 }
 
+function SemesterBreak() {
+  return (
+    <section aria-labelledby="break-title" className="grid min-h-0 flex-1 place-items-center overflow-y-auto px-4 py-6">
+      <div className="w-full max-w-md rounded-atelier-frame border border-atelier-hairline bg-atelier-panel p-5 text-center">
+        <Badge>28–31 dekabr 2026</Badge>
+        <h2 id="break-title" className="mt-3 text-atelier-compact font-semibold">Bu həftə dərs yoxdur</h2>
+        <p className="mt-2 text-sm text-atelier-body">Payız semestrinin dərsləri başa çatıb.</p>
+        <p className="mt-4 border-t border-atelier-hairline pt-4 text-sm text-atelier-body">
+          İlk imtahan · <time className="font-semibold text-atelier-ink" dateTime="2027-01-05">{examDateFormat.format(EXAMS[0].date)}</time>
+        </p>
+      </div>
+    </section>
+  );
+}
+
+function SemesterEnd({ date }: { date: number }) {
+  const examPeriod = date >= EXAM_PERIOD_START;
+  const nextExam = EXAMS.find((exam) => exam.date >= date);
+
+  return (
+    <div className="mobile-safe-edges relative flex h-dvh flex-col overflow-hidden bg-atelier-canvas">
+      <header className="shrink-0 border-b border-atelier-hairline bg-atelier-panel pt-[env(safe-area-inset-top,0px)]">
+        <div className="mx-auto flex max-w-4xl flex-wrap items-center justify-between gap-2 px-4 py-3 md:px-6">
+          <div>
+            <h1 className="text-atelier-compact font-medium">{examPeriod ? "İmtahan cədvəli" : "Dərs cədvəli"}</h1>
+            <p className="text-sm text-atelier-body">M416a1 · AZTU</p>
+          </div>
+          {examPeriod && <Badge>Yanvar 2027</Badge>}
+        </div>
+      </header>
+      {examPeriod ? (
+        <main className="min-h-0 flex-1 overflow-y-auto overscroll-contain pb-[env(safe-area-inset-bottom,0px)]">
+          <div className="mx-auto max-w-4xl px-4 py-4 md:px-6 md:py-6">
+            <div className="mb-3 flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
+              <h2 className="text-base font-semibold">{EXAMS.length} imtahan</h2>
+              <p className="text-sm text-atelier-body">
+                {nextExam ? (
+                  <>{nextExam.date === date ? "Bu gün imtahan var" : <>Növbəti imtahan · <time dateTime={new Date(nextExam.date).toISOString().slice(0, 10)}>{todayDateFormat.format(nextExam.date)}</time></>}</>
+                ) : "İmtahanlar başa çatıb"}
+              </p>
+            </div>
+            <ol className="divide-y divide-atelier-hairline overflow-hidden rounded-atelier-frame border border-atelier-hairline bg-atelier-panel">
+              {EXAMS.map((exam, index) => {
+                const day = new Date(exam.date);
+                const isToday = exam.date === date;
+                const isNext = nextExam === exam && !isToday;
+                const freeDays = index === 0 ? null : (exam.date - EXAMS[index - 1].date) / DAY_MS - 1;
+                return (
+                  <li key={exam.date} className="flex items-start gap-3 p-3 sm:items-center sm:gap-4 sm:px-4">
+                    <time dateTime={day.toISOString().slice(0, 10)} aria-current={isToday ? "date" : undefined} aria-label={examDateFormat.format(exam.date)} className={`flex w-12 shrink-0 flex-col items-center rounded-atelier-control py-1 ${isToday || isNext ? "bg-atelier-blue/10 text-atelier-active" : "bg-atelier-elevated text-atelier-ink"}`}>
+                      <span aria-hidden="true" className="font-atelier-mono text-xl leading-tight font-medium">{String(day.getUTCDate()).padStart(2, "0")}</span>
+                      <span aria-hidden="true" className="text-xs font-medium">yan</span>
+                    </time>
+                    <div className="min-w-0 flex-1">
+                      <h3 className="text-sm leading-snug font-semibold sm:text-base">{exam.subject}</h3>
+                      <div className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-atelier-body">
+                        <span>{AZ_DAY_BY_JS[day.getUTCDay()]}</span>
+                        {isToday && <Badge>Bu gün</Badge>}
+                        {isNext && <Badge>Növbəti</Badge>}
+                        {freeDays !== null && <span className="sm:hidden">· {freeDays} gün fasilə</span>}
+                      </div>
+                    </div>
+                    {freeDays !== null && <span className="hidden shrink-0 text-sm text-atelier-body sm:inline">{freeDays} gün fasilə</span>}
+                  </li>
+                );
+              })}
+            </ol>
+          </div>
+        </main>
+      ) : <SemesterBreak />}
+    </div>
+  );
+}
+
 // ── App ───────────────────────────────────────────────────────────
 const SHOW_LIST_VIEW = false;
 const todayDateFormat = new Intl.DateTimeFormat("az-AZ", { day: "numeric", month: "short", timeZone: "UTC" });
@@ -836,12 +920,14 @@ export default function App() {
   const [selected, setSelected]       = useState<Lesson | null>(null);
   const [overlayHeight, setOverlayHeight] = useState(0);
 
-  const filtered = filterLessons(LESSONS, activeTab);
+  const isBreakPreview = getDisplayWeek(activeTab, clock.date).monday >= CLASS_BREAK_START;
+  const filtered = isBreakPreview ? [] : filterLessons(LESSONS, activeTab);
   const todayCaption = `Bu gün · ${today}, ${todayDateFormat.format(clock.date)}`;
   const isViewingCurrentWeek = activeTab === currentWeek;
 
   const isWeekend = clock.weekday === 0 || clock.weekday === 6;
-  const weekendWeek = isWeekend ? getCurrentWeek(clock.date + 7 * DAY_MS) : null;
+  const upcomingMonday = clock.date + (clock.weekday === 6 ? 2 : 1) * DAY_MS;
+  const weekendWeek = isWeekend && upcomingMonday < CLASS_BREAK_START ? getCurrentWeek(upcomingMonday) : null;
   const next = isWeekend ? null : getNextClass(currentWeek, today, clock.minute);
 
   let delay = 0;
@@ -879,6 +965,8 @@ export default function App() {
       )}
     </div>
   );
+
+  if (clock.date >= CLASS_BREAK_START) return <SemesterEnd date={clock.date} />;
 
   return (
     <div className="min-h-dvh bg-atelier-canvas">
@@ -936,7 +1024,7 @@ export default function App() {
           </div>
         </header>
 
-        {isCal ? (
+        {isBreakPreview ? <SemesterBreak /> : isCal ? (
           <div className="flex-1 min-h-0">
             <CalendarView lessons={filtered} tab={activeTab} clock={clock} overlayHeight={overlayHeight} onEventTap={setSelected} />
           </div>
@@ -950,7 +1038,7 @@ export default function App() {
             </div>
           </div>
         )}
-        <ScheduleDock next={next} weekendWeek={weekendWeek} activeTab={activeTab} minute={clock.minute} onLesson={setSelected} onWeek={setActiveTab} onResize={setOverlayHeight} />
+        {!isBreakPreview && <ScheduleDock next={next} weekendWeek={weekendWeek} activeTab={activeTab} minute={clock.minute} onLesson={setSelected} onWeek={setActiveTab} onResize={setOverlayHeight} />}
       </div>
 
       {/* Detail sheet */}
