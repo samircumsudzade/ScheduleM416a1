@@ -152,13 +152,13 @@ function useIsMobile() {
 
 // ── Color helpers ──────────────────────────────────────────────────
 const EVENT_TONE = {
-  Mühazirə: "bg-cb-strong border-cb-hairline",
-  Seminar: "bg-cb-soft border-cb-hairline",
+  Mühazirə: "bg-atelier-strong border-atelier-hairline",
+  Seminar: "bg-atelier-panel border-atelier-hairline",
 };
 
 function Badge({ children }: { children: React.ReactNode }) {
   return (
-    <span className="inline-flex items-center rounded-cb-pill bg-cb-strong px-3 py-1 text-xs font-semibold text-cb-ink">{children}</span>
+    <span className="inline-flex items-center rounded-full bg-atelier-elevated px-2 py-0.5 text-xs font-semibold text-atelier-ink">{children}</span>
   );
 }
 
@@ -184,14 +184,14 @@ function Countdown({ startMin, endMin, isNow }: { startMin: number; endMin: numb
     const remaining = endMin - nowMin;
     const remStr = remaining <= 0 ? "Bitir" : remaining < 60 ? `${remaining} dəq` : `${Math.floor(remaining/60)}s ${remaining%60}d`;
     return (
-      <div className="mt-3">
+      <div className="mt-2">
         <div className="flex items-center justify-between mb-1.5">
           <span className="text-sm font-semibold">
             İndi davam edir
           </span>
-          <span className="text-sm text-cb-on-dark-soft">{remStr} qalır</span>
+          <span className="text-sm text-atelier-body">{remStr} qalır</span>
         </div>
-        <div className="h-1.5 rounded-full overflow-hidden bg-cb-elevated">
+        <div className="h-1 rounded-full overflow-hidden bg-atelier-strong">
           <div
             className="h-full rounded-full progress-stripe"
             style={{ width: `${pct}%`, background: "var(--md-tertiary)", transition: "width 1s ease" }}
@@ -208,7 +208,7 @@ function Countdown({ startMin, endMin, isNow }: { startMin: number; endMin: numb
   const label = h > 0 ? `${h} saat ${m} dəqiqə` : `${m} dəqiqə`;
 
   return (
-    <div className="mt-3 flex items-center gap-2 text-sm text-cb-on-dark-soft">
+    <div className="mt-1 flex items-center gap-2 text-sm text-atelier-body">
       <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" className="shrink-0">
         <circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/>
       </svg>
@@ -224,24 +224,24 @@ function NextClassBanner({ lessons }: { lessons: Lesson[] }) {
   if (!next) return null;
   const { lesson, isToday, isNow, dayName, startMin, endMin } = next;
   return (
-    <section aria-label="Növbəti dərs" className="mb-8 grid gap-5 rounded-cb-card bg-cb-ink p-6 text-cb-canvas sm:p-8 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-center">
-      <div className="min-w-0">
-        <div className="mb-4 inline-flex items-center gap-2 rounded-cb-pill bg-cb-elevated px-3 py-1 text-xs font-semibold uppercase">
-          <span aria-hidden="true" className="size-2 shrink-0 rounded-full bg-cb-blue" />
+    <section aria-label="Növbəti dərs" className="mb-4 grid gap-2 rounded-atelier-frame border border-atelier-hairline bg-atelier-terminal bg-[radial-gradient(ellipse_at_top_right,color-mix(in_srgb,var(--color-atelier-glow)_30%,transparent),transparent_65%)] p-2 text-atelier-ink sm:grid-cols-[minmax(0,1fr)_auto]">
+      <div className="min-w-0 rounded-atelier-card border border-atelier-rule bg-atelier-panel p-3">
+        <div className="mb-1 inline-flex items-center gap-2 rounded-full bg-atelier-elevated px-2 py-0.5 font-atelier-mono text-xs font-medium uppercase tracking-wide">
+          <span aria-hidden="true" className="size-1.5 shrink-0 rounded-full bg-atelier-glow" />
           {isNow ? "İndi davam edir" : isToday ? "Bu gün növbəti" : `${dayName} — növbəti`}
         </div>
-        <p className="max-w-2xl text-2xl leading-tight font-normal tracking-tight sm:text-3xl">{lesson.subject}</p>
-        <p className="mt-2 text-base text-cb-on-dark-soft">{lesson.teacher} · {lesson.type}</p>
+        <p className="text-base font-semibold leading-snug">{lesson.subject}</p>
+        <p className="mt-0.5 text-sm text-atelier-body">{lesson.teacher} · {lesson.type}</p>
         {isToday && <Countdown startMin={startMin} endMin={endMin} isNow={isNow} />}
       </div>
-      <div className="grid grid-cols-2 gap-4 rounded-cb-card bg-cb-elevated p-5 lg:min-w-64">
+      <div className="grid grid-cols-2 items-center gap-3 rounded-atelier-card border border-atelier-rule bg-atelier-panel p-3 sm:min-w-52">
         <div>
-          <p className="text-sm text-cb-on-dark-soft">Başlama vaxtı</p>
-          <p className="mt-1 font-cb-mono text-lg font-medium">{fmtMin(startMin)}</p>
+          <p className="text-sm text-atelier-body">Başlama vaxtı</p>
+          <p className="font-atelier-mono text-base font-medium">{fmtMin(startMin)}</p>
         </div>
         <div>
-          <p className="text-sm text-cb-on-dark-soft">Otaq</p>
-          <p className="mt-1 font-cb-mono text-lg font-medium break-words">{lesson.room}</p>
+          <p className="text-sm text-atelier-body">Otaq</p>
+          <p className="font-atelier-mono text-base font-medium break-words">{lesson.room}</p>
         </div>
       </div>
     </section>
@@ -332,13 +332,13 @@ function DetailSheet({ lesson, onClose }: { lesson: Lesson | null; onClose: () =
         {l && (
           <div>
             {/* MD3 drag handle */}
-            <div className="flex justify-center pt-4 pb-2">
+            <div className="flex justify-center pt-2 md:hidden">
               <div className="w-8 rounded-full" style={{ height: 4, background: "var(--md-on-surface-variant)", opacity: 0.4 }} />
             </div>
 
             {/* Header */}
-            <div className="px-5 pt-3 pb-5" style={{ borderBottom: "1px solid var(--md-outline-variant)" }}>
-              <div className="flex items-start justify-between gap-3 mb-3">
+            <div className="border-b border-atelier-hairline px-4 pt-2 pb-3">
+              <div className="flex items-center justify-between gap-2">
                 <div className="flex items-center gap-2 flex-wrap">
                   <TypeBadge type={l.type} />
                   <WeekPill week={l.week} />
@@ -349,7 +349,7 @@ function DetailSheet({ lesson, onClose }: { lesson: Lesson | null; onClose: () =
                 {/* MD3 Icon Button */}
                 <button
                   onClick={onClose}
-                  className="size-11 rounded-cb-pill flex items-center justify-center flex-none"
+                  className="size-11 rounded-atelier-control flex items-center justify-center flex-none"
                   style={{ background: "var(--md-surface-container-highest)", color: "var(--md-on-surface-variant)" }}
                   aria-label="Bağla"
                 >
@@ -359,38 +359,32 @@ function DetailSheet({ lesson, onClose }: { lesson: Lesson | null; onClose: () =
                 </button>
               </div>
               {/* MD3 Headline Small */}
-              <h2 id="lesson-title" className="text-2xl leading-tight font-normal text-cb-ink">
+              <h2 id="lesson-title" className="text-lg leading-snug font-semibold text-atelier-ink">
                 {l.subject}
               </h2>
-              <p className="mt-2 text-sm text-cb-body">
+              <p className="mt-1 text-sm text-atelier-body">
                 {duration} dəqiqə · {l.type}
               </p>
             </div>
 
             {/* Detail rows — MD3 List Items */}
-            <div className="px-5 py-4 space-y-4">
+            <div className="grid grid-cols-2 gap-3 p-4">
               {rows.map((row) => (
-                <div key={row.label} className="flex items-center gap-3">
+                <div key={row.label} className="flex min-w-0 items-center gap-2">
                   <div
-                    className="w-10 h-10 rounded-full flex items-center justify-center flex-none"
+                    className="size-8 rounded-atelier-control flex items-center justify-center flex-none"
                     style={{ background: "var(--md-secondary-container)", color: "var(--md-on-secondary-container)" }}
                   >
                     {row.icon}
                   </div>
                   <div className="flex-1 min-w-0">
                     {/* MD3 Label Small */}
-                    <p className="text-sm font-medium text-cb-body">
+                    <p className="text-sm font-medium text-atelier-body">
                       {row.label}
                     </p>
                     {/* MD3 Body Large */}
                     <p
-                      className="mt-0.5"
-                      style={{
-                        fontSize: 16,
-                        fontWeight: 400,
-                        color: "var(--md-on-surface)",
-                        fontFamily: row.mono ? "var(--md-font-mono)" : "var(--md-font-plain)",
-                      }}
+                      className={`break-words text-sm text-atelier-ink ${row.mono ? "font-atelier-mono" : ""}`}
                     >
                       {row.value}
                     </p>
@@ -399,8 +393,6 @@ function DetailSheet({ lesson, onClose }: { lesson: Lesson | null; onClose: () =
               ))}
             </div>
 
-            {/* Bottom safe area buffer */}
-            <div className="h-4" />
           </div>
         )}
       </dialog>
@@ -429,55 +421,40 @@ function LessonCard({ lesson, delay = 0, onTap }: { lesson: Lesson; delay?: numb
       }}
       aria-label={`${lesson.subject}, ${lesson.time}, ${lesson.room}`}
     >
-      <div className="px-4 py-4 sm:px-6">
-        <div className="flex items-start gap-3">
+      <div className="px-3 py-2">
+        <div className="flex items-start gap-2 sm:gap-3">
           {/* Time column — MD3 Label Large */}
-          <div className="flex-none w-14 pt-0.5">
+          <div className="w-12 flex-none border-r border-atelier-hairline pr-1 font-atelier-mono text-sm tabular-nums sm:w-14">
             <div
-              className="tabular-nums leading-none"
-              style={{ fontSize: 16, fontWeight: 500, fontFamily: "var(--md-font-mono)", color: "var(--color-cb-ink)" }}
+              className="font-medium text-atelier-ink"
             >
               {fmtMin(start)}
             </div>
             <div
-              className="mt-1 tabular-nums"
-              style={{ fontSize: 12, fontFamily: "var(--md-font-mono)", color: "var(--md-outline)" }}
+              className="text-atelier-muted"
             >
               {lesson.time.split("–")[1]?.trim()}
             </div>
           </div>
 
-          {/* MD3 divider */}
-          <div className="w-px self-stretch flex-none" style={{ background: "var(--md-outline-variant)", marginTop: 2, marginBottom: 2 }} />
-
           {/* Content */}
           <div className="flex-1 min-w-0">
-            <div className="flex flex-wrap items-start justify-between gap-x-4 gap-y-2">
+            <div className="flex items-start justify-between gap-2">
               {/* MD3 Body Large */}
-              <p className="w-full text-base leading-snug font-semibold sm:w-auto sm:flex-1">
+              <p className="min-w-0 flex-1 break-words text-sm leading-snug font-semibold">
                 {lesson.subject}
               </p>
               {/* MD3 Label Medium — room chip */}
               <span
-                className="flex-none mt-0.5 tabular-nums"
-                style={{
-                  fontSize: 12,
-                  fontWeight: 500,
-                  padding: "2px 8px",
-                  borderRadius: "var(--md-shape-full)",
-                  background: "var(--md-surface-container-high)",
-                  color: "var(--md-on-surface-variant)",
-                  fontFamily: "var(--md-font-mono)",
-                  border: "1px solid var(--md-outline-variant)",
-                }}
+                className="flex-none rounded-atelier-control border border-atelier-hairline bg-atelier-elevated px-1.5 font-atelier-mono text-xs font-medium text-atelier-ink"
               >
                 {lesson.room}
               </span>
             </div>
-            <div className="flex items-center gap-1.5 mt-2 flex-wrap">
+            <div className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1">
               <TypeBadge type={lesson.type} />
               <WeekPill week={lesson.week} />
-              <span className="ml-1 text-sm text-cb-body">{lesson.teacher}</span>
+              <span className="text-sm text-atelier-body">{lesson.teacher}</span>
             </div>
           </div>
         </div>
@@ -528,17 +505,18 @@ function CalendarView({ lessons, tab, onEventTap }: { lessons: Lesson[]; tab: We
   const span = CAL_END - CAL_START;
 
   const scrollRef = useRef<HTMLDivElement>(null);
-  const [gridHeight, setGridHeight] = useState(580);
+  const headerHeight = 40;
+  const [gridHeight, setGridHeight] = useState(span * 1.15);
 
   useLayoutEffect(() => {
     const el = scrollRef.current;
     if (!el) return;
-    const measure = () => setGridHeight(Math.max(el.clientHeight - 50, span * 2));
+    const measure = () => setGridHeight(Math.max(el.clientHeight - headerHeight, span * 1.15));
     measure();
     const ro = new ResizeObserver(measure);
     ro.observe(el);
     return () => ro.disconnect();
-  }, [span]);
+  }, [span, headerHeight]);
 
   // Scroll to current time on mount
   useLayoutEffect(() => {
@@ -568,7 +546,7 @@ function CalendarView({ lessons, tab, onEventTap }: { lessons: Lesson[]; tab: We
     <div ref={scrollRef} className="h-full overflow-auto no-scrollbar" style={{ background: "var(--md-background)" }}>
       <div
         className="cal-grid"
-        style={{ gridTemplateRows: `50px ${gridHeight}px` }}
+        style={{ gridTemplateRows: `${headerHeight}px ${gridHeight}px` }}
       >
         {/* Corner */}
         <div className="cal-corner" />
@@ -579,26 +557,25 @@ function CalendarView({ lessons, tab, onEventTap }: { lessons: Lesson[]; tab: We
           const isToday = isCurrent && d.name === todayAZ;
           const hasClass = lessons.some((l) => l.day === d.name);
           return (
-            <div key={`h-${d.name}`} className="cal-colhead flex flex-col items-center justify-center py-2 px-1">
+            <div key={`h-${d.name}`} className="cal-colhead flex items-center justify-center gap-1 px-1">
               <span
-                className="uppercase"
-                style={{ fontSize: 12, fontWeight: 500, color: isToday ? "var(--md-primary)" : "var(--md-on-surface-variant)", fontFamily: "var(--md-font-plain)" }}
+                className={`font-atelier-mono text-xs font-medium uppercase ${isToday ? "text-atelier-ink" : "text-atelier-body"}`}
               >
                 {d.short}
               </span>
-              <div className="mt-0.5 flex items-center gap-1">
+              <div className="flex items-center gap-1">
                 <span
                   className="inline-flex items-center justify-center"
                   style={
                     isToday
-                      ? { width: 28, height: 28, borderRadius: 9999, background: "var(--md-primary)", color: "var(--md-on-primary)", fontSize: 14, fontWeight: 500, fontFamily: "var(--md-font-plain)" }
+                      ? { width: 24, height: 24, borderRadius: "var(--radius-atelier-control)", background: "var(--md-primary)", color: "var(--md-on-primary)", fontSize: 14, fontWeight: 500, fontFamily: "var(--md-font-plain)" }
                       : { fontSize: 14, fontWeight: 400, color: hasClass ? "var(--md-on-surface)" : "var(--md-outline)", fontFamily: "var(--md-font-plain)" }
                   }
                 >
                   {date.getDate()}
                 </span>
                 {hasClass && !isToday && (
-                  <span className="w-1 h-1 rounded-full flex-none" style={{ background: "var(--md-primary)", opacity: 0.5 }} />
+                  <span className="size-1 rounded-full flex-none bg-atelier-muted" />
                 )}
               </div>
             </div>
@@ -610,7 +587,7 @@ function CalendarView({ lessons, tab, onEventTap }: { lessons: Lesson[]; tab: We
           {hourMarks.map((m) => (
             <div
               key={m}
-              className="absolute right-1 text-xs font-medium font-cb-mono text-cb-body select-none"
+              className="absolute right-1 text-xs font-medium font-atelier-mono text-atelier-body select-none"
               style={{ top: (m - CAL_START) * pxPerMin - 6 }}
             >
               {fmtMin(m)}
@@ -625,7 +602,7 @@ function CalendarView({ lessons, tab, onEventTap }: { lessons: Lesson[]; tab: We
           return (
             <div
               key={d.name}
-              className={`cal-col relative ${isToday ? "bg-cb-soft" : ""}`}
+              className={`cal-col relative ${isToday ? "bg-atelier-panel" : ""}`}
             >
               {/* Hour grid lines */}
               {hourMarks.map((m) => (
@@ -668,13 +645,13 @@ function CalendarView({ lessons, tab, onEventTap }: { lessons: Lesson[]; tab: We
                 const gapPx   = 3;
                 const colW    = `calc((100% - ${gapPx * (ev.cols + 1)}px) / ${ev.cols})`;
                 const leftOff = `calc(${gapPx}px + ${ev.col} * (${colW} + ${gapPx}px))`;
-                const h       = Math.max((ev.end - ev.start) * pxPerMin - 4, 28);
-                const tall    = h > 52;
-                const veryTall = h > 80;
+                const h       = Math.max((ev.end - ev.start) * pxPerMin - 4, 44);
+                const tall    = h >= 62;
+                const veryTall = h >= 96;
                 return (
                   <div
                     key={ev.id}
-                    className={`cal-event border p-1 sm:p-2 ${EVENT_TONE[ev.type]}`}
+                    className={`cal-event border p-1 sm:px-2 ${EVENT_TONE[ev.type]}`}
                     style={{
                       top: (ev.start - CAL_START) * pxPerMin + 2,
                       height: h,
@@ -698,11 +675,11 @@ function CalendarView({ lessons, tab, onEventTap }: { lessons: Lesson[]; tab: We
                   >
                     {tall && (
                       <div
-                        className="mb-1 truncate font-cb-mono text-xs font-medium text-cb-body"
+                        className="mb-0.5 truncate font-atelier-mono text-sm font-medium text-atelier-body"
                       >
                         {fmtMin(ev.start)}
                         {ev.week !== "her" && (
-                          <span className="ml-1 text-cb-ink">
+                          <span className="ml-1 text-atelier-ink">
                             {ev.week === "ust" ? "Ü" : "A"}
                           </span>
                         )}
@@ -721,7 +698,7 @@ function CalendarView({ lessons, tab, onEventTap }: { lessons: Lesson[]; tab: We
                     </p>
                     {veryTall && (
                       <p
-                        className="mt-1 truncate font-cb-mono text-xs text-cb-body"
+                        className="mt-0.5 truncate font-atelier-mono text-sm text-atelier-body"
                       >
                         {ev.room}
                       </p>
@@ -802,17 +779,20 @@ function Sidebar({ activeTab, setActiveTab }: { activeTab: WeekFilter; setActive
   };
   return (
     <aside
-      className="desktop-only fixed top-0 left-0 bottom-0 w-[220px] flex flex-col z-30"
+      className="desktop-only fixed top-0 left-0 bottom-0 w-(--sidebar-width) flex flex-col z-30"
       style={{ background: "var(--md-surface-container-low)", borderRight: "1px solid var(--md-outline-variant)" }}
     >
-      <div className="flex-1 overflow-y-auto px-4 pt-12 pb-6">
+      <div className="flex-1 overflow-y-auto px-2 pt-4 pb-3">
         {/* Brand — MD3 Navigation Drawer headline */}
-        <div className="px-4 mb-6">
-          <p className="text-2xl leading-none font-semibold tracking-tight text-cb-blue">M416a1</p>
-          <p className="mt-2 text-sm text-cb-body">AZTU · Dərs Cədvəli</p>
+        <div className="mb-4 flex items-center gap-2 px-2">
+          <span aria-hidden="true" className="grid size-8 shrink-0 place-items-center rounded-atelier-control bg-atelier-blue font-atelier-mono text-sm font-medium text-atelier-ink">M</span>
+          <div>
+            <p className="font-atelier-mono text-sm font-medium text-atelier-ink">M416a1</p>
+            <p className="text-sm text-atelier-body">AZTU</p>
+          </div>
         </div>
         {/* Section label — MD3 Label Small */}
-        <p className="px-4 mb-2 text-sm font-semibold text-cb-body">
+        <p className="px-2 mb-1 text-sm font-medium text-atelier-body">
           Həftə
         </p>
         <div className="space-y-1" role="group" aria-label="Həftə">
@@ -835,7 +815,7 @@ function Sidebar({ activeTab, setActiveTab }: { activeTab: WeekFilter; setActive
           ))}
         </div>
       </div>
-      <div className="px-4 py-4" style={{ borderTop: "1px solid var(--md-outline-variant)" }}>
+      <div className="border-t border-atelier-hairline p-3">
         <WeekIndicator />
       </div>
     </aside>
@@ -848,17 +828,17 @@ function DayHeader({ day, count, current }: { day: string; count: number; curren
   const todayAZ = AZ_DAY_BY_JS[now.getDay()];
   const isToday = current && day === todayAZ;
   return (
-    <div className="flex flex-wrap items-center gap-3 mb-3">
+    <div className="mb-1.5 flex flex-wrap items-center gap-2">
       {/* MD3 Title Small */}
       <h2
-        className="text-lg font-semibold text-cb-ink"
+        className="text-base font-semibold text-atelier-ink"
       >
         {day}
       </h2>
       {isToday && (
         <Badge>Bu gün</Badge>
       )}
-      <span className="ml-auto text-sm text-cb-body"><span className="font-cb-mono">{count}</span> dərs</span>
+      <span className="ml-auto text-sm text-atelier-body"><span className="font-atelier-mono">{count}</span> dərs</span>
     </div>
   );
 }
@@ -866,10 +846,10 @@ function DayHeader({ day, count, current }: { day: string; count: number; curren
 // ── Empty state ───────────────────────────────────────────────────
 function EmptyState() {
   return (
-    <div className="flex flex-col items-center py-16 text-center">
+    <div className="flex flex-col items-center py-8 text-center">
       {/* MD3 icon container */}
       <div
-        className="w-14 h-14 rounded-full flex items-center justify-center mb-4"
+        className="mb-2 flex size-10 items-center justify-center rounded-atelier-control"
         style={{ background: "var(--md-secondary-container)" }}
       >
         <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="var(--md-on-secondary-container)" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
@@ -909,12 +889,12 @@ export default function App() {
           if (!dayLessons?.length) return null;
           const sorted = dayLessons.slice().sort((a, b) => a.time.localeCompare(b.time));
           return (
-            <section key={day} className="mb-6">
+            <section key={day} className="mb-3">
               <DayHeader day={day} count={sorted.length} current={showNextBanner} />
-              <div className="overflow-hidden rounded-cb-card border border-cb-hairline bg-cb-canvas">
+              <div className="overflow-hidden rounded-atelier-card border border-atelier-hairline bg-atelier-panel">
                 {sorted.map((l) => {
                   const d = delay;
-                  delay += 35;
+                  delay += 15;
                   return (
                     <LessonCard
                       key={l.id}
@@ -935,7 +915,7 @@ export default function App() {
   const isCal = view === "calendar";
 
   return (
-    <div className="min-h-dvh bg-cb-canvas">
+    <div className="min-h-dvh bg-atelier-canvas">
       <Sidebar activeTab={activeTab} setActiveTab={setActiveTab} />
 
       <div
@@ -951,22 +931,22 @@ export default function App() {
             borderBottom: "1px solid var(--md-outline-variant)",
           }}
         >
-          <div className="flex flex-wrap items-center justify-between gap-2 px-4 pt-6 pb-3">
+          <div className="flex flex-wrap items-center justify-between gap-2 px-3 pt-2 pb-1">
             <div>
               {/* MD3 Headline Small */}
               <h1
-                className="text-cb-compact-display font-normal text-cb-ink"
+                className="text-atelier-compact font-medium text-atelier-ink"
               >
                 Dərs Cədvəli
               </h1>
               {/* MD3 Body Small */}
-              <p className="mt-1 text-sm text-cb-body">
+              <p className="text-sm text-atelier-body">
                 M416a1 · AZTU
               </p>
             </div>
             <WeekIndicator compact />
           </div>
-          <div className="flex flex-wrap items-center gap-2 px-4 pb-3 pt-1">
+          <div className="flex flex-wrap items-center gap-2 px-3 pb-2 pt-1">
             <div className="seg-wrap flex-1" role="group" aria-label="Həftə">
               {TABS.map((t) => (
                 <button
@@ -992,27 +972,27 @@ export default function App() {
         </header>
 
         {/* Desktop header */}
-        <div className="desktop-only mx-auto w-full max-w-7xl flex-none px-8 pt-12 pb-4 flex items-end justify-between gap-4">
+        <div className="desktop-only mx-auto flex w-full max-w-6xl flex-none items-center justify-between gap-3 px-5 py-3">
           <div>
-            <div className="flex items-center gap-2 mb-2">
+            <div className="flex items-center gap-2">
               {/* MD3 Label Medium */}
-              <p className="text-sm font-medium text-cb-body">Dərs cədvəli</p>
+              <p className="text-sm font-medium text-atelier-body">Dərs cədvəli</p>
               {activeTab === currentWeek && (
                 <Badge>Bu həftə</Badge>
               )}
             </div>
             {/* MD3 Display Small */}
-            <h1 className="text-cb-display font-normal text-cb-ink">
+            <h1 className="text-atelier-display font-medium text-atelier-ink">
               {activeTab === "ust" ? "Üst Həftə" : "Alt Həftə"}
             </h1>
           </div>
-          <div className="flex flex-col items-end gap-2 mb-0.5">
-            <ViewToggle view={view} setView={setView} />
+          <div className="flex items-center gap-3">
             {filtered.length > 0 && (
-              <span className="text-sm text-cb-body">
-                <span className="font-cb-mono">{filtered.length}</span> dərs
+              <span className="text-sm text-atelier-body">
+                <span className="font-atelier-mono">{filtered.length}</span> dərs
               </span>
             )}
+            <ViewToggle view={view} setView={setView} />
           </div>
         </div>
 
@@ -1022,9 +1002,9 @@ export default function App() {
           </div>
         ) : (
           <>
-            <div className="mx-auto max-w-7xl px-4 pt-4 pb-4 md:px-8">{listContent}</div>
-            <div className="flex justify-center py-6 px-4">
-              <span className="text-center text-sm text-cb-body">
+            <div className="mx-auto max-w-6xl px-3 pt-2 md:px-5">{listContent}</div>
+            <div className="flex justify-center px-3 pb-3">
+              <span className="text-center text-sm text-atelier-body">
                 © 2026 AZTU M416a1 · Samir Jumshudzada
               </span>
             </div>
