@@ -1,69 +1,58 @@
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Roboto+Mono:wght@400;500&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap');
 @import 'tailwindcss';
 
-/* Academic schedule system — clean paper surfaces and classroom colors */
+/* Coinbase design guide — shared tokens for the timetable. */
+@theme static {
+  --color-cb-blue: #0052ff;
+  --color-cb-active: #003ecc;
+  --color-cb-ink: #0a0b0d;
+  --color-cb-body: #5b616e;
+  --color-cb-hairline: #dee1e6;
+  --color-cb-canvas: #ffffff;
+  --color-cb-soft: #f7f7f7;
+  --color-cb-strong: #eef0f3;
+  --color-cb-elevated: #16181c;
+  --color-cb-on-dark-soft: #a8acb3;
+  --color-cb-down: #cf202f;
+  --font-cb-sans: 'Inter', -apple-system, system-ui, 'Segoe UI', sans-serif;
+  --font-cb-mono: 'JetBrains Mono', monospace;
+  --radius-cb-card: 24px;
+  --radius-cb-pill: 100px;
+  --text-cb-display: 52px;
+  --text-cb-display--line-height: 1;
+  --text-cb-display--letter-spacing: -1.3px;
+  --text-cb-compact-display: 36px;
+  --text-cb-compact-display--line-height: 1.11;
+  --text-cb-compact-display--letter-spacing: -0.5px;
+}
+
 :root {
-  --md-primary:                  #365F78;
-  --md-on-primary:               #FFFFFF;
-  --md-primary-container:        #DCEBF1;
-  --md-on-primary-container:     #173946;
-
-  --md-secondary:                #5C6670;
-  --md-on-secondary:             #FFFFFF;
-  --md-secondary-container:      #E9EEF0;
-  --md-on-secondary-container:   #202B31;
-
-  --md-tertiary:                 #9A5037;
-  --md-on-tertiary:              #FFFFFF;
-  --md-tertiary-container:       #F5E4DC;
-  --md-on-tertiary-container:    #542313;
-
-  --md-error:                    #B3261E;
-  --md-on-error:                 #FFFFFF;
-  --md-error-container:          #F9DEDC;
-  --md-on-error-container:       #410E0B;
-
-  --md-background:               #F7F7F3;
-  --md-on-background:            #1D2327;
-  --md-surface:                  #FFFFFF;
-  --md-on-surface:               #1D2327;
-  --md-surface-variant:          #E7EBEC;
-  --md-on-surface-variant:       #5F686D;
-
-  --md-surface-container-lowest: #FFFFFF;
-  --md-surface-container-low:    #FBFBF8;
-  --md-surface-container:        #F1F3F2;
-  --md-surface-container-high:   #EAEEED;
-  --md-surface-container-highest:#E2E7E7;
-
-  --md-inverse-surface:          #273035;
-  --md-inverse-on-surface:       #F4F6F5;
-  --md-inverse-primary:          #A9CDDC;
-
-  --md-outline:                  #778186;
-  --md-outline-variant:          #CCD3D4;
-
-  --md-scrim:                    #000000;
-  --md-shadow:                   #000000;
-  --md-surface-tint:             #365F78;
-
-  --md-custom-teal:              #755A21;
-  --md-custom-teal-container:    #F1E8CB;
-
-  --md-elevation-1: rgba(29, 35, 39, 0.03);
-  --md-elevation-2: rgba(29, 35, 39, 0.05);
-  --md-elevation-3: rgba(29, 35, 39, 0.08);
-
-  --md-shape-extra-small:  3px;
-  --md-shape-small:        5px;
-  --md-shape-medium:       8px;
-  --md-shape-large:        12px;
-  --md-shape-extra-large:  18px;
-  --md-shape-full:         9999px;
-
-  --md-font-plain:         'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
-  --md-font-brand:         'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
-  --md-font-mono:          'Roboto Mono', 'SF Mono', monospace;
+  --md-primary: var(--color-cb-blue);
+  --md-on-primary: var(--color-cb-canvas);
+  --md-primary-container: var(--color-cb-strong);
+  --md-on-primary-container: var(--color-cb-ink);
+  --md-secondary-container: var(--color-cb-strong);
+  --md-on-secondary-container: var(--color-cb-ink);
+  --md-tertiary: var(--color-cb-blue);
+  --md-error: var(--color-cb-down);
+  --md-background: var(--color-cb-canvas);
+  --md-on-background: var(--color-cb-ink);
+  --md-surface: var(--color-cb-canvas);
+  --md-on-surface: var(--color-cb-ink);
+  --md-on-surface-variant: var(--color-cb-body);
+  --md-surface-container-lowest: var(--color-cb-canvas);
+  --md-surface-container-low: var(--color-cb-soft);
+  --md-surface-container: var(--color-cb-soft);
+  --md-surface-container-high: var(--color-cb-strong);
+  --md-surface-container-highest: var(--color-cb-strong);
+  --md-outline: var(--color-cb-body);
+  --md-outline-variant: var(--color-cb-hairline);
+  --md-shape-extra-small: 8px;
+  --md-shape-small: 8px;
+  --md-shape-extra-large: var(--radius-cb-card);
+  --md-shape-full: var(--radius-cb-pill);
+  --md-font-plain: var(--font-cb-sans);
+  --md-font-mono: var(--font-cb-mono);
 
   /* ── Motion ── */
   --md-ease-standard:           cubic-bezier(0.2, 0.0, 0, 1.0);
@@ -79,62 +68,12 @@
   --md-duration-medium4: 400ms;
   --md-duration-long1:  450ms;
 
-  --md-shadow-1: 0 1px 2px rgba(29,35,39,0.06);
-  --md-shadow-2: 0 6px 18px rgba(29,35,39,0.08);
-  --md-shadow-3: 0 12px 32px rgba(29,35,39,0.10);
-  --md-shadow-4: 0 20px 48px rgba(29,35,39,0.16);
-
-  /* ══ Alias map — keeps App.tsx var() calls working ══ */
-
-  /* Lecture (Mühazirə) → primary purple */
-  --blue:        var(--md-primary);
-  --blue-dim:    var(--md-primary-container);
-
-  /* Seminar → tertiary pink */
-  --green:       var(--md-tertiary);
-  --green-dim:   var(--md-tertiary-container);
-
-  /* Ust week → secondary purple-gray */
-  --amber:       var(--md-secondary);
-  --amber-dim:   var(--md-secondary-container);
-
-  /* Alt week → custom teal */
-  --violet:      var(--md-custom-teal);
-  --violet-dim:  var(--md-custom-teal-container);
-
-  /* Status */
-  --red:         var(--md-error);
-
-  /* Text hierarchy */
-  --ink:         var(--md-on-background);
-  --ink-2:       var(--md-on-surface-variant);
-  --ink-3:       var(--md-outline);
-  --ink-4:       var(--md-outline-variant);
-
-  /* Surfaces */
-  --bg:          var(--md-background);
-  --surface:     var(--md-surface-container-lowest);
-  --surface-2:   var(--md-surface-container);
-
-  /* Dividers */
-  --rule:        rgba(204, 211, 212, 0.65);
-  --rule-strong: var(--md-outline-variant);
-
-  /* Shadows */
-  --shadow-sm:   var(--md-shadow-1);
-  --shadow-md:   var(--md-shadow-3);
-
-  /* Radii */
-  --r-card:      var(--md-shape-medium);
-  --r-pill:      var(--md-shape-full);
-  --r-sm:        var(--md-shape-extra-small);
-
-  /* Mono font */
-  --font-mono:   var(--md-font-mono);
+  --md-shadow-2: 0 4px 12px rgb(0 0 0 / 0.04);
+  --rule: var(--color-cb-strong);
 }
 
 /* ── Base ──────────────────────────────────────────────────────── */
-html, body {
+body {
   background: var(--md-background);
   color: var(--md-on-background);
   font-family: var(--md-font-plain);
@@ -145,11 +84,9 @@ html, body {
   -moz-osx-font-smoothing: grayscale;
 }
 
-body {
-  background-image:
-    linear-gradient(rgba(54, 95, 120, 0.035) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(54, 95, 120, 0.035) 1px, transparent 1px);
-  background-size: 28px 28px;
+:focus-visible {
+  outline: 2px solid var(--color-cb-blue);
+  outline-offset: -2px;
 }
 
 /* ── Scrollbars ────────────────────────────────────────────────── */
@@ -163,9 +100,7 @@ body {
 /* ── MD3 Elevated Card — lesson card ──────────────────────────── */
 .lesson-card {
   background: var(--md-surface);
-  border: 1px solid var(--md-outline-variant);
-  border-radius: var(--md-shape-medium);
-  box-shadow: var(--md-shadow-1);
+  border-bottom: 1px solid var(--md-outline-variant);
   cursor: pointer;
   transition:
     box-shadow var(--md-duration-medium1) var(--md-ease-standard),
@@ -186,30 +121,20 @@ body {
   z-index: 1;
 }
 .lesson-card:hover {
-  box-shadow: var(--md-shadow-2);
-  border-color: var(--md-outline);
-  transform: translateY(-1px);
-}
-.lesson-card:hover::after {
-  background: color-mix(in srgb, var(--md-on-surface) 8%, transparent);
+  background: var(--color-cb-soft);
 }
 .lesson-card:active::after {
   background: color-mix(in srgb, var(--md-on-surface) 12%, transparent);
 }
-.lesson-card .card-accent {
-  position: absolute;
-  left: 0; top: 0; bottom: 0;
-  width: 3px;
-}
+.lesson-card:last-child { border-bottom: 0; }
 
 /* ── MD3 Segmented Button ──────────────────────────────────────── */
 .seg-wrap {
-  background: var(--md-surface);
-  border: 1px solid var(--md-outline-variant);
-  border-radius: var(--md-shape-small);
-  padding: 0;
+  background: var(--color-cb-strong);
+  border-radius: var(--radius-cb-pill);
+  padding: 4px;
+  gap: 4px;
   display: inline-flex;
-  overflow: hidden;
 }
 .seg-btn {
   font-family: var(--md-font-plain);
@@ -217,9 +142,9 @@ body {
   font-weight: 500;
   letter-spacing: 0.006em;
   color: var(--md-on-surface);
-  border-radius: 0;
-  padding: 6px 16px;
-  height: 40px;
+  border-radius: var(--radius-cb-pill);
+  padding: 6px 12px;
+  height: 44px;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -228,13 +153,13 @@ body {
     color var(--md-duration-short3) var(--md-ease-standard);
   white-space: nowrap;
   position: relative;
-  border-right: 1px solid var(--md-outline-variant);
 }
 .seg-btn:last-child { border-right: none; }
 .seg-btn::before {
   content: '';
   position: absolute;
   inset: 0;
+  border-radius: inherit;
   background: transparent;
   transition: background var(--md-duration-short4) var(--md-ease-standard);
 }
@@ -242,50 +167,42 @@ body {
   background: color-mix(in srgb, var(--md-on-surface) 8%, transparent);
 }
 .seg-btn.active {
-  background: var(--md-on-surface);
+  background: var(--md-primary);
   color: var(--md-surface);
   font-weight: 600;
 }
 .seg-btn.active:hover::before {
-  background: color-mix(in srgb, var(--md-on-secondary-container) 8%, transparent);
+  background: var(--color-cb-active);
+  z-index: -1;
 }
+.seg-btn.active { isolation: isolate; }
+.seg-btn.active:focus-visible, .side-item.active:focus-visible { outline-color: var(--color-cb-ink); outline-offset: 2px; }
 .seg-icon {
   display: inline-flex;
   align-items: center;
   justify-content: center;
   padding: 0 12px;
-  height: 40px;
+  min-width: 44px;
 }
 .seg-icon.active {
   color: var(--md-surface);
 }
 
 /* ── MD3 Modal Bottom Sheet ────────────────────────────────────── */
-.sheet-overlay {
-  position: fixed;
-  inset: 0;
-  background: rgba(0, 0, 0, 0.32);
-  z-index: 60;
-  opacity: 0;
-  transition: opacity var(--md-duration-medium2) var(--md-ease-standard);
-  pointer-events: none;
-}
-.sheet-overlay.open { opacity: 1; pointer-events: auto; }
-
 .sheet-panel {
   position: fixed;
-  left: 0; right: 0; bottom: 0;
-  z-index: 61;
+  inset: auto 0 0;
+  width: 100%;
+  margin: 0;
   background: var(--md-surface);
   border-radius: var(--md-shape-extra-large) var(--md-shape-extra-large) 0 0;
-  padding: 0 0 env(safe-area-inset-bottom, 16px);
-  box-shadow: var(--md-shadow-4);
-  transform: translateY(100%);
-  transition: transform var(--md-duration-medium4) var(--md-ease-emphasized-decel);
+  padding-bottom: env(safe-area-inset-bottom, 0px);
   max-height: 80dvh;
   overflow-y: auto;
 }
-.sheet-panel.open { transform: translateY(0); }
+.sheet-panel::backdrop {
+  background: color-mix(in srgb, var(--color-cb-ink) 55%, transparent);
+}
 
 @media (min-width: 768px) {
   .sheet-panel {
@@ -296,15 +213,7 @@ body {
     width: 480px;
     max-height: 72dvh;
     border-radius: var(--md-shape-extra-large);
-    transform: translate(-50%, -46%) scale(0.95);
-    opacity: 0;
-    transition:
-      transform var(--md-duration-medium4) var(--md-ease-emphasized-decel),
-      opacity var(--md-duration-medium1) var(--md-ease-standard);
-  }
-  .sheet-panel.open {
-    transform: translate(-50%, -50%) scale(1);
-    opacity: 1;
+    transform: translate(-50%, -50%);
   }
 }
 
@@ -363,14 +272,14 @@ body {
   align-items: center;
   gap: 12px;
   padding: 0 24px 0 16px;
-  border-radius: var(--md-shape-small);
+  border-radius: var(--radius-cb-pill);
   font-family: var(--md-font-plain);
   font-size: 14px;
   font-weight: 500;
   letter-spacing: 0.006em;
   color: var(--md-on-surface-variant);
   width: 100%;
-  height: 56px;
+  min-height: 44px;
   text-align: left;
   position: relative;
   transition:
@@ -389,8 +298,8 @@ body {
   background: color-mix(in srgb, var(--md-on-surface-variant) 8%, transparent);
 }
 .side-item.active {
-  background: var(--md-on-surface);
-  color: var(--md-surface);
+  background: var(--color-cb-blue);
+  color: var(--color-cb-canvas);
 }
 .side-item.active:hover::before {
   background: color-mix(in srgb, var(--md-on-secondary-container) 8%, transparent);
@@ -435,14 +344,6 @@ body {
   );
   background-size: 28px 28px;
   animation: progressStripe 1.2s linear infinite;
-}
-
-/* Paper-like structure keeps the dense schedule calm and easy to scan. */
-.main-area {
-  background-image:
-    linear-gradient(rgba(54, 95, 120, 0.03) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(54, 95, 120, 0.03) 1px, transparent 1px);
-  background-size: 28px 28px;
 }
 
 aside.desktop-only {
