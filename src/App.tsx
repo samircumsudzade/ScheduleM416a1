@@ -521,7 +521,7 @@ function CalendarView({ lessons, tab, clock, onEventTap }: {
   const span = CAL_END - CAL_START;
 
   const viewportRef = useRef<HTMLDivElement>(null);
-  const headerHeight = 40;
+  const headerHeight = 46;
   const [gridHeight, setGridHeight] = useState(span * 1.15);
 
   useLayoutEffect(() => {
@@ -557,27 +557,22 @@ function CalendarView({ lessons, tab, clock, onEventTap }: {
           const isToday = isCurrent && d.name === todayAZ;
           const hasClass = lessons.some((l) => l.day === d.name);
           return (
-            <div key={`h-${d.name}`} className="cal-colhead flex items-center justify-center gap-1 px-1">
-              <span
-                className={`font-atelier-mono text-xs font-medium uppercase ${isToday ? "text-atelier-ink" : "text-atelier-body"}`}
-              >
-                {d.short}
-              </span>
+            <div
+              key={`h-${d.name}`}
+              aria-current={isToday ? "date" : undefined}
+              className={`cal-colhead flex flex-col items-center justify-center px-1 ${isToday ? "shadow-[inset_0_-2px_var(--color-atelier-blue)]" : ""}`}
+            >
               <div className="flex items-center gap-1">
-                <span
-                  className="inline-flex items-center justify-center"
-                  style={
-                    isToday
-                      ? { width: 24, height: 24, borderRadius: "var(--radius-atelier-control)", background: "var(--md-primary)", color: "var(--md-on-primary)", fontSize: 14, fontWeight: 500, fontFamily: "var(--md-font-plain)" }
-                      : { fontSize: 14, fontWeight: 400, color: hasClass ? "var(--md-on-surface)" : "var(--md-outline)", fontFamily: "var(--md-font-plain)" }
-                  }
-                >
-                  {date.getUTCDate()}
-                </span>
+                <span className={`font-atelier-mono text-xs font-medium uppercase ${isToday ? "text-atelier-ink" : "text-atelier-body"}`}>{d.short}</span>
+                <time
+                  dateTime={date.toISOString().slice(0, 10)}
+                  className={`inline-flex items-center justify-center text-sm ${isToday ? "h-5 min-w-6 rounded-full bg-atelier-blue px-1 font-semibold text-atelier-on-blue" : hasClass ? "text-atelier-ink" : "text-atelier-muted"}`}
+                >{date.getUTCDate()}</time>
                 {hasClass && !isToday && (
                   <span className="size-1 rounded-full flex-none bg-atelier-muted" />
                 )}
               </div>
+              {isToday && <span className="text-xs leading-4 font-semibold text-atelier-glow">Bu gün</span>}
             </div>
           );
         })}
@@ -602,7 +597,7 @@ function CalendarView({ lessons, tab, clock, onEventTap }: {
           return (
             <div
               key={d.name}
-              className={`cal-col relative ${isToday ? "bg-atelier-panel" : ""}`}
+              className={`cal-col relative ${isToday ? "bg-atelier-panel ring-1 ring-inset ring-atelier-blue" : ""}`}
             >
               {/* Hour grid lines */}
               {hourMarks.map((m) => (
@@ -823,6 +818,7 @@ function EmptyState() {
 
 // ── App ───────────────────────────────────────────────────────────
 const SHOW_LIST_VIEW = false;
+const todayDateFormat = new Intl.DateTimeFormat("az-AZ", { day: "numeric", month: "short", timeZone: "UTC" });
 
 export default function App() {
   useTick(1000);
@@ -837,6 +833,8 @@ export default function App() {
   const [overlayHeight, setOverlayHeight] = useState(0);
 
   const filtered = filterLessons(LESSONS, activeTab);
+  const todayCaption = `Bu gün · ${today}, ${todayDateFormat.format(clock.date)}`;
+  const isViewingCurrentWeek = activeTab === currentWeek;
 
   const isWeekend = clock.weekday === 0 || clock.weekday === 6;
   const weekendWeek = isWeekend ? getCurrentWeek(clock.date + 7 * DAY_MS) : null;
@@ -904,6 +902,9 @@ export default function App() {
               </p>
             </div>
             <WeekIndicator currentWeek={currentWeek} />
+            {isCal && (!isViewingCurrentWeek || !DAY_META_MOBILE.some((day) => day.name === today)) && (
+              <p className="w-full text-sm font-medium text-atelier-glow">{todayCaption}</p>
+            )}
           </div>
           <div className="flex flex-wrap items-center gap-2 px-3 pb-2 pt-1">
             <WeekToggle currentWeek={currentWeek} activeTab={activeTab} setActiveTab={setActiveTab} />
@@ -920,6 +921,9 @@ export default function App() {
             </div>
           </div>
           <div className="flex items-center gap-3">
+            {isCal && !isViewingCurrentWeek && (
+              <p className="text-sm font-medium text-atelier-glow">{todayCaption}</p>
+            )}
             {filtered.length > 0 && (
               <span className="text-sm text-atelier-body">
                 <span className="font-atelier-mono">{filtered.length}</span> dərs
