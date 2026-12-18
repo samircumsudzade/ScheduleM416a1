@@ -83,6 +83,25 @@ body {
   -moz-osx-font-smoothing: grayscale;
 }
 
+@media (max-width: 767px), (hover: none) and (pointer: coarse) {
+  html,
+  body {
+    overflow: hidden;
+    overscroll-behavior: none;
+  }
+
+  /* Lock the document even in mobile Safari versions that still rubber-band. */
+  body {
+    position: fixed;
+    inset: 0;
+  }
+
+  /* The lesson dialog is a sibling, so its content can still pan vertically. */
+  [data-calendar] {
+    touch-action: pinch-zoom;
+  }
+}
+
 @media (max-width: 767px) {
   body { background: var(--color-atelier-panel); }
 

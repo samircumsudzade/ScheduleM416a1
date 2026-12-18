@@ -882,7 +882,7 @@ export default function App() {
 
   return (
     <div className="min-h-dvh bg-atelier-canvas">
-      <div className="mobile-safe-edges relative flex h-dvh flex-col overflow-hidden">
+      <div data-calendar={isCal || undefined} className="mobile-safe-edges relative flex h-dvh flex-col overflow-hidden">
         {/* Mobile header — MD3 Top App Bar (Medium) */}
         <header
           className="mobile-only flex-none sticky top-0 z-30 bg-atelier-panel pt-[env(safe-area-inset-top,0px)]"
