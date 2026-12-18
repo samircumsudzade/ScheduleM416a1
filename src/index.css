@@ -132,9 +132,6 @@ body {
   transition: background var(--md-duration-short3) var(--md-ease-standard);
   z-index: 1;
 }
-.lesson-card:hover {
-  background: var(--color-atelier-elevated);
-}
 .lesson-card:active::after {
   background: color-mix(in srgb, var(--md-on-surface) 12%, transparent);
 }
@@ -176,17 +173,10 @@ body {
   background: transparent;
   transition: background var(--md-duration-short4) var(--md-ease-standard);
 }
-.seg-btn:hover::before {
-  background: color-mix(in srgb, var(--md-on-surface) 8%, transparent);
-}
 .seg-btn.active {
   background: var(--md-primary);
   color: var(--md-on-primary);
   font-weight: 600;
-}
-.seg-btn.active:hover::before {
-  background: var(--color-atelier-active);
-  z-index: -1;
 }
 .seg-btn.active { isolation: isolate; }
 .seg-icon {
@@ -277,8 +267,20 @@ body {
     filter var(--md-duration-short4) var(--md-ease-standard),
     background var(--md-duration-short3) var(--md-ease-standard);
 }
-.cal-event:hover {
-  filter: brightness(1.15);
+@media (hover: hover) {
+  .lesson-card:hover {
+    background: var(--color-atelier-elevated);
+  }
+  .seg-btn:hover::before {
+    background: color-mix(in srgb, var(--md-on-surface) 8%, transparent);
+  }
+  .seg-btn.active:hover::before {
+    background: var(--color-atelier-active);
+    z-index: -1;
+  }
+  .cal-event:hover {
+    filter: brightness(1.15);
+  }
 }
 .cal-event:active { transform: scale(0.99); }
 

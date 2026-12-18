@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState, type MouseEvent } from "react";
 
 // ── Types ──────────────────────────────────────────────────────────
 type WeekFilter = "ust" | "alt";
@@ -158,6 +158,19 @@ function WeekPill({ week }: { week: LessonWeek }) {
   return <Badge>{week === "ust" ? "Üst" : "Alt"}</Badge>;
 }
 
+function isTouchActivation(event: MouseEvent<HTMLElement>) {
+  return ("pointerType" in event.nativeEvent && event.nativeEvent.pointerType === "touch") ||
+    (event.detail > 0 && window.matchMedia("(pointer: coarse)").matches);
+}
+
+function prepareLessonTrigger(event: MouseEvent<HTMLElement>) {
+  if (isTouchActivation(event)) {
+    event.currentTarget.blur();
+  } else {
+    event.currentTarget.focus({ preventScroll: true });
+  }
+}
+
 // ── Schedule dock ────────────────────────────────────────────────
 function ScheduleDock({ next, weekendWeek, activeTab, minute, onLesson, onWeek, onResize }: {
   next: ReturnType<typeof getNextClass>;
@@ -191,7 +204,7 @@ function ScheduleDock({ next, weekendWeek, activeTab, minute, onLesson, onWeek, 
     <div ref={dockRef} className="pointer-events-none absolute inset-x-0 bottom-0 z-50 mx-auto w-full max-w-md px-3 pt-2 pb-[calc(--spacing(3)+env(safe-area-inset-bottom,0px))]">
       {next ? (
         <button type="button" aria-label={`${status} · ${when}${next.isNow ? " qalır" : ""} · ${next.lesson.subject} · Otaq: ${next.lesson.room}`} onClick={(event) => {
-          event.currentTarget.focus({ preventScroll: true });
+          prepareLessonTrigger(event);
           onLesson(next.lesson);
         }} className="pointer-events-auto flex w-full items-center gap-2.5 rounded-atelier-card border border-atelier-hairline bg-atelier-panel px-3 py-2 text-left shadow-lg hover:bg-atelier-elevated">
           <span aria-hidden="true" className="w-0.5 shrink-0 self-stretch rounded-full bg-atelier-glow" />
@@ -206,7 +219,10 @@ function ScheduleDock({ next, weekendWeek, activeTab, minute, onLesson, onWeek, 
         <div className="flex min-h-12 flex-wrap items-center justify-between gap-x-3 rounded-atelier-card border border-atelier-hairline bg-atelier-panel px-3 py-2 shadow-lg">
           <p className="text-sm text-atelier-body">Növbəti həftə: <strong className="font-semibold text-atelier-ink">{weekLabel}</strong></p>
           {weekendWeek !== null && weekendWeek !== activeTab && (
-            <button type="button" onClick={() => onWeek(weekendWeek)} className="pointer-events-auto min-h-11 rounded-atelier-control bg-atelier-elevated px-3 text-sm font-medium hover:bg-atelier-strong">Cədvəli göstər</button>
+            <button type="button" onClick={(event) => {
+              if (isTouchActivation(event)) event.currentTarget.blur();
+              onWeek(weekendWeek);
+            }} className="pointer-events-auto min-h-11 rounded-atelier-control bg-atelier-elevated px-3 text-sm font-medium hover:bg-atelier-strong">Cədvəli göstər</button>
           )}
         </div>
       )}
@@ -233,7 +249,7 @@ function DetailSheet({ lesson, onClose }: { lesson: Lesson | null; onClose: () =
     return () => {
       dialog.close();
       document.body.style.overflow = overflow;
-      if (trigger instanceof HTMLElement && trigger.isConnected) trigger.focus({ preventScroll: true });
+      if (trigger instanceof HTMLElement && trigger !== document.body && trigger.isConnected) trigger.focus({ preventScroll: true });
     };
   }, [open]);
 
@@ -405,7 +421,7 @@ function LessonCard({ lesson, delay = 0, onTap }: { lesson: Lesson; delay?: numb
       className="lesson-card fade-up"
       style={{ animationDelay: `${delay}ms` }}
       onClick={(event) => {
-        event.currentTarget.focus({ preventScroll: true });
+        prepareLessonTrigger(event);
         onTap();
       }}
       role="button"
@@ -639,7 +655,7 @@ function CalendarView({ lessons, tab, clock, overlayHeight, onEventTap }: {
                       width: colW,
                     }}
                     onClick={(event) => {
-                      event.currentTarget.focus({ preventScroll: true });
+                      prepareLessonTrigger(event);
                       onEventTap(ev);
                     }}
                     role="button"
@@ -749,7 +765,10 @@ function WeekToggle({ currentWeek, activeTab, setActiveTab }: { currentWeek: Wee
         <button
           key={tab.key}
           type="button"
-          onClick={() => setActiveTab(tab.key)}
+          onClick={(event) => {
+            if (isTouchActivation(event)) event.currentTarget.blur();
+            setActiveTab(tab.key);
+          }}
           className={`seg-btn flex-1 gap-1.5 ${activeTab === tab.key ? "active" : ""}`}
           aria-pressed={activeTab === tab.key}
           aria-current={tab.key === currentWeek ? "true" : undefined}
