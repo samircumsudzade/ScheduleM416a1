@@ -52,7 +52,12 @@ const DAY_META_MOBILE = DAY_META_ALL.slice(1, 5); // Tue–Fri only (4 class day
 const CAL_START = 18 * 60 + 30;
 const CAL_END   = 22 * 60 + 10;
 
-const UST_REF = new Date("2026-09-14T00:00:00");
+const DAY_MS = 86_400_000;
+const UST_REF = Date.UTC(2026, 8, 14);
+const bakuClock = new Intl.DateTimeFormat("en-GB", {
+  timeZone: "Asia/Baku", year: "numeric", month: "numeric", day: "numeric",
+  hour: "2-digit", minute: "2-digit", hourCycle: "h23",
+});
 
 const AZ_DAY_BY_JS: Record<number, string> = {
   0: "Bazar", 1: "Bazar ertəsi", 2: "Çərşənbə axşamı",
@@ -73,17 +78,23 @@ function fmtMin(m: number): string {
 }
 
 // ── Week logic ─────────────────────────────────────────────────────
-function getCurrentWeek(): "ust" | "alt" {
-  const idx = Math.floor((Date.now() - UST_REF.getTime()) / (7 * 864e5));
+function getScheduleClock(now = new Date()) {
+  const parts = Object.fromEntries(bakuClock.formatToParts(now).map(({ type, value }) => [type, Number(value)]));
+  const date = Date.UTC(parts.year, parts.month - 1, parts.day);
+  const weekday = new Date(date).getUTCDay();
+  return { date, weekday, minute: parts.hour * 60 + parts.minute };
+}
+
+function getCurrentWeek(date: number): WeekFilter {
+  const idx = Math.floor((date - UST_REF) / (7 * DAY_MS));
   return idx % 2 === 0 ? "ust" : "alt";
 }
 
-function getDisplayWeek(tab: WeekFilter): { monday: Date; week: "ust" | "alt"; isCurrent: boolean } {
-  const idx     = Math.floor((Date.now() - UST_REF.getTime()) / (7 * 864e5));
-  const monday  = new Date(UST_REF.getTime() + idx * 7 * 864e5);
-  const week: "ust" | "alt" = idx % 2 === 0 ? "ust" : "alt";
-  if (tab === week) return { monday, week, isCurrent: true };
-  return { monday: new Date(monday.getTime() + 7 * 864e5), week: tab, isCurrent: false };
+function getDisplayWeek(tab: WeekFilter, date: number) {
+  const idx = Math.floor((date - UST_REF) / (7 * DAY_MS));
+  const isCurrent = tab === getCurrentWeek(date);
+  const monday = UST_REF + (idx + (isCurrent ? 0 : 1)) * 7 * DAY_MS;
+  return { monday, isCurrent };
 }
 
 function filterLessons(lessons: Lesson[], tab: WeekFilter): Lesson[] {
@@ -98,37 +109,13 @@ function groupByDay(lessons: Lesson[]): Record<string, Lesson[]> {
 }
 
 // ── Next class ─────────────────────────────────────────────────────
-interface NextClassResult {
-  lesson: Lesson;
-  isToday: boolean;
-  isNow: boolean;
-  dayName: string;
-  startMin: number;
-  endMin: number;
-}
-function getNextClass(lessons: Lesson[]): NextClassResult | null {
-  const now     = new Date();
-  const todayJS = now.getDay();
-  const nowMin  = now.getHours() * 60 + now.getMinutes();
-
-  for (let offset = 0; offset < 7; offset++) {
-    const jsDay = (todayJS + offset) % 7;
-    const azDay = AZ_DAY_BY_JS[jsDay];
-    if (!azDay) continue;
-    const dayLessons = lessons
-      .filter((l) => l.day === azDay)
-      .sort((a, b) => parseRange(a.time).start - parseRange(b.time).start);
-    if (!dayLessons.length) continue;
-    const upcoming = offset === 0
-      ? dayLessons.filter((l) => parseRange(l.time).end > nowMin)
-      : dayLessons;
-    if (upcoming.length) {
-      const l = upcoming[0];
-      const { start, end } = parseRange(l.time);
-      return { lesson: l, isToday: offset === 0, isNow: offset === 0 && nowMin >= start && nowMin < end, dayName: azDay, startMin: start, endMin: end };
-    }
-  }
-  return null;
+function getNextClass(week: WeekFilter, day: string, minute: number) {
+  const next = filterLessons(LESSONS, week)
+    .filter((lesson) => lesson.day === day)
+    .map((lesson) => ({ lesson, ...parseRange(lesson.time) }))
+    .sort((a, b) => a.start - b.start)
+    .find(({ end }) => minute < end);
+  return next ? { ...next, isNow: minute >= next.start } : null;
 }
 
 // ── Hooks ──────────────────────────────────────────────────────────
@@ -171,80 +158,43 @@ function WeekPill({ week }: { week: LessonWeek }) {
   return <Badge>{week === "ust" ? "Üst" : "Alt"}</Badge>;
 }
 
-// ── Countdown ─────────────────────────────────────────────────────
-function Countdown({ startMin, endMin, isNow }: { startMin: number; endMin: number; isNow: boolean }) {
-  useTick(30000);
-  const now    = new Date();
-  const nowMin = now.getHours() * 60 + now.getMinutes();
-
-  if (isNow) {
-    const elapsed  = nowMin - startMin;
-    const total    = endMin - startMin;
-    const pct      = Math.min(100, Math.round((elapsed / total) * 100));
-    const remaining = endMin - nowMin;
-    const remStr = remaining <= 0 ? "Bitir" : remaining < 60 ? `${remaining} dəq` : `${Math.floor(remaining/60)}s ${remaining%60}d`;
-    return (
-      <div className="mt-2">
-        <div className="flex items-center justify-between mb-1.5">
-          <span className="text-sm font-semibold">
-            İndi davam edir
+// ── Schedule dock ────────────────────────────────────────────────
+function ScheduleDock({ next, weekendWeek, activeTab, minute, onLesson, onWeek }: {
+  next: ReturnType<typeof getNextClass>;
+  weekendWeek: WeekFilter | null;
+  activeTab: WeekFilter;
+  minute: number;
+  onLesson: (lesson: Lesson) => void;
+  onWeek: (week: WeekFilter) => void;
+}) {
+  if (!next && !weekendWeek) return null;
+  const weekLabel = weekendWeek === "ust" ? "Üst həftə" : "Alt həftə";
+  const status = next?.isNow ? "Dərs davam edir" : "Növbəti dərs";
+  const remaining = next ? next.end - minute : 0;
+  return (
+    <div className="mx-auto w-full max-w-xl shrink-0 px-3 pt-2 pb-[max(--spacing(3),env(safe-area-inset-bottom))]">
+      {next ? (
+        <button type="button" onClick={(event) => {
+          event.currentTarget.focus({ preventScroll: true });
+          onLesson(next.lesson);
+        }} className="flex w-full items-center gap-3 rounded-atelier-card border border-atelier-hairline bg-atelier-panel p-3 text-left hover:bg-atelier-elevated">
+          <span aria-hidden="true" className="h-9 w-1 shrink-0 rounded-full bg-atelier-glow" />
+          <span className="min-w-0 flex-1">
+            <span className="block text-sm text-atelier-body">{status} · <span className="font-atelier-mono">{next.isNow ? `${remaining} dəq qalır` : fmtMin(next.start)}</span></span>
+            <span className="mt-0.5 block text-sm font-semibold leading-snug">{next.lesson.subject}</span>
+            <span className="mt-0.5 block text-sm text-atelier-body">Otaq: {next.lesson.room}</span>
           </span>
-          <span className="text-sm text-atelier-body">{remStr} qalır</span>
+          <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="shrink-0 text-atelier-body"><path d="m9 6 6 6-6 6" /></svg>
+        </button>
+      ) : (
+        <div className="flex min-h-12 flex-wrap items-center justify-between gap-x-3 rounded-atelier-card border border-atelier-hairline bg-atelier-panel px-3 py-2">
+          <p className="text-sm text-atelier-body">Növbəti həftə: <strong className="font-semibold text-atelier-ink">{weekLabel}</strong></p>
+          {weekendWeek !== null && weekendWeek !== activeTab && (
+            <button type="button" onClick={() => onWeek(weekendWeek)} className="min-h-11 rounded-atelier-control bg-atelier-elevated px-3 text-sm font-medium hover:bg-atelier-strong">Cədvəli göstər</button>
+          )}
         </div>
-        <div className="h-1 rounded-full overflow-hidden bg-atelier-strong">
-          <div
-            className="h-full rounded-full progress-stripe"
-            style={{ width: `${pct}%`, background: "var(--md-tertiary)", transition: "width 1s ease" }}
-          />
-        </div>
-      </div>
-    );
-  }
-
-  const diff = startMin - nowMin;
-  if (diff <= 0) return null;
-  const h = Math.floor(diff / 60);
-  const m = diff % 60;
-  const label = h > 0 ? `${h} saat ${m} dəqiqə` : `${m} dəqiqə`;
-
-  return (
-    <div className="mt-1 flex items-center gap-2 text-sm text-atelier-body">
-      <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" className="shrink-0">
-        <circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/>
-      </svg>
-      <span>{label} qalır</span>
+      )}
     </div>
-  );
-}
-
-// ── Next class banner ─────────────────────────────────────────────
-function NextClassBanner({ lessons }: { lessons: Lesson[] }) {
-  useTick(60000);
-  const next = getNextClass(lessons);
-  if (!next) return null;
-  const { lesson, isToday, isNow, dayName, startMin, endMin } = next;
-  return (
-    <section aria-label="Növbəti dərs" className="mb-4 grid gap-2 rounded-atelier-frame border border-atelier-hairline bg-atelier-terminal bg-[radial-gradient(ellipse_at_top_right,color-mix(in_srgb,var(--color-atelier-glow)_30%,transparent),transparent_65%)] p-2 text-atelier-ink sm:grid-cols-[minmax(0,1fr)_auto]">
-      <div className="min-w-0 rounded-atelier-card border border-atelier-rule bg-atelier-panel p-3">
-        <div className="mb-1 inline-flex items-center gap-2 rounded-full bg-atelier-elevated px-2 py-0.5 font-atelier-mono text-xs font-medium uppercase tracking-wide">
-          <span aria-hidden="true" className="size-1.5 shrink-0 rounded-full bg-atelier-glow" />
-          {isNow ? "İndi davam edir" : isToday ? "Bu gün növbəti" : `${dayName} — növbəti`}
-        </div>
-        <p className="text-base font-semibold leading-snug">{lesson.subject}</p>
-        <p className="mt-0.5 text-sm text-atelier-body">{lesson.teacher} · {lesson.type}</p>
-        {isToday && <Countdown startMin={startMin} endMin={endMin} isNow={isNow} />}
-      </div>
-      <div className="grid grid-cols-2 items-center gap-3 rounded-atelier-card border border-atelier-rule bg-atelier-panel p-3 sm:min-w-52">
-        <div>
-          <p className="text-sm text-atelier-body">Başlama vaxtı</p>
-          <p className="font-atelier-mono text-base font-medium">{fmtMin(startMin)}</p>
-        </div>
-        <div>
-          <p className="text-sm text-atelier-body">Otaq</p>
-          <p className="font-atelier-mono text-base font-medium break-words">{lesson.room}</p>
-        </div>
-      </div>
-    </section>
   );
 }
 
@@ -252,12 +202,16 @@ function NextClassBanner({ lessons }: { lessons: Lesson[] }) {
 function DetailSheet({ lesson, onClose }: { lesson: Lesson | null; onClose: () => void }) {
   const open = lesson !== null;
   const dialogRef = useRef<HTMLDialogElement>(null);
+  const dragStart = useRef<number | null>(null);
+  const backdropPress = useRef(false);
 
   useEffect(() => {
     const dialog = dialogRef.current;
     if (!open || !dialog) return;
     const overflow = document.body.style.overflow;
     const trigger = document.activeElement;
+    dragStart.current = null;
+    backdropPress.current = false;
     dialog.showModal();
     document.body.style.overflow = "hidden";
     return () => {
@@ -323,21 +277,45 @@ function DetailSheet({ lesson, onClose }: { lesson: Lesson | null; onClose: () =
         className="sheet-panel"
         aria-labelledby="lesson-title"
         onCancel={(event) => { event.preventDefault(); onClose(); }}
-        onClick={(event) => {
-          if (event.target !== event.currentTarget) return;
+        onPointerDown={(event) => {
           const { left, right, top, bottom } = event.currentTarget.getBoundingClientRect();
-          if (event.clientX < left || event.clientX > right || event.clientY < top || event.clientY > bottom) onClose();
+          backdropPress.current = event.target === event.currentTarget &&
+            (event.clientX < left || event.clientX > right || event.clientY < top || event.clientY > bottom);
+        }}
+        onClick={(event) => {
+          const { left, right, top, bottom } = event.currentTarget.getBoundingClientRect();
+          if (backdropPress.current && event.target === event.currentTarget &&
+              (event.clientX < left || event.clientX > right || event.clientY < top || event.clientY > bottom)) onClose();
+          backdropPress.current = false;
         }}
       >
         {l && (
-          <div>
-            {/* MD3 drag handle */}
-            <div className="flex justify-center pt-2 md:hidden">
-              <div className="w-8 rounded-full" style={{ height: 4, background: "var(--md-on-surface-variant)", opacity: 0.4 }} />
-            </div>
-
-            {/* Header */}
-            <div className="border-b border-atelier-hairline px-4 pt-2 pb-3">
+          <>
+            <div className="shrink-0 border-b border-atelier-hairline">
+              <div aria-hidden="true" className="flex h-6 touch-none select-none items-center justify-center md:hidden"
+                onPointerDown={(event) => {
+                  if (!event.isPrimary) return;
+                  dragStart.current = event.clientY;
+                  event.currentTarget.setPointerCapture(event.pointerId);
+                }}
+                onPointerMove={(event) => {
+                  if (dragStart.current === null || !event.currentTarget.hasPointerCapture(event.pointerId)) return;
+                  dialogRef.current?.style.setProperty("--sheet-offset", `${Math.max(0, event.clientY - dragStart.current)}px`);
+                }}
+                onPointerUp={(event) => {
+                  const start = dragStart.current;
+                  dragStart.current = null;
+                  dialogRef.current?.style.removeProperty("--sheet-offset");
+                  if (start !== null && event.clientY - start > 64) onClose();
+                }}
+                onLostPointerCapture={() => {
+                  dragStart.current = null;
+                  dialogRef.current?.style.removeProperty("--sheet-offset");
+                }}
+              >
+                <span className="h-1 w-8 rounded-full bg-atelier-muted" />
+              </div>
+              <div className="px-4 pb-3 md:pt-2">
               <div className="flex items-center justify-between gap-2">
                 <div className="flex items-center gap-2 flex-wrap">
                   <TypeBadge type={l.type} />
@@ -349,6 +327,7 @@ function DetailSheet({ lesson, onClose }: { lesson: Lesson | null; onClose: () =
                 {/* MD3 Icon Button */}
                 <button
                   onClick={onClose}
+                  autoFocus
                   className="size-11 rounded-atelier-control flex items-center justify-center flex-none"
                   style={{ background: "var(--md-surface-container-highest)", color: "var(--md-on-surface-variant)" }}
                   aria-label="Bağla"
@@ -365,10 +344,12 @@ function DetailSheet({ lesson, onClose }: { lesson: Lesson | null; onClose: () =
               <p className="mt-1 text-sm text-atelier-body">
                 {duration} dəqiqə · {l.type}
               </p>
+              </div>
             </div>
 
             {/* Detail rows — MD3 List Items */}
-            <div className="grid grid-cols-2 gap-3 p-4">
+            <div className="min-h-0 overflow-y-auto overscroll-contain">
+              <div className="grid grid-cols-2 gap-3 p-4 max-[340px]:grid-cols-1">
               {rows.map((row) => (
                 <div key={row.label} className="flex min-w-0 items-center gap-2">
                   <div
@@ -391,9 +372,9 @@ function DetailSheet({ lesson, onClose }: { lesson: Lesson | null; onClose: () =
                   </div>
                 </div>
               ))}
+              </div>
             </div>
-
-          </div>
+          </>
         )}
       </dialog>
   );
@@ -498,10 +479,12 @@ function layoutDay(lessons: Lesson[]): Placed[] {
 }
 
 // ── Calendar view ─────────────────────────────────────────────────
-function CalendarView({ lessons, tab, onEventTap }: { lessons: Lesson[]; tab: WeekFilter; onEventTap: (l: Lesson) => void }) {
+function CalendarView({ lessons, tab, clock, onEventTap }: {
+  lessons: Lesson[]; tab: WeekFilter; clock: ReturnType<typeof getScheduleClock>; onEventTap: (l: Lesson) => void;
+}) {
   const isMobile = useIsMobile();
   const dayMeta  = isMobile ? DAY_META_MOBILE : DAY_META_ALL;
-  const { monday, isCurrent } = getDisplayWeek(tab);
+  const { monday, isCurrent } = getDisplayWeek(tab, clock.date);
   const span = CAL_END - CAL_START;
 
   const scrollRef = useRef<HTMLDivElement>(null);
@@ -518,28 +501,12 @@ function CalendarView({ lessons, tab, onEventTap }: { lessons: Lesson[]; tab: We
     return () => ro.disconnect();
   }, [span, headerHeight]);
 
-  // Scroll to current time on mount
-  useLayoutEffect(() => {
-    const el = scrollRef.current;
-    if (!el || !isCurrent) return;
-    const now    = new Date();
-    const nowMin = now.getHours() * 60 + now.getMinutes();
-    if (nowMin < CAL_START || nowMin > CAL_END) return;
-    const pxPerMin = gridHeight / span;
-    const offset   = (nowMin - CAL_START) * pxPerMin - 80;
-    const behavior = window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth";
-    const timer = setTimeout(() => el.scrollTo({ top: Math.max(0, offset), behavior }), 120);
-    return () => clearTimeout(timer);
-  }, [gridHeight, isCurrent, span]);
-
   const pxPerMin = gridHeight / span;
   const hourMarks: number[] = [];
   for (let m = Math.ceil(CAL_START / 60) * 60; m <= CAL_END; m += 60) hourMarks.push(m);
 
-  useTick(60000); // re-render for now-line
-  const now      = new Date();
-  const nowMin   = now.getHours() * 60 + now.getMinutes();
-  const todayAZ  = AZ_DAY_BY_JS[now.getDay()];
+  const nowMin   = clock.minute;
+  const todayAZ  = AZ_DAY_BY_JS[clock.weekday];
   const showNow  = isCurrent && nowMin >= CAL_START && nowMin <= CAL_END;
 
   return (
@@ -553,7 +520,7 @@ function CalendarView({ lessons, tab, onEventTap }: { lessons: Lesson[]; tab: We
 
         {/* Day headers */}
         {dayMeta.map((d) => {
-          const date    = new Date(monday.getTime() + d.offset * 864e5);
+          const date    = new Date(monday + d.offset * DAY_MS);
           const isToday = isCurrent && d.name === todayAZ;
           const hasClass = lessons.some((l) => l.day === d.name);
           return (
@@ -572,7 +539,7 @@ function CalendarView({ lessons, tab, onEventTap }: { lessons: Lesson[]; tab: We
                       : { fontSize: 14, fontWeight: 400, color: hasClass ? "var(--md-on-surface)" : "var(--md-outline)", fontFamily: "var(--md-font-plain)" }
                   }
                 >
-                  {date.getDate()}
+                  {date.getUTCDate()}
                 </span>
                 {hasClass && !isToday && (
                   <span className="size-1 rounded-full flex-none bg-atelier-muted" />
@@ -715,8 +682,8 @@ function CalendarView({ lessons, tab, onEventTap }: { lessons: Lesson[]; tab: We
 }
 
 // ── Week indicator pill ────────────────────────────────────────────
-function WeekIndicator({ compact = false }: { compact?: boolean }) {
-  const label = getCurrentWeek() === "ust" ? "Üst həftə" : "Alt həftə";
+function WeekIndicator({ currentWeek, compact = false }: { currentWeek: WeekFilter; compact?: boolean }) {
+  const label = currentWeek === "ust" ? "Üst həftə" : "Alt həftə";
   return <Badge>{compact ? label : `Bu həftə: ${label}`}</Badge>;
 }
 
@@ -763,8 +730,7 @@ function ViewToggle({ view, setView }: { view: ViewMode; setView: (v: ViewMode) 
 }
 
 // ── Sidebar ───────────────────────────────────────────────────────
-function Sidebar({ activeTab, setActiveTab }: { activeTab: WeekFilter; setActiveTab: (t: WeekFilter) => void }) {
-  const currentWeek = getCurrentWeek();
+function Sidebar({ currentWeek, activeTab, setActiveTab }: { currentWeek: WeekFilter; activeTab: WeekFilter; setActiveTab: (t: WeekFilter) => void }) {
   const icons: Record<WeekFilter, React.ReactNode> = {
     ust: (
       <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
@@ -816,17 +782,14 @@ function Sidebar({ activeTab, setActiveTab }: { activeTab: WeekFilter; setActive
         </div>
       </div>
       <div className="border-t border-atelier-hairline p-3">
-        <WeekIndicator />
+        <WeekIndicator currentWeek={currentWeek} />
       </div>
     </aside>
   );
 }
 
 // ── Day section header ────────────────────────────────────────────
-function DayHeader({ day, count, current }: { day: string; count: number; current: boolean }) {
-  const now     = new Date();
-  const todayAZ = AZ_DAY_BY_JS[now.getDay()];
-  const isToday = current && day === todayAZ;
+function DayHeader({ day, count, isToday }: { day: string; count: number; isToday: boolean }) {
   return (
     <div className="mb-1.5 flex flex-wrap items-center gap-2">
       {/* MD3 Title Small */}
@@ -866,21 +829,26 @@ function EmptyState() {
 
 // ── App ───────────────────────────────────────────────────────────
 export default function App() {
-  const currentWeek = getCurrentWeek();
-  const [activeTab, setActiveTab]     = useState<WeekFilter>(currentWeek);
-  const [view, setView]               = useState<ViewMode>("list");
+  useTick(1000);
+  const clock = getScheduleClock();
+  const today = AZ_DAY_BY_JS[clock.weekday];
+  const currentWeek = getCurrentWeek(clock.date);
+  const [chosenTab, setActiveTab]     = useState<WeekFilter | null>(null);
+  const activeTab = chosenTab ?? currentWeek;
+  const [view, setView]               = useState<ViewMode>("calendar");
   const [selected, setSelected]       = useState<Lesson | null>(null);
 
   const filtered = filterLessons(LESSONS, activeTab);
   const grouped  = groupByDay(filtered);
 
-  const showNextBanner = activeTab === currentWeek;
+  const isWeekend = clock.weekday === 0 || clock.weekday === 6;
+  const weekendWeek = isWeekend ? getCurrentWeek(clock.date + 7 * DAY_MS) : null;
+  const next = isWeekend ? null : getNextClass(currentWeek, today, clock.minute);
 
   let delay = 0;
 
   const listContent = (
     <div>
-      {showNextBanner && <NextClassBanner lessons={filtered} />}
       {filtered.length === 0 ? (
         <EmptyState />
       ) : (
@@ -890,7 +858,7 @@ export default function App() {
           const sorted = dayLessons.slice().sort((a, b) => a.time.localeCompare(b.time));
           return (
             <section key={day} className="mb-3">
-              <DayHeader day={day} count={sorted.length} current={showNextBanner} />
+              <DayHeader day={day} count={sorted.length} isToday={activeTab === currentWeek && day === today} />
               <div className="overflow-hidden rounded-atelier-card border border-atelier-hairline bg-atelier-panel">
                 {sorted.map((l) => {
                   const d = delay;
@@ -916,12 +884,9 @@ export default function App() {
 
   return (
     <div className="min-h-dvh bg-atelier-canvas">
-      <Sidebar activeTab={activeTab} setActiveTab={setActiveTab} />
+      <Sidebar currentWeek={currentWeek} activeTab={activeTab} setActiveTab={setActiveTab} />
 
-      <div
-        className="main-area"
-        style={isCal ? { height: "100dvh", display: "flex", flexDirection: "column", overflow: "hidden" } : undefined}
-      >
+      <div className="main-area flex h-dvh flex-col overflow-hidden">
         {/* Mobile header — MD3 Top App Bar (Medium) */}
         <header
           className="mobile-only flex-none sticky top-0 z-30"
@@ -944,7 +909,7 @@ export default function App() {
                 M416a1 · AZTU
               </p>
             </div>
-            <WeekIndicator compact />
+            <WeekIndicator currentWeek={currentWeek} compact />
           </div>
           <div className="flex flex-wrap items-center gap-2 px-3 pb-2 pt-1">
             <div className="seg-wrap flex-1" role="group" aria-label="Həftə">
@@ -998,18 +963,19 @@ export default function App() {
 
         {isCal ? (
           <div className="flex-1 min-h-0">
-            <CalendarView lessons={filtered} tab={activeTab} onEventTap={(l) => setSelected(l)} />
+            <CalendarView lessons={filtered} tab={activeTab} clock={clock} onEventTap={setSelected} />
           </div>
         ) : (
-          <>
+          <div className="min-h-0 flex-1 overflow-y-auto">
             <div className="mx-auto max-w-6xl px-3 pt-2 md:px-5">{listContent}</div>
             <div className="flex justify-center px-3 pb-3">
               <span className="text-center text-sm text-atelier-body">
                 © 2026 AZTU M416a1 · Samir Jumshudzada
               </span>
             </div>
-          </>
+          </div>
         )}
+        <ScheduleDock next={next} weekendWeek={weekendWeek} activeTab={activeTab} minute={clock.minute} onLesson={setSelected} onWeek={setActiveTab} />
       </div>
 
       {/* Detail sheet */}
