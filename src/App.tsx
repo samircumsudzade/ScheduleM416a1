@@ -159,11 +159,12 @@ function WeekPill({ week }: { week: LessonWeek }) {
 }
 
 // ── Schedule dock ────────────────────────────────────────────────
-function ScheduleDock({ next, weekendWeek, activeTab, minute, onLesson, onWeek, onResize }: {
+function ScheduleDock({ next, weekendWeek, activeTab, minute, isCalendar, onLesson, onWeek, onResize }: {
   next: ReturnType<typeof getNextClass>;
   weekendWeek: WeekFilter | null;
   activeTab: WeekFilter;
   minute: number;
+  isCalendar: boolean;
   onLesson: (lesson: Lesson) => void;
   onWeek: (week: WeekFilter) => void;
   onResize: (height: number) => void;
@@ -186,28 +187,45 @@ function ScheduleDock({ next, weekendWeek, activeTab, minute, onLesson, onWeek, 
   const weekLabel = weekendWeek === "ust" ? "Üst həftə" : "Alt həftə";
   const status = next?.isNow ? "Dərs davam edir" : "Növbəti dərs";
   const remaining = next ? next.end - minute : 0;
+  const when = next ? (next.isNow ? `${remaining} dəq` : fmtMin(next.start)) : "";
+  const compactOnly = isCalendar ? "flex md:hidden" : "hidden";
+  const fullOnly = isCalendar ? "hidden md:flex" : "flex";
   return (
-    <div ref={dockRef} className="pointer-events-none absolute inset-x-0 bottom-0 z-50 mx-auto w-full max-w-md px-3 pt-2 pb-[max(--spacing(3),env(safe-area-inset-bottom))] md:ms-auto md:me-0">
+    <div ref={dockRef} className={`pointer-events-none absolute right-0 bottom-0 z-50 w-full max-w-md pt-2 ${isCalendar ? "calendar-dock" : "inset-x-0 mx-auto px-3 pb-[max(--spacing(3),env(safe-area-inset-bottom))] md:ms-auto md:me-0"}`}>
       {next ? (
-        <button type="button" onClick={(event) => {
+        <button type="button" aria-label={`${status} · ${when}${next.isNow ? " qalır" : ""} · ${next.lesson.subject} · Otaq: ${next.lesson.room}`} onClick={(event) => {
           event.currentTarget.focus({ preventScroll: true });
           onLesson(next.lesson);
-        }} className="pointer-events-auto flex w-full items-center gap-3 rounded-atelier-card border border-atelier-hairline bg-atelier-panel p-3 text-left shadow-lg hover:bg-atelier-elevated">
+        }} className="pointer-events-auto w-full rounded-atelier-card border border-atelier-hairline bg-atelier-panel text-left shadow-lg hover:bg-atelier-elevated">
+          <span className={`${compactOnly} min-h-11 flex-col items-center justify-center px-0.5 text-center text-sm leading-tight`}>
+            <span className="text-atelier-body">{next.isNow ? "Davam" : "Növbəti"}</span>
+            <span className="font-semibold">{when}</span>
+          </span>
+          <span className={`${fullOnly} items-center gap-3 p-3`}>
           <span aria-hidden="true" className="h-9 w-1 shrink-0 rounded-full bg-atelier-glow" />
           <span className="min-w-0 flex-1">
-            <span className="block text-sm text-atelier-body">{status} · <span className="font-atelier-mono">{next.isNow ? `${remaining} dəq qalır` : fmtMin(next.start)}</span></span>
+            <span className="block text-sm text-atelier-body">{status} · <span className="font-atelier-mono">{when}{next.isNow ? " qalır" : ""}</span></span>
             <span className="mt-0.5 block text-sm font-semibold leading-snug">{next.lesson.subject}</span>
             <span className="mt-0.5 block text-sm text-atelier-body">Otaq: {next.lesson.room}</span>
           </span>
           <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="shrink-0 text-atelier-body"><path d="m9 6 6 6-6 6" /></svg>
+          </span>
         </button>
       ) : (
-        <div className="flex min-h-12 flex-wrap items-center justify-between gap-x-3 rounded-atelier-card border border-atelier-hairline bg-atelier-panel px-3 py-2 shadow-lg">
+        <>
+        {isCalendar && weekendWeek !== null && (
+          <button type="button" aria-label={`Növbəti həftə: ${weekLabel} · Cədvəli göstər`} onClick={() => onWeek(weekendWeek)} className="pointer-events-auto flex min-h-11 w-full flex-col items-center justify-center rounded-atelier-card border border-atelier-hairline bg-atelier-panel px-0.5 text-sm leading-tight shadow-lg hover:bg-atelier-elevated md:hidden">
+            <span className="text-atelier-body">Növbəti</span>
+            <span className="font-semibold">{weekLabel}</span>
+          </button>
+        )}
+        <div className={`${fullOnly} min-h-12 flex-wrap items-center justify-between gap-x-3 rounded-atelier-card border border-atelier-hairline bg-atelier-panel px-3 py-2 shadow-lg`}>
           <p className="text-sm text-atelier-body">Növbəti həftə: <strong className="font-semibold text-atelier-ink">{weekLabel}</strong></p>
           {weekendWeek !== null && weekendWeek !== activeTab && (
             <button type="button" onClick={() => onWeek(weekendWeek)} className="pointer-events-auto min-h-11 rounded-atelier-control bg-atelier-elevated px-3 text-sm font-medium hover:bg-atelier-strong">Cədvəli göstər</button>
           )}
         </div>
+        </>
       )}
     </div>
   );
@@ -494,8 +512,8 @@ function layoutDay(lessons: Lesson[]): Placed[] {
 }
 
 // ── Calendar view ─────────────────────────────────────────────────
-function CalendarView({ lessons, tab, clock, overlayHeight, onEventTap }: {
-  lessons: Lesson[]; tab: WeekFilter; clock: ReturnType<typeof getScheduleClock>; overlayHeight: number; onEventTap: (l: Lesson) => void;
+function CalendarView({ lessons, tab, clock, onEventTap }: {
+  lessons: Lesson[]; tab: WeekFilter; clock: ReturnType<typeof getScheduleClock>; onEventTap: (l: Lesson) => void;
 }) {
   const isMobile = useIsMobile();
   const dayMeta  = isMobile ? DAY_META_MOBILE : DAY_META_ALL;
@@ -509,12 +527,12 @@ function CalendarView({ lessons, tab, clock, overlayHeight, onEventTap }: {
   useLayoutEffect(() => {
     const el = viewportRef.current;
     if (!el) return;
-    const measure = () => setGridHeight(Math.max(0, el.clientHeight - headerHeight - overlayHeight));
+    const measure = () => setGridHeight(Math.max(0, el.clientHeight - headerHeight));
     measure();
     const ro = new ResizeObserver(measure);
     ro.observe(el);
     return () => ro.disconnect();
-  }, [headerHeight, overlayHeight]);
+  }, [headerHeight]);
 
   const pxPerMin = gridHeight / span;
   const hourMarks: number[] = [];
@@ -914,7 +932,7 @@ export default function App() {
 
         {isCal ? (
           <div className="flex-1 min-h-0">
-            <CalendarView lessons={filtered} tab={activeTab} clock={clock} overlayHeight={overlayHeight} onEventTap={setSelected} />
+            <CalendarView lessons={filtered} tab={activeTab} clock={clock} onEventTap={setSelected} />
           </div>
         ) : (
           <div className="min-h-0 flex-1 overflow-y-auto" style={{ paddingBottom: overlayHeight, scrollPaddingBottom: overlayHeight }}>
@@ -926,7 +944,7 @@ export default function App() {
             </div>
           </div>
         )}
-        <ScheduleDock next={next} weekendWeek={weekendWeek} activeTab={activeTab} minute={clock.minute} onLesson={setSelected} onWeek={setActiveTab} onResize={setOverlayHeight} />
+        <ScheduleDock next={next} weekendWeek={weekendWeek} activeTab={activeTab} minute={clock.minute} isCalendar={isCal} onLesson={setSelected} onWeek={setActiveTab} onResize={setOverlayHeight} />
       </div>
 
       {/* Detail sheet */}
