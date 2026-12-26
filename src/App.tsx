@@ -55,13 +55,12 @@ const CAL_END   = 22 * 60 + 10;
 const DAY_MS = 86_400_000;
 const UST_REF = Date.UTC(2026, 8, 14);
 const CLASS_BREAK_START = Date.UTC(2026, 11, 28);
-const EXAM_PERIOD_START = Date.UTC(2027, 0, 1);
 const EXAMS = [
-  { date: Date.UTC(2027, 0, 5), subject: "Bərk sənaye tullantıları" },
-  { date: Date.UTC(2027, 0, 12), subject: "Rektifikasiya və adsorbsiya prosesləri" },
-  { date: Date.UTC(2027, 0, 18), subject: "Tullantı sularının emalı və təkrar istifadəsi" },
-  { date: Date.UTC(2027, 0, 25), subject: "RME1 – Tədqiqat metodları" },
-  { date: Date.UTC(2027, 0, 29), subject: "Praktikum: Mühəndis hesablama və simulyasiya (MATLAB/Python)" },
+  { date: Date.UTC(2027, 0, 5), subject: "Bərk sənaye tullantıları", teacher: "Mirzəyeva Gülnaz", assistant: "Şirinova Nəcibə" },
+  { date: Date.UTC(2027, 0, 12), subject: "Rektifikasiya və adsorbsiya prosesləri", teacher: "Eyvazova Şüküfə", assistant: "Yarıyeva Aynurə" },
+  { date: Date.UTC(2027, 0, 18), subject: "Tullantı sularının emalı və təkrar istifadəsi", teacher: "Şirinova Nəcibə", assistant: "Mirzəyeva Gülnaz" },
+  { date: Date.UTC(2027, 0, 25), subject: "Tədqiqat metodları", teacher: "Əliyeva Həcər", assistant: "Həsənli Ramiz" },
+  { date: Date.UTC(2027, 0, 29), subject: "Praktikum: Mühəndis hesablama və simulyasiya", teacher: "Əbilova Ülviyyə", assistant: "Kərimova Gülnarə" },
 ];
 const examDateFormat = new Intl.DateTimeFormat("az-AZ", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
 const bakuClock = new Intl.DateTimeFormat("en-GB", {
@@ -845,70 +844,16 @@ function SemesterBreak() {
   );
 }
 
-function SemesterEnd({ date }: { date: number }) {
-  const examPeriod = date >= EXAM_PERIOD_START;
-  const nextExam = EXAMS.find((exam) => exam.date >= date);
-
-  return (
-    <div className="mobile-safe-edges relative flex h-dvh flex-col overflow-hidden bg-atelier-canvas">
-      <header className="shrink-0 border-b border-atelier-hairline bg-atelier-panel pt-[env(safe-area-inset-top,0px)]">
-        <div className="mx-auto flex max-w-4xl flex-wrap items-center justify-between gap-2 px-4 py-3 md:px-6">
-          <div>
-            <h1 className="text-atelier-compact font-medium">{examPeriod ? "İmtahan cədvəli" : "Dərs cədvəli"}</h1>
-            <p className="text-sm text-atelier-body">M416a1 · AZTU</p>
-          </div>
-          {examPeriod && <Badge>Yanvar 2027</Badge>}
-        </div>
-      </header>
-      {examPeriod ? (
-        <main className="min-h-0 flex-1 overflow-y-auto overscroll-contain pb-[env(safe-area-inset-bottom,0px)]">
-          <div className="mx-auto max-w-4xl px-4 py-4 md:px-6 md:py-6">
-            <div className="mb-3 flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
-              <h2 className="text-base font-semibold">{EXAMS.length} imtahan</h2>
-              <p className="text-sm text-atelier-body">
-                {nextExam ? (
-                  <>{nextExam.date === date ? "Bu gün imtahan var" : <>Növbəti imtahan · <time dateTime={new Date(nextExam.date).toISOString().slice(0, 10)}>{todayDateFormat.format(nextExam.date)}</time></>}</>
-                ) : "İmtahanlar başa çatıb"}
-              </p>
-            </div>
-            <ol className="divide-y divide-atelier-hairline overflow-hidden rounded-atelier-frame border border-atelier-hairline bg-atelier-panel">
-              {EXAMS.map((exam, index) => {
-                const day = new Date(exam.date);
-                const isToday = exam.date === date;
-                const isNext = nextExam === exam && !isToday;
-                const freeDays = index === 0 ? null : (exam.date - EXAMS[index - 1].date) / DAY_MS - 1;
-                return (
-                  <li key={exam.date} className="flex items-start gap-3 p-3 sm:items-center sm:gap-4 sm:px-4">
-                    <time dateTime={day.toISOString().slice(0, 10)} aria-current={isToday ? "date" : undefined} aria-label={examDateFormat.format(exam.date)} className={`flex w-12 shrink-0 flex-col items-center rounded-atelier-control py-1 ${isToday || isNext ? "bg-atelier-blue/10 text-atelier-active" : "bg-atelier-elevated text-atelier-ink"}`}>
-                      <span aria-hidden="true" className="font-atelier-mono text-xl leading-tight font-medium">{String(day.getUTCDate()).padStart(2, "0")}</span>
-                      <span aria-hidden="true" className="text-xs font-medium">yan</span>
-                    </time>
-                    <div className="min-w-0 flex-1">
-                      <h3 className="text-sm leading-snug font-semibold sm:text-base">{exam.subject}</h3>
-                      <div className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-atelier-body">
-                        <span>{AZ_DAY_BY_JS[day.getUTCDay()]}</span>
-                        {isToday && <Badge>Bu gün</Badge>}
-                        {isNext && <Badge>Növbəti</Badge>}
-                        {freeDays !== null && <span className="sm:hidden">· {freeDays} gün fasilə</span>}
-                      </div>
-                    </div>
-                    {freeDays !== null && <span className="hidden shrink-0 text-sm text-atelier-body sm:inline">{freeDays} gün fasilə</span>}
-                  </li>
-                );
-              })}
-            </ol>
-          </div>
-        </main>
-      ) : <SemesterBreak />}
-    </div>
-  );
+export default function App() {
+  useTick(1000);
+  return <ExamSchedule {...getScheduleClock()} />;
 }
 
 // ── App ───────────────────────────────────────────────────────────
 const SHOW_LIST_VIEW = false;
 const todayDateFormat = new Intl.DateTimeFormat("az-AZ", { day: "numeric", month: "short", timeZone: "UTC" });
 
-export default function App() {
+function ClassSchedule() {
   useTick(1000);
   const clock = getScheduleClock();
   const today = AZ_DAY_BY_JS[clock.weekday];
@@ -966,7 +911,6 @@ export default function App() {
     </div>
   );
 
-  if (clock.date >= CLASS_BREAK_START) return <SemesterEnd date={clock.date} />;
 
   return (
     <div className="min-h-dvh bg-atelier-canvas">
@@ -1044,5 +988,84 @@ export default function App() {
       {/* Detail sheet */}
       <DetailSheet lesson={selected} onClose={() => setSelected(null)} />
     </div>
+  );
+}
+
+const examTime = "18:30";
+
+function ExamIcon({ name }: { name: "calendar" | "clock" | "down" }) {
+  return (
+    <svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+      {name === "calendar" ? <><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7 3v4m10-4v4M3 10h18"/></> :
+        name === "clock" ? <><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></> : <path d="m6 9 6 6 6-6"/>}
+    </svg>
+  );
+}
+
+function ExamSchedule({ date, minute }: { date: number; minute: number }) {
+  const next = EXAMS.find(exam => exam.date > date || (exam.date === date && minute <= toMin(examTime)));
+  const days = next ? (next.date - date) / DAY_MS : 0;
+  return (
+    <main lang="az" className="h-dvh overflow-y-auto bg-[#090a0d] px-4 pt-[max(24px,env(safe-area-inset-top))] pb-[max(32px,env(safe-area-inset-bottom))] sm:px-6 sm:pt-12">
+      <div className="mx-auto max-w-[880px]">
+        <header className="mb-6 flex flex-wrap items-center justify-between gap-3">
+          <h1 className="text-atelier-compact font-semibold sm:text-atelier-display">İmtahan cədvəli</h1>
+          <div className="flex items-center gap-3 text-sm font-medium text-atelier-body">AZTU <span className="rounded-lg border border-white/10 bg-white/5 px-3 py-1.5 text-white">M416a1</span></div>
+        </header>
+        <section className="relative isolate overflow-hidden rounded-[20px] border border-blue-300/25 bg-linear-to-r from-[#092659] via-[#103e92] to-[#1269ed] p-5 sm:p-8">
+          <svg aria-hidden="true" viewBox="0 0 880 190" preserveAspectRatio="none" className="absolute inset-0 -z-10 size-full opacity-50 sm:opacity-90">
+            {Array.from({length: 44}, (_, i) => <path key={i} d={`M 80 ${240+i} C 430 ${240-i*5} 475 ${-100+i*10} 681 ${90+i*2} S 900 ${-80+i*6} 980 ${-30+i*5}`} fill="none" stroke="#85d3ff" strokeWidth="0.9" opacity={0.12+i*0.009}/>)}
+          </svg>
+          {next ? <>
+            <div className="flex flex-wrap items-center gap-3">
+              <h2 className="flex items-center gap-2 text-sm font-medium text-blue-100"><span className="size-2 rounded-full bg-sky-300 ring-4 ring-sky-300/15"/>Növbəti imtahan</h2>
+              <span className="rounded-full bg-white/15 px-2.5 py-1 text-xs font-semibold">{days ? `${days} gün qalıb` : "Bu gün"}</span>
+            </div>
+            <p className="mt-4 text-xl font-semibold tracking-tight sm:max-w-[75%] sm:text-[28px] sm:leading-tight">{next.subject}</p>
+            <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-2 font-medium text-blue-50 sm:text-base">
+              <span className="flex items-center gap-2"><ExamIcon name="calendar"/>{new Date(next.date).getUTCDate()} yanvar, {AZ_DAY_BY_JS[new Date(next.date).getUTCDay()]}</span>
+              <span className="flex items-center gap-2 border-l border-white/30 pl-4"><ExamIcon name="clock"/>{examTime}</span>
+            </div>
+          </> : <h2 className="text-xl font-semibold">Qarşıda imtahan yoxdur</h2>}
+        </section>
+        <div className="mt-8 mb-4 flex items-center justify-between">
+          <h2 className="text-lg font-semibold tracking-tight sm:text-xl">Bütün imtahanlar <span className="ml-1 rounded-md bg-white/10 px-2 py-0.5 align-middle text-sm text-atelier-body">{EXAMS.length}</span></h2>
+          <span className="text-atelier-muted">Yanvar 2027</span>
+        </div>
+        <ol className="divide-y divide-white/10 overflow-hidden rounded-[18px] border border-white/10 bg-[#17181d]">
+          {EXAMS.map((exam, index) => {
+            const day = new Date(exam.date);
+            const active = exam === next;
+            return (
+              <li key={exam.date} className={active ? "bg-[#132038]" : ""}>
+                <details className="group">
+                  <summary className="flex cursor-pointer list-none items-center gap-3 px-3 py-4 transition-colors hover:bg-white/5 sm:gap-5 sm:px-6 [&::-webkit-details-marker]:hidden">
+                    <time aria-label={examDateFormat.format(day)} dateTime={day.toISOString().slice(0,10)} className={`flex w-12 shrink-0 flex-col items-center rounded-xl py-1.5 sm:w-14 ${active ? "bg-[#2075ed]" : "bg-white/7"}`}>
+                      <span className="text-xl leading-6 font-semibold">{String(day.getUTCDate()).padStart(2,"0")}</span>
+                      <span className="text-xs font-medium">yan</span>
+                    </time>
+                    <span className="min-w-0 flex-1">
+                      <span className="block leading-snug font-semibold sm:text-base">{exam.subject}</span>
+                      <span className="mt-1 flex flex-wrap items-center gap-x-2 text-[13px] text-atelier-muted sm:text-sm">{AZ_DAY_BY_JS[day.getUTCDay()]}
+                        <span className="sm:hidden">· {examTime}</span>
+                        {active && <span className="font-medium text-blue-400">· Növbəti</span>}
+                      </span>
+                    </span>
+                    <span className="hidden items-center gap-2 font-medium tabular-nums text-atelier-body sm:flex"><ExamIcon name="clock"/>{examTime}</span>
+                    <span className="text-atelier-muted transition-transform group-open:rotate-180"><ExamIcon name="down"/></span>
+                  </summary>
+                  <dl className="grid gap-3 px-4 pb-5 text-sm sm:grid-cols-3 sm:pl-[100px]">
+                    <div><dt className="text-atelier-muted">Müəllim</dt><dd>{exam.teacher}</dd></div>
+                    <div><dt className="text-atelier-muted">Assistent</dt><dd>{exam.assistant}</dd></div>
+                    <div><dt className="text-atelier-muted">Auditoriya</dt><dd>Göstərilməyib</dd></div>
+                    {index > 0 && <div className="sm:col-span-3 text-atelier-body">Əvvəlki imtahandan sonra {(exam.date - EXAMS[index - 1].date) / DAY_MS - 1} gün fasilə</div>}
+                  </dl>
+                </details>
+              </li>
+            );
+          })}
+        </ol>
+      </div>
+    </main>
   );
 }
